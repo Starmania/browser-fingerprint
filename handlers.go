@@ -1,0 +1,362 @@
+package main
+
+import (
+	"context"
+	"crypto/sha1"
+	"embed"
+	"encoding/base64"
+	"encoding/json"
+	"html/template"
+	"io"
+	"io/fs"
+	"net/http"
+	"strings"
+	"time"
+)
+
+//go:embed web
+var webFS embed.FS
+
+//go:embed reference/safari-26-ios.json
+var referenceProfile []byte
+
+// clientSections are the only top-level keys a page may store.
+var clientSections = map[string]bool{
+	"engine": true, "transport": true, "browser": true, "timeline": true, "intervals": true, "orchestrator": true,
+	"interaction": true, "resource_timing": true, "second": true, "probes": true, "provenance": true,
+}
+
+const maxClientBody = 2 << 20
+
+// App is the HTTP application.
+type App struct {
+	store   *Store
+	primary string
+	cross   string
+	pages   *template.Template
+	stun    string
+}
+
+// NewApp wires routes. primary and cross are host[:port] values of two different sites.
+func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
+	a := &App{store: store, primary: primary, cross: cross, stun: stun}
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html"))
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", a.index)
+	mux.HandleFunc("GET /report/{sid}", a.report)
+	mux.HandleFunc("GET /api/all", a.apiAll)
+	mux.HandleFunc("GET /api/clean", a.apiClean)
+	mux.HandleFunc("GET /api/tls", a.apiPart("tls"))
+	mux.HandleFunc("GET /api/http2", a.apiPart("http2"))
+	mux.HandleFunc("GET /api/tcpip", a.apiPart("tcpip"))
+	mux.HandleFunc("GET /api/reference", a.apiReference)
+	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
+	mux.HandleFunc("GET /api/profile/{sid}", a.apiProfile)
+	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
+	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
+	mux.HandleFunc("/c/{sid}/{file}", a.capture)
+	sub, err := fs.Sub(webFS, "web")
+	if err != nil {
+		panic(err)
+	}
+	static := http.FileServer(http.FS(sub))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", static))
+	return a, secure(mux)
+}
+
+// secure sets common headers and claims the request's wire record. Every request claims its record
+// here, whatever its route, so a connection's log only holds requests still being read. It sets no
+// Referrer-Policy: that would change the referer headers this service exists to observe.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Cache-Control", "no-store")
+		h.Set("X-Content-Type-Options", "nosniff")
+		if info := connOf(r); info != nil {
+			if wire := info.Wire.take(r.Method, r.RequestURI); wire != nil {
+				r = r.WithContext(context.WithValue(r.Context(), wireKey{}, wire))
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+type wireKey struct{}
+
+func wireOf(r *http.Request) *WireRequest {
+	wire, _ := r.Context().Value(wireKey{}).(*WireRequest)
+	return wire
+}
+
+// fingerprint renders one request in tls.peet.ws's /api/all shape, and returns its wire record.
+func fingerprint(r *http.Request) (map[string]any, *WireRequest) {
+	info := connOf(r)
+	if info == nil {
+		return map[string]any{"ip": r.RemoteAddr}, nil
+	}
+	wire := wireOf(r)
+	out := map[string]any{
+		"ip": info.Remote, "http_version": r.Proto, "method": r.Method, "path": r.RequestURI,
+		"user_agent": r.UserAgent(),
+	}
+	if info.H2 != nil {
+		out["http_version"] = "h2"
+		out["http2"] = info.H2.Report(wire)
+	} else if wire != nil {
+		var lines []string
+		for _, h := range wire.Headers {
+			lines = append(lines, h[0]+": "+h[1])
+		}
+		out["http1"] = map[string]any{"headers": lines}
+	}
+	if info.Hello != nil {
+		out["tls"] = info.Hello.Report(info.Negotiated)
+	}
+	if info.SYN != nil {
+		out["tcpip"] = map[string]any{"tcp_syn": info.SYN, "p0f": info.SYN.P0f()}
+	}
+	return out, wire
+}
+
+func writeJSON(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(v)
+}
+
+func (a *App) apiAll(w http.ResponseWriter, r *http.Request) {
+	fp, _ := fingerprint(r)
+	writeJSON(w, fp)
+}
+
+func (a *App) apiPart(key string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		fp, _ := fingerprint(r)
+		if v, ok := fp[key]; ok {
+			writeJSON(w, map[string]any{key: v})
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+		writeJSON(w, map[string]any{"error": "this connection has no " + key + " data"})
+	}
+}
+
+func (a *App) apiClean(w http.ResponseWriter, r *http.Request) {
+	fp, _ := fingerprint(r)
+	out := map[string]any{"http_version": fp["http_version"]}
+	if t, ok := fp["tls"].(*TLSReport); ok {
+		out["ja3"], out["ja3_hash"], out["ja4"], out["ja4_r"] = t.JA3, t.JA3Hash, t.JA4, t.JA4R
+		out["peetprint"], out["peetprint_hash"] = t.PeetPrint, t.PeetPrintHash
+	}
+	if h, ok := fp["http2"].(map[string]any); ok {
+		out["akamai"], out["akamai_hash"] = h["akamai_fingerprint"], h["akamai_fingerprint_hash"]
+	}
+	writeJSON(w, out)
+}
+
+func (a *App) apiReference(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write(referenceProfile)
+}
+
+func captureOf(kind string, r *http.Request, wire *WireRequest, info *ConnInfo) *Capture {
+	c := &Capture{Kind: kind, Method: r.Method, Path: r.URL.Path, Host: r.Host, Version: r.Proto, Order: []string{}, Headers: []string{}}
+	if info != nil {
+		c.Conn = info.ID
+		if info.Hello != nil {
+			c.JA4, _ = info.Hello.JA4()
+		}
+		if info.H2 != nil {
+			c.Version = "h2"
+			info.H2.mu.Lock()
+			c.Akamai = info.H2.akamai(wire)
+			info.H2.mu.Unlock()
+		}
+	}
+	if wire == nil {
+		return c
+	}
+	if wire.Frame != nil {
+		c.Priority = wire.Frame.Priority
+	}
+	for _, h := range wire.Headers {
+		name := strings.ToLower(h[0])
+		c.Headers = append(c.Headers, h[0]+": "+h[1])
+		// The profile format leaves out what every request has by construction.
+		if strings.HasPrefix(name, ":") || name == "host" || name == "cookie" {
+			continue
+		}
+		c.Order = append(c.Order, orderEntry(kind, name, h[1]))
+	}
+	return c
+}
+
+func (a *App) index(w http.ResponseWriter, r *http.Request) {
+	fp, wire := fingerprint(r)
+	s := a.store.New(fp)
+	s.Record(captureOf("navigation", r, wire, connOf(r)))
+	a.render(w, "run.html", map[string]any{"SID": s.ID, "Primary": a.primary, "Cross": a.cross, "STUN": a.stun})
+}
+
+func (a *App) report(w http.ResponseWriter, r *http.Request) {
+	sid := r.PathValue("sid")
+	if a.store.Get(sid) == nil {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, `<!doctype html><meta charset=utf-8><title>Report expired</title><p>This report no longer exists. Reports stay in memory for 30 minutes. <a href="/">Run the test again</a>.`)
+		return
+	}
+	// Reports hold visitor-supplied values and may be shared by link, so nothing but this site's own
+	// files may run. The page only ever writes those values with textContent.
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	a.render(w, "report.html", map[string]any{"SID": sid})
+}
+
+func (a *App) render(w http.ResponseWriter, name string, data any) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = a.pages.ExecuteTemplate(w, name, data)
+}
+
+func (a *App) apiSession(w http.ResponseWriter, r *http.Request) {
+	s := a.store.Get(r.PathValue("sid"))
+	if s == nil {
+		http.Error(w, "unknown or expired session", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, s.View())
+}
+
+func (a *App) apiProfile(w http.ResponseWriter, r *http.Request) {
+	s := a.store.Get(r.PathValue("sid"))
+	if s == nil {
+		http.Error(w, "unknown or expired session", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, s.Profile())
+}
+
+// allowOrigin lets the two test sites read each other's responses; nothing else is allowed.
+func (a *App) allowOrigin(w http.ResponseWriter, r *http.Request) {
+	o := r.Header.Get("Origin")
+	if o == "https://"+a.primary || o == "https://"+a.cross {
+		w.Header().Set("Access-Control-Allow-Origin", o)
+		w.Header().Add("Vary", "Origin")
+	}
+}
+
+func (a *App) preflight(w http.ResponseWriter, r *http.Request) {
+	a.allowOrigin(w, r)
+	w.Header().Set("Access-Control-Allow-Methods", "POST")
+	w.Header().Set("Access-Control-Allow-Headers", "content-type")
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *App) apiStore(w http.ResponseWriter, r *http.Request) {
+	a.allowOrigin(w, r)
+	s := a.store.Get(r.PathValue("sid"))
+	if s == nil {
+		http.Error(w, "unknown or expired session", http.StatusNotFound)
+		return
+	}
+	var body map[string]json.RawMessage
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxClientBody)).Decode(&body); err != nil {
+		http.Error(w, "the body must be a JSON object of at most 2 MiB", http.StatusBadRequest)
+		return
+	}
+	for k := range body {
+		if !clientSections[k] {
+			delete(body, k)
+		}
+	}
+	s.SetClient(body)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// A 1x1 transparent PNG.
+var pixel, _ = base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+
+// capture serves /c/{sid}/{file}: every request the page provokes in order to be recorded. The file's
+// base name is the request kind. Only known kinds and live sessions are recorded.
+func (a *App) capture(w http.ResponseWriter, r *http.Request) {
+	info, wire := connOf(r), wireOf(r)
+	sid, file := r.PathValue("sid"), r.PathValue("file")
+	s := a.store.Get(sid)
+	if s == nil {
+		http.Error(w, "unknown or expired session", http.StatusNotFound)
+		return
+	}
+	kind, ext, _ := strings.Cut(file, ".")
+	known := false
+	for _, k := range requestKinds {
+		known = known || k == kind
+	}
+	h := w.Header()
+	h.Set("Timing-Allow-Origin", "*")
+	a.allowOrigin(w, r)
+	if known {
+		s.Record(captureOf(kind, r, wire, info))
+	}
+	switch {
+	case file == "redirect.js":
+		// A script request's first hop. cfsolve records only the hop after the redirect.
+		http.Redirect(w, r, "/c/"+sid+"/script_redirect.js", http.StatusFound)
+	case kind == "iframe":
+		h.Set("Content-Security-Policy", "frame-ancestors https://"+a.primary)
+		a.render(w, "iframe.html", map[string]any{"SID": sid, "Primary": a.primary, "STUN": a.stun})
+	case kind == "websocket":
+		a.websocket(w, r)
+	case kind == "form":
+		_, _ = io.Copy(io.Discard, http.MaxBytesReader(w, r.Body, 1<<16))
+		http.Redirect(w, r, "/report/"+sid, http.StatusSeeOther)
+	case ext == "png":
+		h.Set("Content-Type", "image/png")
+		_, _ = w.Write(pixel)
+	case ext == "js":
+		h.Set("Content-Type", "text/javascript")
+		_, _ = io.WriteString(w, scriptBody(kind))
+	case strings.HasPrefix(kind, "worker_fetch"), strings.HasSuffix(kind, "_post"):
+		_, _ = io.Copy(io.Discard, http.MaxBytesReader(w, r.Body, 1<<20))
+		w.WriteHeader(http.StatusNoContent)
+	default:
+		w.WriteHeader(http.StatusNotFound)
+	}
+}
+
+// scriptBody returns the small body of a captured script. It only reports that it ran; the padding
+// keeps the timing phases from being all zero.
+func scriptBody(kind string) string {
+	return "self.__ran=self.__ran||{};self.__ran[" + mustJSON(kind) + "]=performance.now();/*" + strings.Repeat(" ", 2048) + "*/\n"
+}
+
+func mustJSON(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}
+
+// websocket completes the handshake so the page sees it succeed, then discards frames for a moment.
+// Only the handshake matters: its headers are what cfsolve's "websocket" order describes.
+func (a *App) websocket(w http.ResponseWriter, r *http.Request) {
+	key := r.Header.Get("Sec-WebSocket-Key")
+	hj, ok := w.(http.Hijacker)
+	if !ok || key == "" {
+		http.Error(w, "this endpoint needs a WebSocket handshake over HTTP/1.1", http.StatusBadRequest)
+		return
+	}
+	conn, buf, err := hj.Hijack()
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	sum := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+	_, _ = buf.WriteString("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " +
+		base64.StdEncoding.EncodeToString(sum[:]) + "\r\n\r\n")
+	_ = buf.Flush()
+	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	_, _ = io.Copy(io.Discard, conn)
+}

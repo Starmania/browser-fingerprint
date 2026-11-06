@@ -1,0 +1,24 @@
+{{define "run.html"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading your browser</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="run" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-cross="{{.Cross}}">
+<main class="run-main">
+  <h1>Reading your browser</h1>
+  <p>This page makes each kind of request a browser can make, then measures what the browser reports to scripts. It takes a few seconds.</p>
+  <div id="widget"></div>
+  <p id="status" role="status">Starting</p>
+  <noscript><p>The browser checks need JavaScript. Your TLS and HTTP/2 fingerprint is still at <a href="/api/all">/api/all</a>.</p></noscript>
+</main>
+<img src="/c/{{.SID}}/page_image.png" alt="" width="1" height="1" class="offscreen">
+<script src="https://{{.Cross}}/c/{{.SID}}/script.js"></script>
+<script crossorigin="anonymous" src="https://{{.Cross}}/c/{{.SID}}/cors_script.js"></script>
+<script src="https://{{.Cross}}/c/{{.SID}}/redirect.js"></script>
+<script src="/c/{{.SID}}/orchestrator.js"></script>
+<script src="/static/run.js"></script>
+</body>
+</html>{{end}}

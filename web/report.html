@@ -1,0 +1,59 @@
+{{define "report.html"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser fingerprint report</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="report" data-sid="{{.SID}}">
+<header class="hero">
+  <p class="said">Your browser opened this connection with</p>
+  <h1 id="ja4" class="ja4" aria-live="polite">Loading</h1>
+  <dl id="ja4parts" class="ja4parts"></dl>
+  <p id="who" class="who"></p>
+  <nav class="links">
+    <a id="dl" class="primary" download="profile.json" href="/api/profile/{{.SID}}">Download profile JSON</a>
+    <a href="/api/session/{{.SID}}">Full report JSON</a>
+    <a href="/">Run again</a>
+  </nav>
+</header>
+<main>
+  <section id="order">
+    <h2>Header order, by kind of request</h2>
+    <p class="lead">Each column is one kind of request, top to bottom in the order your browser sent its headers. A line follows one header across columns. Lines that cross show where the browser reorders them.</p>
+    <div class="braid-controls" role="group" aria-label="Which browser to draw">
+      <button type="button" id="show-mine" aria-pressed="true">Your browser</button>
+      <button type="button" id="show-ref" aria-pressed="false">Safari 26 on iOS (reference)</button>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="braid" class="braid" tabindex="0" role="region" aria-label="Header order diagram; scroll sideways for more"></div>
+    <details><summary>Exact order and values for each request</summary><div id="orders" class="orders"></div></details>
+  </section>
+  <section id="facts">
+    <h2>What scripts can see</h2>
+    <p class="lead">The measured fields of a cfsolve profile, next to the same fields from its Safari 26 reference. “Same measure” uses the profile's definition. “Our version” times this site's own stand-in for Cloudflare's code, so compare it with care. “Not available” can't be measured from outside Cloudflare's widget.</p>
+    <div id="facts-body"></div>
+  </section>
+  <section id="tls">
+    <h2>TLS</h2>
+    <div id="tls-body"></div>
+  </section>
+  <section id="http2">
+    <h2>HTTP/2</h2>
+    <div id="http2-body"></div>
+  </section>
+  <section id="tcp">
+    <h2>TCP</h2>
+    <div id="tcp-body"></div>
+  </section>
+  <section id="probes">
+    <h2>Check results</h2>
+    <p class="lead">What each check returned, and how long it took.</p>
+    <div id="probes-body"></div>
+  </section>
+</main>
+<footer><p>Profile format and field names come from <a href="https://github.com/chris124567/cfsolve">cfsolve</a> (MIT). Reports stay in memory for 30 minutes and are never written to disk.</p></footer>
+<script src="/static/report.js"></script>
+</body>
+</html>{{end}}

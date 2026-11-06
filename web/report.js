@@ -1,0 +1,278 @@
+(async () => {
+  const sid = document.body.dataset.sid;
+  const el = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    Object.assign(e, props);
+    e.append(...kids.filter((k) => k !== null && k !== undefined));
+    return e;
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+
+  let data, reference;
+  try {
+    [data, reference] = await Promise.all([
+      fetch(`/api/session/${sid}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch('/api/reference').then((r) => r.json()),
+    ]);
+  } catch {
+    document.getElementById('ja4').textContent = 'This report could not be loaded';
+    document.getElementById('who').textContent = 'It may have expired. Reports stay in memory for 30 minutes. Run the test again to make a new one.';
+    return;
+  }
+  const client = data.client || {};
+
+  // Hero: the JA4 string, split into the three things it says.
+  const ja4 = data.tls?.ja4 ?? 'no TLS data';
+  const heroEl = document.getElementById('ja4');
+  heroEl.textContent = '';
+  ja4.split('_').forEach((part, i) => {
+    const last = i === ja4.split('_').length - 1;
+    heroEl.append(el('span', { className: `seg seg${i}` }, part, last ? null : el('span', { className: 'sep', textContent: '_' })));
+  });
+  const [a] = ja4.split('_');
+  const parts = document.getElementById('ja4parts');
+  if (data.tls) {
+    const m = a.match(/^t(..)(.)(\d\d)(\d\d)(..)$/);
+    const first = m ? `TLS ${m[1][0]}.${m[1][1]}, ${m[2] === 'd' ? 'to a domain' : 'to an IP address'}, ${+m[3]} ciphers, ${+m[4]} extensions, ${m[5]} first` : a;
+    for (const [t, d, c] of [['Greeting', first, 'seg0'], ['Ciphers offered', 'Hash of the sorted list', 'seg1'], ['Extensions and signatures', 'Hash of the sorted extensions and signature order', 'seg2']]) {
+      parts.append(el('div', { className: c }, el('dt', { textContent: t }), el('dd', { textContent: d })));
+    }
+  }
+  document.getElementById('who').textContent = data.user_agent || '';
+
+  // Header families drive the braid's colours, so related headers read as one group.
+  const FAMILY = [
+    ['Fetch metadata', /^sec-fetch-/, 'f1'],
+    ['Identity', /^(user-agent|sec-ch-)/, 'f2'],
+    ['Accept', /^accept/, 'f3'],
+    ['Request context', /^(referer|origin|upgrade-insecure-requests|content-|cf-chl)/, 'f4'],
+    ['Priority and cache', /^(priority|cache-control|pragma|te)$/, 'f5'],
+    ['Connection', /^(upgrade|connection|sec-websocket)/, 'f6'],
+  ];
+  const familyOf = (n) => FAMILY.find(([, r]) => r.test(n))?.[2] ?? 'f0';
+  const nameOf = (slot) => slot.split(':')[0];
+
+  const legend = document.getElementById('legend');
+  for (const [t, , c] of FAMILY) legend.append(el('span', { className: `key ${c}`, textContent: t }));
+
+  function drawBraid(orders, kinds) {
+    const host = document.getElementById('braid');
+    host.textContent = '';
+    const shown = kinds.filter((k) => orders[k]?.length);
+    if (!shown.length) { host.append(el('p', { textContent: 'No requests were captured.' })); return; }
+    const cw = 182, rh = 25, top = 44, pill = 152;
+    const rows = Math.max(...shown.map((k) => orders[k].length));
+    const svg = svgEl('svg', { width: shown.length * cw, height: top + rows * rh + 8, role: 'img', 'aria-label': 'Header order per request kind' });
+    const groups = new Map();
+    const pos = shown.map((k) => new Map(orders[k].map((s, i) => [nameOf(s), i])));
+    const center = (i) => top + i * rh + 10;
+    const group = (n) => {
+      if (!groups.has(n)) {
+        const g = svgEl('g', { class: `hdr ${familyOf(n)}`, tabindex: 0 });
+        const title = svgEl('title'); title.textContent = n;
+        g.append(title);
+        g.addEventListener('mouseenter', () => focus(n));
+        g.addEventListener('mouseleave', () => focus(null));
+        g.addEventListener('focus', () => focus(n));
+        g.addEventListener('blur', () => focus(null));
+        g.dataset.name = n;
+        groups.set(n, g);
+      }
+      return groups.get(n);
+    };
+    function focus(n) {
+      svg.classList.toggle('focused', !!n);
+      groups.forEach((g, k) => g.classList.toggle('on', k === n));
+    }
+    shown.forEach((k, c) => {
+      const label = svgEl('text', { x: c * cw + 4, y: 18, class: 'col' });
+      label.textContent = k.replaceAll('_', ' ');
+      svg.append(label);
+      const version = orders.__versions?.[k];
+      if (version) {
+        const v = svgEl('text', { x: c * cw + 4, y: 34, class: 'ver' });
+        v.textContent = version;
+        svg.append(v);
+      }
+    });
+    // Lines first, so pills sit on top of them.
+    for (let c = 0; c + 1 < shown.length; c++) {
+      for (const [n, i] of pos[c]) {
+        const j = pos[c + 1].get(n);
+        if (j === undefined) continue;
+        const x1 = c * cw + pill, x2 = (c + 1) * cw, mid = (x1 + x2) / 2;
+        group(n).append(svgEl('path', { d: `M${x1} ${center(i)} C${mid} ${center(i)} ${mid} ${center(j)} ${x2} ${center(j)}`, class: j === i ? 'link' : 'link moved' }));
+      }
+    }
+    shown.forEach((k, c) => {
+      orders[k].forEach((slot, i) => {
+        const n = nameOf(slot);
+        const g = group(n);
+        g.append(svgEl('rect', { x: c * cw, y: top + i * rh, width: pill, height: 20, rx: 3 }));
+        const t = svgEl('text', { x: c * cw + 7, y: top + i * rh + 14, class: 'pill' });
+        t.textContent = n.length > 20 ? `${n.slice(0, 19)}…` : n;
+        g.append(t);
+      });
+    });
+    groups.forEach((g) => svg.append(g));
+    host.append(svg);
+  }
+
+  const mine = {};
+  for (const k of data.kinds) if (data.requests[k]) mine[k] = data.requests[k].order;
+  Object.defineProperty(mine, '__versions', { value: Object.fromEntries(data.kinds.filter((k) => data.requests[k]).map((k) => [k, data.requests[k].http_version])) });
+  const refOrders = reference.transport.requests.headers;
+  const showMine = document.getElementById('show-mine');
+  const showRef = document.getElementById('show-ref');
+  const pick = (ref) => {
+    showMine.setAttribute('aria-pressed', String(!ref));
+    showRef.setAttribute('aria-pressed', String(ref));
+    drawBraid(ref ? refOrders : mine, data.kinds);
+  };
+  showMine.onclick = () => pick(false);
+  showRef.onclick = () => pick(true);
+  pick(false);
+
+  const orderHost = document.getElementById('orders');
+  for (const k of data.kinds) {
+    const c = data.requests[k];
+    const row = el('div', { className: 'order' }, el('h3', { textContent: k.replaceAll('_', ' ') }));
+    if (!c) {
+      row.append(el('p', { className: 'missing', textContent: 'Your browser never sent this request.' }));
+    } else {
+      const same = JSON.stringify(c.order) === JSON.stringify(refOrders[k]);
+      row.append(el('p', { className: 'meta', textContent: `${c.http_version} to ${c.host}, connection ${c.conn}${c.ja4 ? `, ${c.ja4}` : ''}${same ? ', identical to the reference' : ''}` }));
+      row.append(el('pre', { textContent: c.headers.join('\n').replaceAll(sid, ':sid') }));
+    }
+    orderHost.append(row);
+  }
+
+  // Facts table. Every leaf path of the reference profile appears here.
+  const SAME = 'Same measure', OURS = 'Our version', NONE = 'Not available';
+  const FIELDS = [
+    ['engine', 'Browser engine', SAME],
+    ['transport.profile', 'Closest emulation name', OURS],
+    ['transport.platform', 'Platform', SAME],
+    ['browser.inner_width', 'Window width', SAME],
+    ['browser.inner_height', 'Window height', SAME],
+    ['browser.challenge_page', 'Widget position on a challenge page', NONE, 'Depends on Cloudflare’s own challenge page stylesheet.'],
+    ['timeline.script_fetch', 'Loader script fetched (ms after navigation)', SAME],
+    ['timeline.implicit_render', 'Loader began rendering', OURS],
+    ['timeline.render_start', 'Render started', OURS],
+    ['timeline.render_end', 'Iframe in the document', OURS],
+    ['timeline.init_start', 'Iframe announced itself', OURS],
+    ['timeline.params_start', 'Iframe asked for parameters', OURS],
+    ['timeline.collect_start', 'Page summary started', OURS],
+    ['timeline.sent', 'Parameters posted', OURS],
+    ['intervals.initialise', 'Iframe startup', OURS],
+    ['intervals.handoff', 'Parameters to payload builder', OURS],
+    ['intervals.collect', 'Building the payload', OURS],
+    ['intervals.send', 'Builder to sent', OURS],
+    ['orchestrator.intervals.initialise', 'Orchestrator startup', OURS],
+    ['orchestrator.intervals.handoff', 'Orchestrator handoff', OURS],
+    ['orchestrator.intervals.collect', 'Orchestrator building', OURS],
+    ['orchestrator.intervals.send', 'Orchestrator sending', OURS],
+    ['orchestrator.program_startup_ms', 'Program arrival to record', OURS],
+    ['orchestrator.callback_ms', 'Iframe done to callback', OURS],
+    ['interaction.width', 'Widget width', OURS, 'This site sets the same 300 by 65 frame.'],
+    ['interaction.height', 'Widget height', OURS, 'This site sets the same 300 by 65 frame.'],
+    ['interaction.checkbox', 'Checkbox bounds', OURS, 'The label text and size match, so width still shows device fonts. Cloudflare’s CSS is not used.'],
+    ['interaction.ready_delay_ms', 'Widget ready delay', OURS],
+    ['interaction.device_pixel_ratio', 'Device pixel ratio', SAME],
+    ['interaction.touch', 'Touch device', SAME],
+    ['resource_timing.phases', 'Fetch phases (request, response share)', SAME],
+    ['resource_timing.navigation', 'Navigation phases', SAME],
+    ['resource_timing.sizes_exposed', 'Cross-origin sizes visible', SAME],
+    ['second.facts.worker_fetch_rejected', 'Worker fetch rejected', OURS, 'Fetches this site’s URL. Cloudflare’s URL may fail differently.'],
+    ['second.facts.navigator.hardwareConcurrency', 'Worker CPU count', SAME],
+    ['second.facts.media.preparation.receiver', 'WebRTC receiver codecs', SAME],
+    ['second.facts.media.preparation.type_support', 'MediaSource type support', SAME],
+    ['second.facts.media.preparation.audio_decoding', 'Audio decoding', SAME],
+    ['second.facts.media.preparation.video_decoding', 'Video decoding', SAME],
+    ['second.facts.media.preparation.message_length', 'Engine error message length', SAME],
+    ['second.facts.media.snapshot', 'WebRTC connection', SAME, 'Addresses are replaced before saving. Without a STUN server, no public-address candidates appear.'],
+    ['second.facts.proof_worker.digest_us', 'SHA-256 round trip in a worker (µs)', SAME],
+    ['second.facts.proof_worker.startup_ms', 'Worker startup (ms)', SAME],
+    ['second.facts.benchmark_worker.compile_ms', 'WebAssembly instantiate (ms)', OURS, 'This site’s module, smaller than Cloudflare’s.'],
+    ['second.facts.benchmark_worker.kernel_ms_per_million', 'Arithmetic kernels (ms per million)', OURS, 'This site’s four kernels. Cloudflare’s are different code.'],
+    ['second.document.shadow_root', 'Shadow root report', OURS, 'Positions 4 to 6 are undocumented in cfsolve, so they stay null.'],
+    ['second.image.effective_type', 'Connection type', SAME],
+    ['second.image.online', 'Online', SAME],
+    ['second.durations', 'Time per check family (ms)', OURS, 'Each family is this site’s own check.'],
+    ['second.startup_ms', 'Program arrival to first check', OURS],
+    ['second.pending_ms', 'Waiting for outstanding work', OURS],
+  ];
+  const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
+  const stat = (arr) => {
+    const nums = arr.flat(Infinity).filter((n) => typeof n === 'number').sort((x, y) => x - y);
+    return nums.length ? `median ${+nums[nums.length >> 1].toFixed(3)} of ${nums.length}` : null;
+  };
+  const brief = (v) => {
+    if (v === undefined) return 'missing';
+    if (v === null) return 'null';
+    if (Array.isArray(v) && v.flat(Infinity).every((n) => typeof n === 'number')) return stat(v) ?? '[]';
+    if (Array.isArray(v) && v.every((n) => n === null)) return `${v.length} × null`;
+    if (typeof v === 'object') { const s = JSON.stringify(v); return s.length > 60 ? `${s.slice(0, 57)}…` : s; }
+    const s = String(v);
+    return s.length > 60 ? `${s.slice(0, 57)}…` : s;
+  };
+  const table = el('table', { className: 'facts' });
+  table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', 'Safari 26 iOS', 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
+  const tbody = el('tbody');
+  for (const [path, label, how, note] of FIELDS) {
+    const yours = get(client, path);
+    const theirs = get(reference, path);
+    const differs = how !== NONE && JSON.stringify(yours) !== JSON.stringify(theirs);
+    const full = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v, null, 1) : null);
+    const cell = (v) => {
+      const pretty = full(v);
+      if (pretty && pretty.length > 60) return el('td', {}, el('details', {}, el('summary', { textContent: brief(v) }), el('pre', { textContent: pretty })));
+      return el('td', { textContent: brief(v) });
+    };
+    const yoursCell = cell(yours);
+    if (differs) yoursCell.classList.add('differs');
+    tbody.append(el('tr', {},
+      el('th', { scope: 'row' }, el('span', { textContent: label }), el('code', { textContent: path }), note ? el('small', { textContent: note }) : null),
+      yoursCell, cell(theirs),
+      el('td', {}, el('span', { className: `how ${how === SAME ? 'same' : how === OURS ? 'ours' : 'none'}`, textContent: how }))));
+  }
+  table.append(tbody);
+  document.getElementById('facts-body').append(el('div', { className: 'scroll' }, table));
+
+  const kv = (rows) => el('dl', { className: 'kv' }, ...rows.filter(([, v]) => v !== undefined && v !== null && v !== '').flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', {}, el('code', { textContent: String(v) }))]));
+  const detail = (t, v) => el('details', {}, el('summary', { textContent: t }), el('pre', { textContent: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }));
+
+  const tlsHost = document.getElementById('tls-body');
+  if (data.tls) {
+    const t = data.tls;
+    tlsHost.append(kv([['JA3', t.ja3], ['JA3 hash', t.ja3_hash], ['JA4', t.ja4], ['JA4 raw', t.ja4_r], ['PeetPrint', t.peetprint], ['PeetPrint hash', t.peetprint_hash], ['Record version', t.tls_version_record], ['Negotiated version', t.tls_version_negotiated]]));
+    tlsHost.append(detail(`${t.ciphers.length} ciphers, in the order offered`, t.ciphers.join('\n')));
+    tlsHost.append(detail(`${t.extensions.length} extensions, in the order sent`, t.extensions));
+  } else tlsHost.append(el('p', { textContent: 'This connection did not capture a ClientHello.' }));
+
+  const h2Host = document.getElementById('http2-body');
+  if (data.http2) {
+    h2Host.append(kv([['Akamai fingerprint', data.http2.akamai_fingerprint], ['Akamai hash', data.http2.akamai_fingerprint_hash]]));
+    h2Host.append(detail(`${data.http2.sent_frames.length} frames sent before the first response`, data.http2.sent_frames));
+  } else h2Host.append(el('p', { textContent: `Your browser used ${data.http_version}, not HTTP/2.` }));
+
+  const tcpHost = document.getElementById('tcp-body');
+  if (data.tcpip) {
+    const s = data.tcpip.tcp_syn;
+    tcpHost.append(kv([['p0f signature', data.tcpip.p0f], ['TTL at this server', s.ttl], ['MSS', s.mss], ['Window', s.window], ['Window scale', s.window_scale], ['Option order', s.option_order]]));
+    tcpHost.append(detail('Full SYN', s));
+  } else tcpHost.append(el('p', { textContent: 'The server could not read this connection’s SYN. This works on Linux only.' }));
+
+  const probeHost = document.getElementById('probes-body');
+  const values = client.probes || {};
+  const durations = client.second?.durations || {};
+  if (!Object.keys(values).length) probeHost.append(el('p', { textContent: 'The checks did not finish. Run the test again and keep this page open until the report appears.' }));
+  for (const name of Object.keys(values).sort()) {
+    probeHost.append(detail(`${name.replaceAll('_', ' ')}: ${durations[name] ?? '?'} ms`, values[name] ?? null));
+  }
+})();

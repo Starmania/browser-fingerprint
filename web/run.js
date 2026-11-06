@@ -1,0 +1,144 @@
+// Top-level page. Plays the part a widget loader and a challenge page's orchestrator play, so that
+// each profile timing has something real to measure, and triggers the requests only a top-level
+// document can make.
+(() => {
+  const loaderStart = Date.now();
+  const { sid, cross } = document.body.dataset;
+  const frameOrigin = `https://${cross}`;
+  const status = document.getElementById('status');
+  const since = () => Date.now() - loaderStart;
+  const timeline = { implicit_render: since() };
+
+  const entry = (kind) => performance.getEntriesByType('resource').find((e) => e.name.includes(`/c/${sid}/${kind}`));
+  timeline.script_fetch = entry('script.js')?.startTime ?? null;
+
+  function post(url, body, chl) {
+    return new Promise((resolve) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', url);
+      x.setRequestHeader('cf-chl', chl);
+      x.setRequestHeader('cf-chl-ra', '0');
+      x.onloadend = () => resolve(x.status);
+      x.send(body); // A string body makes the browser pick text/plain;charset=UTF-8.
+    });
+  }
+
+  async function orchestrator() {
+    const begun = performance.now();
+    const a = performance.now();
+    const summary = JSON.stringify({ title: document.title, nodes: document.getElementsByTagName('*').length });
+    const b = performance.now();
+    const built = performance.now();
+    await post(`/c/${sid}/orchestrator_post`, summary, 'p' + sid.slice(0, 8));
+    const sent = performance.now();
+    const created = performance.now();
+    return {
+      intervals: {
+        initialise: Math.round(a - begun), handoff: Math.round(b - a),
+        collect: Math.round(built - b), send: Math.round(sent - b),
+      },
+      program_startup_ms: Math.round(performance.now() - created),
+    };
+  }
+
+  function phases(list) {
+    const usable = list.filter((e) => e && e.duration > 0 && e.requestStart > 0);
+    if (!usable.length) return { request: null, response: null };
+    const mean = (f) => usable.reduce((n, e) => n + f(e), 0) / usable.length;
+    const round = (v) => Math.round(v * 100) / 100;
+    return {
+      request: round(mean((e) => (e.responseStart - e.requestStart) / e.duration)),
+      response: round(mean((e) => (e.responseEnd - e.responseStart) / e.duration)),
+    };
+  }
+
+  function resourceTiming() {
+    const cors = entry('script.js');
+    return {
+      phases: phases([entry('script.js'), entry('cors_script.js'), entry('orchestrator.js'), entry('page_image.png'), entry('orchestrator_post')]),
+      navigation: phases(performance.getEntriesByType('navigation')),
+      sizes_exposed: !!cors && (cors.encodedBodySize > 0 || cors.transferSize > 0),
+    };
+  }
+
+  function engine() {
+    // V8 has its own wording for this error. A Gecko-only CSS property separates the other two.
+    let message = '';
+    try { String.fromCodePoint(-1); } catch (e) { message = e.message; }
+    if (message === 'Invalid code point -1') return 'chromium';
+    return CSS.supports('-moz-appearance', 'none') ? 'gecko' : 'webkit';
+  }
+
+  function emulationName() {
+    const ua = navigator.userAgent;
+    const m = ua.match(/Version\/(\d+)\.(\d+).*Safari/) || [];
+    const chrome = ua.match(/(?:Chrome|Chromium)\/(\d+)/);
+    const firefox = ua.match(/Firefox\/(\d+)/);
+    const mobile = /iPhone|iPad/.test(ua);
+    if (chrome) return `chrome_${chrome[1]}`;
+    if (firefox) return `firefox_${firefox[1]}`;
+    if (m[1]) return `safari_${mobile ? 'ios_' : ''}${m[1]}.${m[2]}`;
+    return null;
+  }
+
+  function platformName() {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad/.test(ua)) return 'ios';
+    if (/Android/.test(ua)) return 'android';
+    if (/Mac OS X/.test(ua)) return 'macos';
+    if (/Windows/.test(ua)) return 'windows';
+    if (/Linux/.test(ua)) return 'linux';
+    return null;
+  }
+
+  async function finish(fromFrame) {
+    status.textContent = 'Saving results';
+    const orch = await orchestrator();
+    const callbackBegan = performance.now();
+    await new Promise((r) => setTimeout(r, 0));
+    orch.callback_ms = Math.round(performance.now() - callbackBegan);
+    const body = {
+      engine: engine(),
+      transport: { profile: emulationName(), platform: platformName() },
+      browser: { inner_width: innerWidth, inner_height: innerHeight, challenge_page: null },
+      timeline,
+      orchestrator: orch,
+      resource_timing: resourceTiming(),
+      ...fromFrame,
+    };
+    await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    // A real top-level form POST: this is the "form" request kind, and it lands on the report.
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/c/${sid}/form`;
+    const field = document.createElement('input');
+    field.type = 'hidden'; field.name = 'done'; field.value = '1';
+    form.append(field);
+    document.body.append(form);
+    form.submit();
+  }
+
+  addEventListener('message', (e) => {
+    if (e.origin !== frameOrigin || e.source !== iframe.contentWindow) return;
+    const m = e.data;
+    if (m.type === 'init') timeline.init_start = since();
+    if (m.type === 'params') {
+      timeline.params_start = since();
+      timeline.collect_start = since();
+      const page = { url: location.origin, width: innerWidth, height: innerHeight, visible: document.visibilityState, referrer: document.referrer };
+      iframe.contentWindow.postMessage({ type: 'params', page }, frameOrigin);
+      timeline.sent = since();
+    }
+    if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
+    if (m.type === 'done') finish(m.data);
+  });
+
+  timeline.render_start = since();
+  const iframe = document.createElement('iframe');
+  iframe.src = `${frameOrigin}/c/${sid}/iframe.html`;
+  iframe.width = 300;
+  iframe.height = 65;
+  iframe.title = 'Browser checks';
+  document.getElementById('widget').append(iframe);
+  timeline.render_end = since();
+})();

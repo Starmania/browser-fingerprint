@@ -1,0 +1,82 @@
+// Cross-site iframe. Runs the checks here because this is where a challenge widget runs them, and
+// where partitioning and third-party rules apply.
+(() => {
+  const boot = performance.now();
+  const { sid, primary, stun } = document.body.dataset;
+  const parentOrigin = `https://${primary}`;
+  const send = (m) => parent.postMessage(m, parentOrigin);
+  const afterBoot = performance.now();
+  send({ type: 'init' });
+
+  function xhr(url, body) {
+    return new Promise((resolve) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', url);
+      x.setRequestHeader('cf-chl', 'c' + sid.slice(0, 8));
+      x.setRequestHeader('cf-chl-ra', '0');
+      x.onloadend = () => resolve(x.status);
+      x.send(body);
+    });
+  }
+
+  const openWebSocket = () => new Promise((resolve) => {
+    const ws = new WebSocket(`wss://${location.host}/c/${sid}/websocket`);
+    ws.onopen = () => { ws.close(); resolve(true); };
+    ws.onerror = () => resolve(false);
+    setTimeout(() => resolve(false), 3000);
+  });
+
+  async function run(pageSignals) {
+    const merged = performance.now();
+    const builderEntry = performance.now();
+    const summary = JSON.stringify({ ua: navigator.userAgent, width: innerWidth, height: innerHeight, page: pageSignals });
+    const built = performance.now();
+    await xhr(`/c/${sid}/challenge_post`, summary);
+    const posted = performance.now();
+    const intervals = {
+      initialise: Math.round(afterBoot - boot), handoff: Math.round(builderEntry - merged),
+      collect: Math.round(built - builderEntry), send: Math.round(posted - builderEntry),
+    };
+
+    // "Program" here is the server's response above. The first check starts once it has returned.
+    const programArrived = performance.now();
+    const websocket = openWebSocket();
+    const result = await window.runProbes({
+      sid, stun, pageSignals,
+      onStart: (name, done, total) => send({ type: 'progress', name, done, total }),
+    });
+    const startup_ms = Math.round(result.firstStart - programArrived);
+    const pendingBegan = performance.now();
+    await Promise.allSettled([websocket, result.pending]);
+    const pending_ms = Math.round(performance.now() - pendingBegan);
+
+    const label = document.getElementById('box').getBoundingClientRect();
+    send({
+      type: 'done',
+      data: {
+        intervals,
+        interaction: {
+          width: innerWidth, height: innerHeight,
+          checkbox: { x: label.x, y: label.y, width: label.width, height: label.height },
+          ready_delay_ms: Math.round(boot),
+          device_pixel_ratio: devicePixelRatio,
+          touch: navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches,
+        },
+        second: {
+          facts: result.facts,
+          document: { shadow_root: result.shadowRoot },
+          image: result.image,
+          durations: result.durations,
+          startup_ms,
+          pending_ms,
+        },
+        probes: result.values,
+      },
+    });
+  }
+
+  addEventListener('message', (e) => {
+    if (e.origin === parentOrigin && e.data.type === 'params') run(e.data.page);
+  });
+  send({ type: 'params' });
+})();

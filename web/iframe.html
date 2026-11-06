@@ -1,0 +1,15 @@
+{{define "iframe.html"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser checks</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="frame" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-stun="{{.STUN}}">
+<label id="box"><input id="check" type="checkbox" disabled><span>Verify you are human</span></label>
+<img src="/c/{{.SID}}/image.png" alt="" width="1" height="1" class="offscreen">
+<script src="/static/probes.js"></script>
+<script src="/static/frame.js"></script>
+</body>
+</html>{{end}}
