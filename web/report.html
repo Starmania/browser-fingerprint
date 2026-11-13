@@ -25,15 +25,16 @@
     <p class="lead">Each column is one kind of request, top to bottom in the order your browser sent its headers. A line follows one header across columns. Lines that cross show where the browser reorders them.</p>
     <div class="braid-controls" role="group" aria-label="Which browser to draw">
       <button type="button" id="show-mine" aria-pressed="true">Your browser</button>
-      <button type="button" id="show-ref" aria-pressed="false">Safari 26 on iOS (reference)</button>
+      <button type="button" id="show-ref" aria-pressed="false"><span class="baseline-label">Baseline</span> (baseline)</button>
     </div>
+    <p class="baseline-pick"><label for="baseline">Compare with</label> <select id="baseline"></select></p>
     <div id="legend" class="legend"></div>
     <div id="braid" class="braid" tabindex="0" role="region" aria-label="Header order diagram; scroll sideways for more"></div>
     <details><summary>Exact order and values for each request</summary><div id="orders" class="orders"></div></details>
   </section>
   <section id="facts">
     <h2>What scripts can see</h2>
-    <p class="lead">The measured fields of a cfsolve profile, next to the same fields from its Safari 26 reference. “Same measure” uses the profile's definition. “Our version” times this site's own stand-in for Cloudflare's code, so compare it with care. “Not available” can't be measured from outside Cloudflare's widget.</p>
+    <p class="lead">The measured fields of a cfsolve profile, next to the same fields from the baseline, <span class="baseline-label">a known browser</span>. “Same measure” uses the profile's definition. “Our version” times this site's own stand-in for Cloudflare's code, so compare it with care. “Not available” can't be measured from outside Cloudflare's widget.</p>
     <div id="facts-body"></div>
   </section>
   <section id="tls">

@@ -116,3 +116,5 @@ table.facts { border-collapse: collapse; width: 100%; min-width: 46rem; font-siz
 footer { margin-top: 2rem; padding: 1.5rem clamp(1rem, 4vw, 3.5rem) 3rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: .9rem; }
 footer p { max-width: 44rem; margin: 0; }
 @media (max-width: 600px) { .kv { grid-template-columns: 1fr; } .kv dd { margin-bottom: .5rem; } }
+.baseline-pick { margin: .75rem 0 0; color: var(--soft); }
+.baseline-pick select { margin-left: .4rem; padding: .3rem .5rem; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; }

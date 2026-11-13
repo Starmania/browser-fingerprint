@@ -13,18 +13,35 @@
     return e;
   };
 
-  let data, reference;
+  // The baseline to compare against: ?baseline=<name>, else the published one closest to this browser.
+  const closest = (list, ua) => {
+    const ios = /iPhone|iPad|iPod/.test(ua);
+    const browser = /Edg\//.test(ua) ? 'edge' : /Firefox\/|FxiOS/.test(ua) ? 'firefox' : /Chrome\/|CriOS/.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : '';
+    const engine = ios || browser === 'safari' ? 'webkit' : browser === 'firefox' ? 'gecko' : 'chromium';
+    const mobile = /Mobile|Android|iPhone|iPad/.test(ua);
+    const score = (b) => (b.browser === browser ? 4 : 0) + (b.engine === engine ? 2 : 0) + (b.mobile === mobile ? 1 : 0);
+    return list.reduce((best, b) => (score(b) > score(best) ? b : best), list[0]);
+  };
+  let data, reference, baselines, baseline;
   try {
-    [data, reference] = await Promise.all([
+    [data, baselines] = await Promise.all([
       fetch(`/api/session/${sid}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch('/api/reference').then((r) => r.json()),
+      fetch('/api/references').then((r) => r.json()),
     ]);
+    const asked = new URLSearchParams(location.search).get('baseline');
+    baseline = baselines.find((b) => b.name === asked) ?? closest(baselines, data.user_agent ?? '');
+    reference = await fetch(`/api/reference/${encodeURIComponent(baseline.name)}`).then((r) => r.json());
   } catch {
     document.getElementById('ja4').textContent = 'This report could not be loaded';
     document.getElementById('who').textContent = 'It may have expired. Reports stay in memory for 30 minutes. Run the test again to make a new one.';
     return;
   }
   const client = data.client || {};
+
+  const picker = document.getElementById('baseline');
+  for (const b of baselines) picker.append(el('option', { value: b.name, textContent: b.label, selected: b.name === baseline.name }));
+  picker.onchange = () => { const u = new URL(location.href); u.searchParams.set('baseline', picker.value); location.assign(u); };
+  for (const n of document.querySelectorAll('.baseline-label')) n.textContent = baseline.label;
 
   // Hero: the JA4 string, split into the three things it says.
   const ja4 = data.tls?.ja4 ?? 'no TLS data';
@@ -146,7 +163,7 @@
       row.append(el('p', { className: 'missing', textContent: 'Your browser never sent this request.' }));
     } else {
       const same = JSON.stringify(c.order) === JSON.stringify(refOrders[k]);
-      row.append(el('p', { className: 'meta', textContent: `${c.http_version} to ${c.host}, connection ${c.conn}${c.ja4 ? `, ${c.ja4}` : ''}${same ? ', identical to the reference' : ''}` }));
+      row.append(el('p', { className: 'meta', textContent: `${c.http_version} to ${c.host}, connection ${c.conn}${c.ja4 ? `, ${c.ja4}` : ''}${same ? ', identical to the baseline' : ''}` }));
       row.append(el('pre', { textContent: c.headers.join('\n').replaceAll(sid, ':sid') }));
     }
     orderHost.append(row);
@@ -222,7 +239,7 @@
     return s.length > 60 ? `${s.slice(0, 57)}…` : s;
   };
   const table = el('table', { className: 'facts' });
-  table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', 'Safari 26 iOS', 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
+  table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', baseline.label, 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
   const tbody = el('tbody');
   for (const [path, label, how, note] of FIELDS) {
     const yours = get(client, path);

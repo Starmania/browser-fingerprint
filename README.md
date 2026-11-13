@@ -29,7 +29,9 @@ without the click, as the automation and e2e scripts do.
 | `/api/tls`, `/api/http2`, `/api/tcpip` | One section of `/api/all` |
 | `/api/session/<id>` | A whole visit: every captured request and every measurement |
 | `/api/profile/<id>` | The same visit, laid out like a cfsolve profile |
-| `/api/reference` | The Safari 26 iOS profile the report compares against |
+| `/api/reference` | The Safari 26 iOS profile from cfsolve |
+| `/api/references` | Every published baseline: name, label, browser, engine, capture date, fingerprints |
+| `/api/reference/<name>` | One baseline profile. The report compares against the closest one, or `?baseline=<name>` |
 
 The first three rows work with any client, for example `curl -k https://localhost:8443/api/clean`.
 
@@ -129,5 +131,10 @@ two-domain deployment with a trusted certificate.
 ## Credits
 
 The profile format and field names come from cfsolve by Christopher Tarry (MIT).
+The other files in `reference/` are baselines captured with this service from real, unautomated
+browsers, listed in `reference/index.json`. Each is a `/api/profile` output, kept only if it shows no
+automation, every request kind, every check and no failed probe. A profile carries no IP address
+and no report id, but it does describe the device (screen, languages, time zone, fonts, GPU).
+
 `reference/safari-26-ios.json` is copied from that project (commit `d34d5fe`, 2026-11-12); its
 license is in `reference/cfsolve-LICENSE`.

@@ -24,6 +24,41 @@ var webFS embed.FS
 //go:embed reference/safari-26-ios.json
 var referenceProfile []byte
 
+// baselineFS holds every published baseline profile and reference/index.json, which lists them.
+//
+//go:embed reference/*.json
+var baselineFS embed.FS
+
+// Baseline describes one published profile in reference/index.json.
+type Baseline struct {
+	Name     string `json:"name"`
+	Label    string `json:"label"`
+	Browser  string `json:"browser"`
+	Engine   string `json:"engine"`
+	Mobile   bool   `json:"mobile"`
+	Source   string `json:"source"`
+	Captured string `json:"captured"`
+	UA       string `json:"user_agent"`
+	Device   string `json:"device,omitempty"`
+	Version  string `json:"version,omitempty"`
+	JA4      string `json:"ja4,omitempty"`
+	Akamai   string `json:"akamai,omitempty"`
+	P0f      string `json:"p0f,omitempty"`
+}
+
+// baselines reads the index once. A baseline whose file is missing is a build error, caught by tests.
+var baselines = func() []Baseline {
+	raw, err := baselineFS.ReadFile("reference/index.json")
+	if err != nil {
+		panic(err)
+	}
+	var out []Baseline
+	if err := json.Unmarshal(raw, &out); err != nil {
+		panic(err)
+	}
+	return out
+}()
+
 // clientSections are the only top-level keys a page may store.
 var clientSections = map[string]bool{
 	"engine": true, "transport": true, "browser": true, "timeline": true, "intervals": true, "orchestrator": true,
@@ -55,6 +90,8 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("GET /api/http2", a.apiPart("http2"))
 	mux.HandleFunc("GET /api/tcpip", a.apiPart("tcpip"))
 	mux.HandleFunc("GET /api/reference", a.apiReference)
+	mux.HandleFunc("GET /api/references", a.apiBaselines)
+	mux.HandleFunc("GET /api/reference/{name}", a.apiBaseline)
 	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
 	mux.HandleFunc("GET /api/profile/{sid}", a.apiProfile)
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
@@ -166,6 +203,28 @@ func (a *App) apiClean(w http.ResponseWriter, r *http.Request) {
 func (a *App) apiReference(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_, _ = w.Write(referenceProfile)
+}
+
+func (a *App) apiBaselines(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, baselines)
+}
+
+func (a *App) apiBaseline(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	for _, b := range baselines {
+		if b.Name == name {
+			raw, err := baselineFS.ReadFile("reference/" + name + ".json")
+			if err != nil {
+				break
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			_, _ = w.Write(raw)
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNotFound)
+	writeJSON(w, map[string]any{"error": "no baseline named " + name})
 }
 
 func captureOf(kind string, r *http.Request, wire *WireRequest, info *ConnInfo) *Capture {
