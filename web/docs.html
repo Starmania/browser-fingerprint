@@ -4,111 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browser fingerprint API</title>
-<meta name="description" content="HTTP API of the browser fingerprint service: TLS, HTTP/2 and TCP fingerprints of your own connection, and whole visits as cfsolve-style profiles.">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/docs.css">
 </head>
-<body class="docs" data-origin="https://{{.Primary}}">
-<header class="hero">
-  <p class="said">API reference</p>
-  <h1 class="docs-title">What your client sent, as JSON</h1>
-  <p class="who">Every endpoint describes <em>the connection that asked</em>. Any client works: a browser, <code>curl</code>, a script, a bot under test. No key, no account.</p>
-  <nav class="links">
-    <a class="primary" href="#try">Try it on this connection</a>
-    <a href="#endpoints">Endpoints</a>
-    <a href="#fields">Fields</a>
-    <a href="/">Run the full browser test</a>
-  </nav>
-</header>
-<main>
-  <section id="try">
-    <h2>Try it</h2>
-    <p class="lead">This box is filled by a request your browser just made to <code>/api/clean</code>. Its values are your browser's, on this connection.</p>
-    <div class="braid-controls" role="group" aria-label="Endpoint to query">
-      <button type="button" data-try="/api/clean" aria-pressed="true">/api/clean</button>
-      <button type="button" data-try="/api/all" aria-pressed="false">/api/all</button>
-      <button type="button" data-try="/api/tls" aria-pressed="false">/api/tls</button>
-      <button type="button" data-try="/api/http2" aria-pressed="false">/api/http2</button>
-      <button type="button" data-try="/api/tcpip" aria-pressed="false">/api/tcpip</button>
+<body>
+<header class="topbar"><div class="wrap"><a class="brand" href="/">browser-fingerprint</a></div></header>
+<main class="wrap">
+  <section class="info">
+    <h1>Browser fingerprint API</h1>
+    <p>TLS, HTTP/2 and TCP fingerprints of the calling connection, and recorded browser visits.</p>
+  </section>
+
+  <section class="servers">
+    <label for="server">Servers</label>
+    <select id="server">
+      <option value="https://{{.Primary}}">https://{{.Primary}}</option>
+      <option value="https://{{.Cross}}">https://{{.Cross}}</option>
+    </select>
+  </section>
+
+  <section class="tag" id="tag-connection">
+    <h2><button type="button" class="tag-toggle" aria-expanded="true">connection <small>Fingerprint of the calling connection</small></button></h2>
+    <div class="tag-body">
+      <div class="op get" data-method="GET" data-path="/api/all">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/all</span><span class="desc">Full fingerprint of this request</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op get" data-method="GET" data-path="/api/clean">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/clean</span><span class="desc">Fingerprint strings and hashes only</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op get" data-method="GET" data-path="/api/tls">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/tls</span><span class="desc">TLS ClientHello</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op get" data-method="GET" data-path="/api/http2">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/http2</span><span class="desc">HTTP/2 frames and Akamai fingerprint</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>Connection is not HTTP/2</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op get" data-method="GET" data-path="/api/tcpip">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/tcpip</span><span class="desc">TCP SYN and p0f signature</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>SYN not captured</td></tr></table></div>
+        </div>
+      </div>
     </div>
-    <pre id="try-out" class="try-out" aria-live="polite">Loading</pre>
   </section>
 
-  <section id="endpoints">
-    <h2>Endpoints</h2>
-    <p class="lead">All responses are JSON, never cached (<code>Cache-Control: no-store</code>). The GET endpoints send <code>Access-Control-Allow-Origin: *</code>, so any page can read them with <code>fetch</code>.</p>
-
-    <h3>This connection</h3>
-    <table class="api">
-      <thead><tr><th scope="col">Request</th><th scope="col">Returns</th></tr></thead>
-      <tbody>
-        <tr><td><code>GET /api/all</code></td><td>Everything about this request, in <a href="https://tls.peet.ws/api/all">tls.peet.ws</a>'s layout: <code>ip</code>, <code>http_version</code>, <code>method</code>, <code>path</code>, <code>user_agent</code>, then the <code>tls</code>, <code>http2</code> or <code>http1</code>, and <code>tcpip</code> sections.</td></tr>
-        <tr><td><code>GET /api/clean</code></td><td>Only the fingerprint strings and their hashes: JA3, JA4, JA4_r, PeetPrint, Akamai HTTP/2. The one to diff between two clients.</td></tr>
-        <tr><td><code>GET /api/tls</code></td><td><code>{"tls": …}</code>, one section of <code>/api/all</code>.</td></tr>
-        <tr><td><code>GET /api/http2</code></td><td><code>{"http2": …}</code>. <code>404</code> over HTTP/1.1.</td></tr>
-        <tr><td><code>GET /api/tcpip</code></td><td><code>{"tcpip": …}</code>. <code>404</code> when the SYN could not be read (see <a href="#tcpip">TCP</a>).</td></tr>
-      </tbody>
-    </table>
-    <pre>curl https://{{.Primary}}/api/clean
-curl --http1.1 https://{{.Primary}}/api/all</pre>
-    <p class="note">A section missing for this connection gives <code>404</code> with <code>{"error": "this connection has no &lt;section&gt; data"}</code>.</p>
-
-    <h3>A recorded visit</h3>
-    <p class="lead">Opening <a href="/">the test page</a> starts a visit with a 32-hex-digit id. The page provokes one request of each kind and measures the browser, then sends its results and moves to <code>/report/&lt;id&gt;</code>.</p>
-    <table class="api">
-      <thead><tr><th scope="col">Request</th><th scope="col">Returns</th></tr></thead>
-      <tbody>
-        <tr><td><code>GET /api/session/&lt;id&gt;</code></td><td>The whole visit: <code>id</code>, the navigation's own fingerprint (the <code>/api/all</code> fields), <code>requests</code> (one capture per kind, see below), <code>kinds</code> (the kind names in order) and <code>client</code> (what the page measured).</td></tr>
-        <tr><td><code>GET /api/profile/&lt;id&gt;</code></td><td>The same visit laid out like a <a href="https://github.com/chris124567/cfsolve">cfsolve</a> browser profile. It has the profile's layout but is not a tested cfsolve profile.</td></tr>
-        <tr><td><code>GET /api/reference</code></td><td>The Safari 26 iOS profile that reports compare against, copied from cfsolve.</td></tr>
-        <tr><td><code>POST /api/session/&lt;id&gt;</code></td><td>Used by the test page to store its measurements. Accepts a JSON object up to 2 MiB; keys other than the profile's sections are dropped. Cross-origin only from the two test sites. Answers <code>204</code>.</td></tr>
-      </tbody>
-    </table>
-    <pre>curl https://{{.Primary}}/api/profile/&lt;id&gt; -o profile.json</pre>
-    <p class="note">Visits live in memory for 30 minutes, at most 5,000 at a time (the oldest goes first). Nothing is written to disk. Anyone holding the id can read the visit until then, including its IP address. An unknown or expired id gives <code>404</code>.</p>
-
-    <h3>Request kinds</h3>
-    <p class="lead">Each entry under <code>requests</code> is one real browser mechanism, recorded once per visit at <code>/c/&lt;id&gt;/&lt;kind&gt;</code>:</p>
-    <p class="kinds"><code>navigation</code> <code>iframe</code> <code>script</code> <code>cors_script</code> <code>script_redirect</code> <code>orchestrator</code> <code>page_image</code> <code>orchestrator_post</code> <code>challenge_post</code> <code>image</code> <code>worker_fetch</code> <code>worker_fetch_without_credentials</code> <code>form</code> <code>websocket</code></p>
-    <p class="lead">A capture holds <code>method</code>, <code>path</code>, <code>host</code>, <code>version</code>, <code>headers</code> (raw, in wire order), <code>order</code> (header names in cfsolve's form, leaving out pseudo-headers, <code>host</code> and <code>cookie</code>), and the connection's <code>conn</code> id, <code>ja4</code> and <code>akamai</code>, so you can see which requests shared a connection.</p>
+  <section class="tag" id="tag-visit">
+    <h2><button type="button" class="tag-toggle" aria-expanded="true">visit <small>Visits recorded by the test page, kept 30 minutes</small></button></h2>
+    <div class="tag-body">
+      <div class="op get" data-method="GET" data-path="/api/session/{sid}">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/session/{sid}</span><span class="desc">Whole visit</span></button>
+        <div class="op-body" hidden>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">sid <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Visit id<input name="sid" placeholder="sid" disabled></td></tr></table></div>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>Unknown or expired visit</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op get" data-method="GET" data-path="/api/profile/{sid}">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/profile/{sid}</span><span class="desc">Visit as a cfsolve profile</span></button>
+        <div class="op-body" hidden>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">sid <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Visit id<input name="sid" placeholder="sid" disabled></td></tr></table></div>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>Unknown or expired visit</td></tr></table></div>
+        </div>
+      </div>
+      <div class="op post" data-method="POST" data-path="/api/session/{sid}">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">POST</span><span class="path">/api/session/{sid}</span><span class="desc">Store the test page's measurements</span></button>
+        <div class="op-body" hidden>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">sid <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Visit id<input name="sid" placeholder="sid" disabled></td></tr></table></div>
+          <div class="params"><h4>Request body <span class="req">required</span></h4><textarea name="body" rows="4" disabled>{}</textarea></div>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>204</td><td>Stored</td></tr><tr><td>400</td><td>Invalid body</td></tr><tr><td>404</td><td>Unknown or expired visit</td></tr></table></div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section id="fields">
-    <h2>Fields</h2>
-
-    <h3 id="tls">TLS</h3>
-    <p class="lead">Parsed from the raw ClientHello bytes, exactly as sent, across TLS records. TLS is terminated by this service itself, never by a proxy, so these are the client's values.</p>
-    <dl class="fields">
-      <dt><code>ja3</code>, <code>ja3_hash</code></dt><dd>JA3 string and its MD5. GREASE values removed.</dd>
-      <dt><code>ja4</code>, <code>ja4_r</code></dt><dd>JA4 and its raw (unhashed) form. JA4 sorts ciphers and extensions, so Chrome's extension shuffling doesn't change it; JA3 changes on every connection.</dd>
-      <dt><code>peetprint</code>, <code>peetprint_hash</code></dt><dd>tls.peet.ws's PeetPrint, reproducing its quirks on purpose (extensions sorted as strings, only the first PSK mode) so hashes compare.</dd>
-      <dt><code>ciphers</code>, <code>extensions</code></dt><dd>Every offered cipher suite and extension, decoded, in the client's order.</dd>
-      <dt><code>tls_version_record</code>, <code>tls_version_negotiated</code></dt><dd>Record-layer version of the hello, and the version the handshake settled on, as decimal numbers (<code>771</code> = TLS 1.2, <code>772</code> = TLS 1.3).</dd>
-      <dt><code>client_random</code>, <code>session_id</code></dt><dd>Hex. Random per connection; useful only to match a capture against a packet trace.</dd>
-    </dl>
-    <p class="note">Session tickets are disabled: a resumed connection would add <code>pre_shared_key</code> and change the JA4 of returning visitors.</p>
-
-    <h3 id="http2">HTTP/2</h3>
-    <dl class="fields">
-      <dt><code>akamai_fingerprint</code>, <code>akamai_fingerprint_hash</code></dt><dd>Akamai's format: <code>SETTINGS|WINDOW_UPDATE|PRIORITY|pseudo-header order</code>, and its MD5.</dd>
-      <dt><code>sent_frames</code></dt><dd>The frames the client sent before and with this request, decoded, with raw header order as it was on the wire.</dd>
-    </dl>
-    <p class="lead">Over HTTP/1.1, <code>http1.headers</code> holds the request's header lines in wire order and case instead.</p>
-
-    <h3 id="tcpip">TCP</h3>
-    <dl class="fields">
-      <dt><code>tcp_syn</code></dt><dd>The SYN that opened the connection: TTL, IP ID, DF, ECN, window, MSS, window scale, SACK and timestamp options, option order and raw bytes.</dd>
-      <dt><code>p0f</code></dt><dd>The SYN as a p0f v3 signature.</dd>
-    </dl>
-    <p class="note">On this deployment the SYN is captured on the front proxy and forwarded to the service, so <code>ttl</code> is counted where the proxy saw it (one hop or more below the client's initial value) and <code>dst_ip</code> is an internal address. If the SYN could not be captured, the section is left out.</p>
+  <section class="tag" id="tag-reference">
+    <h2><button type="button" class="tag-toggle" aria-expanded="true">reference <small>Comparison baseline</small></button></h2>
+    <div class="tag-body">
+      <div class="op get" data-method="GET" data-path="/api/reference">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/reference</span><span class="desc">Safari 26 iOS profile from cfsolve</span></button>
+        <div class="op-body" hidden>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section id="notes">
-    <h2>Notes</h2>
-    <ul class="notes">
-      <li>Fingerprints describe a <em>connection</em>. HTTP/2 clients reuse one connection for many requests, so compare a fresh connection with a fresh connection.</li>
-      <li>Header order needs real cross-site requests, which is why a second domain, <code>{{.Cross}}</code>, exists. It serves the same API.</li>
-      <li>No Cloudflare code runs here and nothing contacts Cloudflare. cfsolve is the source of the profile format only.</li>
-    </ul>
+  <section class="tag" id="tag-socket">
+    <h2><button type="button" class="tag-toggle" aria-expanded="true">socket <small>WebSocket</small></button></h2>
+    <div class="tag-body">
+      <div class="op get" data-method="WS" data-path="/ws/echo">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/ws/echo</span><span class="desc">Echo every message back</span></button>
+        <div class="op-body" hidden>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">message</span><span class="ptype">string</span><span class="pin">(frame)</span></td><td>Sent six times<input name="message" value="ping" disabled></td></tr></table></div>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>101</td><td>Switching Protocols</td></tr><tr><td>403</td><td>Origin not allowed</td></tr></table></div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 <script src="/static/docs.js"></script>

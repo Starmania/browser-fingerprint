@@ -311,7 +311,7 @@ func TestAPIDocs(t *testing.T) {
 	if !strings.Contains(r.Header.Get("Content-Security-Policy"), "script-src 'self'") {
 		t.Errorf("csp = %q", r.Header.Get("Content-Security-Policy"))
 	}
-	for _, want := range []string{"/api/clean", "/api/profile/", "https://" + addr + "/api/clean", "cross.example:443", "/static/docs.js"} {
+	for _, want := range []string{`data-path="/api/clean"`, `data-path="/api/profile/{sid}"`, `data-path="/ws/echo"`, `value="https://` + addr + `"`, `value="https://cross.example:443"`, "/static/docs.js", "/static/docs.css"} {
 		if !bytes.Contains(body, []byte(want)) {
 			t.Errorf("docs page lacks %q", want)
 		}

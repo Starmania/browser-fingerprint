@@ -222,7 +222,9 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) docs(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	// The page's Servers menu sends its requests to either test site.
+	sites := "https://" + a.primary + " https://" + a.cross + " wss://" + a.primary + " wss://" + a.cross
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' "+sites+"; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	a.render(w, "docs.html", map[string]any{"Primary": a.primary, "Cross": a.cross})
 }
 
