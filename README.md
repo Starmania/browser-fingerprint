@@ -119,6 +119,7 @@ strings, and only the first PSK mode is printed.
 go test ./...
 
 cd e2e && bun install && bunx playwright install chromium firefox webkit
+bun test headers.test.mjs   # The report's header comparison
 # With the server running on :8443:
 bun run.mjs                 # Chromium, Firefox and WebKit
 bun run.mjs --compare-peet  # Also compares each browser's fingerprints with live tls.peet.ws

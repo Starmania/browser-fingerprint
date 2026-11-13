@@ -162,11 +162,56 @@
     if (!c) {
       row.append(el('p', { className: 'missing', textContent: 'Your browser never sent this request.' }));
     } else {
-      const same = JSON.stringify(c.order) === JSON.stringify(refOrders[k]);
-      row.append(el('p', { className: 'meta', textContent: `${c.http_version} to ${c.host}, connection ${c.conn}${c.ja4 ? `, ${c.ja4}` : ''}${same ? ', identical to the baseline' : ''}` }));
+      const same = ['same', 'note'].includes(compareHeaders(c.order, refOrders[k]).status);
+      row.append(el('p', { className: 'meta', textContent: `${c.http_version} to ${c.host}, connection ${c.conn}${c.ja4 ? `, ${c.ja4}` : ''}${same ? ', same as the baseline' : ''}` }));
       row.append(el('pre', { textContent: c.headers.join('\n').replaceAll(sid, ':sid') }));
     }
     orderHost.append(row);
+  }
+
+  // Header comparison with the baseline, one row per kind of request.
+  {
+    const RESULT = { same: 'Same', note: 'Same', value: 'Values differ', order: 'Order differs', set: 'Headers differ', absent: 'Not sent' };
+    const MARK = { same: '', extra: '+', missing: '−', moved: '↕', value: '≠', note: '~', page: '·' };
+    const host = document.getElementById('header-compare');
+    const tally = {};
+    const body = el('tbody');
+    for (const k of data.kinds) {
+      const c = data.requests[k];
+      const r = c ? compareHeaders(c.order, refOrders[k]) : { status: 'absent', extra: [], missing: [], moved: [], values: [], rows: [] };
+      tally[r.status] = (tally[r.status] ?? 0) + 1;
+      const what = [];
+      if (r.extra.length) what.push(`only yours: ${r.extra.join(', ')}`);
+      if (r.missing.length) what.push(`only the baseline's: ${r.missing.join(', ')}`);
+      if (r.moved.length) what.push(`moved: ${r.moved.join(', ')}`);
+      for (const v of r.values.filter((x) => !x.note)) what.push(`${v.name}: ${v.mine} instead of ${v.theirs}`);
+      const notes = [...new Set(r.values.filter((x) => x.note).map((x) => x.note))];
+      if (notes.length) what.push(`expected to vary: ${notes.join(', ')}`);
+      const detail = el('td');
+      if (what.length) detail.append(el('span', { textContent: what.join('; ') }));
+      if (r.rows.length && r.status !== 'same') {
+        const side = el('table', { className: 'side' }, el('thead', {}, el('tr', {}, el('th', { textContent: 'Yours' }), el('th', { textContent: '' }), el('th', { textContent: 'Baseline' }))));
+        const sb = el('tbody');
+        for (const row of r.rows) {
+          sb.append(el('tr', { className: `m-${row.mark}` },
+            el('td', { textContent: row.mine ?? '' }), el('td', { className: 'mark', textContent: MARK[row.mark], title: row.mark }), el('td', { textContent: row.theirs ?? '' })));
+        }
+        side.append(sb);
+        detail.append(el('details', {}, el('summary', { textContent: 'Side by side' }), side));
+      }
+      body.append(el('tr', { className: `r-${r.status}` },
+        el('th', { scope: 'row', textContent: k.replaceAll('_', ' ') }),
+        el('td', { className: 'result', textContent: RESULT[r.status] }), detail));
+    }
+    const same = (tally.same ?? 0) + (tally.note ?? 0);
+    const parts = [['set', 'with different headers'], ['order', 'in a different order'], ['value', 'with different values'], ['absent', 'not sent']]
+      .filter(([s]) => tally[s]).map(([s, t]) => `${tally[s]} ${t}`);
+    host.append(
+      el('p', { className: 'compare-summary' }, el('strong', { textContent: `${same} of ${data.kinds.length} requests match ${baseline.label}.` }), parts.length ? ` ${parts.join(', ')}.` : ''),
+      el('p', { className: 'meta', textContent: 'Order is checked on the headers the browser places itself; a moved header is one outside the longest run both keep in the same order. Locale and load-dependent priority are noted, not counted.' }),
+      el('div', { className: 'table-wrap' }, el('table', { className: 'header-diff' },
+        el('thead', {}, el('tr', {}, ...['Request', 'Result', 'What differs'].map((t) => el('th', { scope: 'col', textContent: t })))), body)),
+    );
   }
 
   // Facts table. Every leaf path of the reference profile appears here.

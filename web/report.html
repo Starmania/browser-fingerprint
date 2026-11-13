@@ -28,6 +28,7 @@
       <button type="button" id="show-ref" aria-pressed="false"><span class="baseline-label">Baseline</span> (baseline)</button>
     </div>
     <p class="baseline-pick"><label for="baseline">Compare with</label> <select id="baseline"></select></p>
+    <div id="header-compare" class="header-compare"></div>
     <div id="legend" class="legend"></div>
     <div id="braid" class="braid" tabindex="0" role="region" aria-label="Header order diagram; scroll sideways for more"></div>
     <details><summary>Exact order and values for each request</summary><div id="orders" class="orders"></div></details>
@@ -56,6 +57,7 @@
   </section>
 </main>
 <footer><p>Profile format and field names come from <a href="https://github.com/chris124567/cfsolve">cfsolve</a> (MIT). Reports stay in memory for 30 minutes and are never written to disk.</p></footer>
+<script src="/static/headers.js"></script>
 <script src="/static/report.js"></script>
 </body>
 </html>{{end}}
