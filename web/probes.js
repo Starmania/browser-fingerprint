@@ -303,6 +303,41 @@
         svg.remove();
         return out;
       },
+      // cfsolve's websocket_echo: open a socket, send String(performance.now()), and after each
+      // echo record now minus the echoed reading and send a new one; stop after six echoes or
+      // 500 ms. The record keeps cfsolve's fields and string types, with readable names.
+      websocket_echo: () => new Promise((resolve) => {
+        const ECHOES = 6;
+        const start = Date.now();
+        const constructed = performance.now();
+        const rtts = [];
+        let sent = 0, received = 0, opened = '', ended = false, ws;
+        const finish = (status) => {
+          if (ended) return;
+          ended = true;
+          clearTimeout(timer);
+          try { ws?.close(); } catch { /* already closed */ }
+          resolve({ status, sent: String(sent), received: String(received), opened, round_trips: JSON.stringify(rtts), elapsed: String(Date.now() - start) });
+        };
+        const timer = setTimeout(() => finish('timed_out'), 500);
+        try {
+          ws = new WebSocket(`wss://${location.host}/ws/echo`);
+        } catch {
+          finish('failed_before_open');
+          return;
+        }
+        const send = () => { sent++; ws.send(String(performance.now())); };
+        ws.onopen = () => { opened = String(Math.round(performance.now() - constructed)); send(); };
+        ws.onmessage = (e) => {
+          received++;
+          const echoed = Number(e.data);
+          if (Number.isFinite(echoed)) rtts.push(performance.now() - echoed);
+          if (sent < ECHOES) send();
+          else finish(rtts.length >= ECHOES ? 'complete' : 'incomplete');
+        };
+        ws.onerror = () => finish(opened === '' ? 'failed_before_open' : 'failed_after_open');
+        ws.onclose = () => finish('closed');
+      }),
       worker_fetch: async () => {
         const url = (k) => `/c/${sid}/${k}`;
         const [a, b] = await Promise.all([

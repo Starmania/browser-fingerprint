@@ -1,14 +1,18 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha1"
 	"embed"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"html/template"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -56,6 +60,7 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
 	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
 	mux.HandleFunc("/c/{sid}/{file}", a.capture)
+	mux.HandleFunc("GET /ws/echo", a.websocketEcho)
 	sub, err := fs.Sub(webFS, "web")
 	if err != nil {
 		panic(err)
@@ -345,24 +350,127 @@ func mustJSON(v any) string {
 	return string(b)
 }
 
-// websocket completes the handshake so the page sees it succeed, then discards frames for a moment.
-// Only the handshake matters: its headers are what cfsolve's "websocket" order describes.
-func (a *App) websocket(w http.ResponseWriter, r *http.Request) {
+// upgrade completes a WebSocket handshake over HTTP/1.1 and hands over the raw connection.
+func upgrade(w http.ResponseWriter, r *http.Request) (net.Conn, *bufio.ReadWriter, bool) {
 	key := r.Header.Get("Sec-WebSocket-Key")
 	hj, ok := w.(http.Hijacker)
 	if !ok || key == "" {
 		http.Error(w, "this endpoint needs a WebSocket handshake over HTTP/1.1", http.StatusBadRequest)
-		return
+		return nil, nil, false
 	}
 	conn, buf, err := hj.Hijack()
 	if err != nil {
-		return
+		return nil, nil, false
 	}
-	defer conn.Close()
 	sum := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
 	_, _ = buf.WriteString("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " +
 		base64.StdEncoding.EncodeToString(sum[:]) + "\r\n\r\n")
-	_ = buf.Flush()
+	if err := buf.Flush(); err != nil {
+		conn.Close()
+		return nil, nil, false
+	}
+	return conn, buf, true
+}
+
+// websocket completes the handshake so the page sees it succeed, then discards frames for a moment.
+// Only the handshake matters: its headers are what cfsolve's "websocket" order describes.
+func (a *App) websocket(w http.ResponseWriter, r *http.Request) {
+	conn, _, ok := upgrade(w, r)
+	if !ok {
+		return
+	}
+	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
 	_, _ = io.Copy(io.Discard, conn)
+}
+
+// Limits of the echo socket: cfsolve's websocket_echo probe needs six short text echoes in 500 ms.
+const (
+	echoMaxPayload  = 1024
+	echoMaxMessages = 32
+	echoLifetime    = 5 * time.Second
+)
+
+// websocketEcho serves /ws/echo, the server side of the websocket_echo probe: it sends every text
+// or binary message back unchanged, answers pings, and closes when the client does. Only the two
+// test sites may open it, so it is not an open echo service.
+func (a *App) websocketEcho(w http.ResponseWriter, r *http.Request) {
+	if o := r.Header.Get("Origin"); o != "https://"+a.primary && o != "https://"+a.cross {
+		http.Error(w, "origin not allowed", http.StatusForbidden)
+		return
+	}
+	conn, buf, ok := upgrade(w, r)
+	if !ok {
+		return
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(echoLifetime))
+	for n := 0; n < echoMaxMessages; n++ {
+		op, payload, err := readClientFrame(buf.Reader)
+		if err != nil {
+			return
+		}
+		switch op {
+		case 0x1, 0x2: // text, binary
+			err = writeFrame(conn, op, payload)
+		case 0x9: // ping
+			err = writeFrame(conn, 0xA, payload)
+		case 0x8: // close
+			_ = writeFrame(conn, 0x8, payload)
+			return
+		}
+		if err != nil {
+			return
+		}
+	}
+	_ = writeFrame(conn, 0x8, []byte{0x03, 0xf0}) // 1008, policy violation: too many messages
+}
+
+// readClientFrame reads one masked, unfragmented client frame of at most echoMaxPayload bytes.
+func readClientFrame(r *bufio.Reader) (byte, []byte, error) {
+	var h [2]byte
+	if _, err := io.ReadFull(r, h[:]); err != nil {
+		return 0, nil, err
+	}
+	if h[0]&0x80 == 0 || h[1]&0x80 == 0 {
+		return 0, nil, errors.New("fragmented or unmasked frame")
+	}
+	n := int(h[1] & 0x7f)
+	switch n {
+	case 126:
+		var ext [2]byte
+		if _, err := io.ReadFull(r, ext[:]); err != nil {
+			return 0, nil, err
+		}
+		n = int(binary.BigEndian.Uint16(ext[:]))
+	case 127:
+		return 0, nil, errors.New("frame too large")
+	}
+	if n > echoMaxPayload {
+		return 0, nil, errors.New("frame too large")
+	}
+	var mask [4]byte
+	if _, err := io.ReadFull(r, mask[:]); err != nil {
+		return 0, nil, err
+	}
+	payload := make([]byte, n)
+	if _, err := io.ReadFull(r, payload); err != nil {
+		return 0, nil, err
+	}
+	for i := range payload {
+		payload[i] ^= mask[i%4]
+	}
+	return h[0] & 0x0f, payload, nil
+}
+
+// writeFrame writes one unmasked server frame. Payloads are at most echoMaxPayload bytes.
+func writeFrame(w io.Writer, op byte, payload []byte) error {
+	h := []byte{0x80 | op}
+	if len(payload) < 126 {
+		h = append(h, byte(len(payload)))
+	} else {
+		h = append(h, 126, byte(len(payload)>>8), byte(len(payload)))
+	}
+	_, err := w.Write(append(h, payload...))
+	return err
 }
