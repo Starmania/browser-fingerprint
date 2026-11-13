@@ -30,6 +30,7 @@ func main() {
 	keyFile := flag.String("key", "", "TLS private key")
 	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
+	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	flag.Parse()
 
@@ -58,6 +59,7 @@ func main() {
 	store := NewStore(30*time.Minute, 5000)
 	_, handler := NewApp(store, *primary, *cross, *stun)
 	srv := NewServer(tlsConf, handler, ln.Addr())
+	srv.ProxyProtocol = *proxyProto
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)
 	log.Fatal(srv.Serve(ln))
 }

@@ -266,7 +266,7 @@
     const s = data.tcpip.tcp_syn;
     tcpHost.append(kv([['p0f signature', data.tcpip.p0f], ['TTL at this server', s.ttl], ['MSS', s.mss], ['Window', s.window], ['Window scale', s.window_scale], ['Option order', s.option_order]]));
     tcpHost.append(detail('Full SYN', s));
-  } else tcpHost.append(el('p', { textContent: 'The server could not read this connection’s SYN. This works on Linux only.' }));
+  } else tcpHost.append(el('p', { textContent: 'The server could not read this connection’s SYN. It needs Linux, or, behind a proxy, a proxy that forwards the SYN.' }));
 
   const probeHost = document.getElementById('probes-body');
   const values = client.probes || {};

@@ -103,6 +103,11 @@ type Server struct {
 	h2       *http2.Server
 	nextID   atomic.Uint64
 	sem      chan struct{}
+
+	// ProxyProtocol makes every connection start with a PROXY v2 header from a TCP passthrough
+	// proxy. Our own SYN is then the proxy's, so the tcpip section comes only from a SYN the proxy
+	// forwarded in TLV 0xE0, and is left out otherwise.
+	ProxyProtocol bool
 }
 
 const (
@@ -161,8 +166,23 @@ func (s *Server) Serve(ln net.Listener) error {
 }
 
 func (s *Server) serveConn(raw net.Conn) {
+	if s.ProxyProtocol {
+		pc, err := readProxyV2(raw, handshakeTimeout)
+		if err != nil {
+			raw.Close()
+			return
+		}
+		raw = pc
+	}
 	info := &ConnInfo{ID: s.nextID.Add(1), Remote: raw.RemoteAddr().String(), Wire: &wireLog{}}
-	if b := savedSYN(raw); b != nil {
+	b := savedSYN(raw)
+	if s.ProxyProtocol {
+		b = nil // our own SYN came from the proxy; only a forwarded one describes the visitor
+		if pc, ok := raw.(*proxyConn); ok {
+			b = pc.syn
+		}
+	}
+	if b != nil {
 		if syn, err := ParseSYN(b); err == nil {
 			info.SYN = syn
 		}
