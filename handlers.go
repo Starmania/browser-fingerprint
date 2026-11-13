@@ -40,10 +40,11 @@ type App struct {
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
+	mux.HandleFunc("GET /api/docs", a.docs)
 	mux.HandleFunc("GET /api/all", a.apiAll)
 	mux.HandleFunc("GET /api/clean", a.apiClean)
 	mux.HandleFunc("GET /api/tls", a.apiPart("tls"))
@@ -213,6 +214,11 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	// files may run. The page only ever writes those values with textContent.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	a.render(w, "report.html", map[string]any{"SID": sid})
+}
+
+func (a *App) docs(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	a.render(w, "docs.html", map[string]any{"Primary": a.primary, "Cross": a.cross})
 }
 
 func (a *App) render(w http.ResponseWriter, name string, data any) {

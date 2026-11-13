@@ -23,6 +23,7 @@ without the click, as the automation and e2e scripts do.
 
 | Path | Returns |
 | --- | --- |
+| `/api/docs` | This API's reference as a page, with a live "Try it" on the reader's connection |
 | `/api/all` | This request, in tls.peet.ws's format: `tls`, `http2` or `http1`, `tcpip` |
 | `/api/clean` | Just the fingerprint strings and hashes |
 | `/api/tls`, `/api/http2`, `/api/tcpip` | One section of `/api/all` |

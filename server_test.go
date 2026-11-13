@@ -296,3 +296,29 @@ func TestFingerprintStableOnReconnect(t *testing.T) {
 		t.Errorf("fingerprint changed across reconnects:\n%s", strings.Join(seen, "\n"))
 	}
 }
+
+func TestAPIDocs(t *testing.T) {
+	addr, _ := startServer(t)
+	r, err := h2Client().Get("https://" + addr + "/api/docs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	body, _ := io.ReadAll(r.Body)
+	if r.StatusCode != 200 || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/html") {
+		t.Fatalf("status %d, type %q", r.StatusCode, r.Header.Get("Content-Type"))
+	}
+	if !strings.Contains(r.Header.Get("Content-Security-Policy"), "script-src 'self'") {
+		t.Errorf("csp = %q", r.Header.Get("Content-Security-Policy"))
+	}
+	for _, want := range []string{"/api/clean", "/api/profile/", "https://" + addr + "/api/clean", "cross.example:443", "/static/docs.js"} {
+		if !bytes.Contains(body, []byte(want)) {
+			t.Errorf("docs page lacks %q", want)
+		}
+	}
+	js, err := h2Client().Get("https://" + addr + "/static/docs.js")
+	if err != nil || js.StatusCode != 200 {
+		t.Fatalf("docs.js: %v %v", err, js)
+	}
+	js.Body.Close()
+}
