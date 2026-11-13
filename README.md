@@ -42,6 +42,20 @@ browser-fingerprint -addr :443 -primary fp.example -cross fp-check.example \
   -cert fullchain.pem -key privkey.pem
 ```
 
+Or let it get Let's Encrypt certificates itself over TLS-ALPN-01 (`:443` must reach it), and, behind
+a TCP passthrough proxy such as haproxy `mode tcp` + `send-proxy-v2`, read the visitor's address from
+the PROXY v2 header. `compose.yaml` runs it that way:
+
+```sh
+browser-fingerprint -addr :8443 -primary fp.example -cross fp-check.example \
+  -acme-dir /data -proxy-protocol
+```
+
+With `-proxy-protocol` the app's own SYN is the proxy's, so the `tcpip` section comes only from a
+SYN the proxy forwards: hex-encoded IP and TCP headers in PROXY v2 TLV `0xE0`. haproxy can't capture a
+SYN itself; the production setup fills that TLV from a map kept by a small AF_PACKET daemon on the
+haproxy box. The TTL is then the one that box saw, and the destination is its address.
+
 Terminate TLS in this process. A CDN or reverse proxy in front would show its own fingerprint
 instead of the visitor's.
 

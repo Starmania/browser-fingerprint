@@ -1,0 +1,20 @@
+# Production: TLS is terminated HERE, never by a proxy, or the fingerprint would be the proxy's.
+# The front haproxy passes :443 through by SNI with a PROXY v2 header (-proxy-protocol), and
+# Let's Encrypt validates over that same path with TLS-ALPN-01 (-acme-dir).
+services:
+  app:
+    build: .
+    image: browser-fingerprint:local
+    restart: unless-stopped
+    command:
+      - -addr=:8443
+      - -primary=fp.example
+      - -cross=fp-check.example
+      - -acme-dir=/data
+      - -proxy-protocol
+    ports:
+      - "9664:8443"
+    volumes:
+      - acme:/data
+volumes:
+  acme:
