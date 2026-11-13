@@ -13,7 +13,7 @@ async function viaPlaywright(pkg, type, launch, context = {}) {
   const pw = await import(pkg);
   const b = await pw[type].launch(launch);
   const p = await (await b.newContext({ ignoreHTTPSErrors: true, ...context })).newPage();
-  await p.goto(`${BASE}/`);
+  await p.goto(`${BASE}/?auto`);
   await p.waitForURL('**/report/*', { timeout: 90000 });
   const url = p.url();
   await b.close();
@@ -23,7 +23,7 @@ async function viaPlaywright(pkg, type, launch, context = {}) {
 async function viaPuppeteer(puppeteer, launch) {
   const b = await puppeteer.launch({ acceptInsecureCerts: true, ...launch });
   const p = await b.newPage();
-  await p.goto(`${BASE}/`);
+  await p.goto(`${BASE}/?auto`);
   const end = Date.now() + 90000;
   while (!REPORT.test(p.url())) {
     if (Date.now() > end) throw new Error(`timed out at ${p.url()}`);

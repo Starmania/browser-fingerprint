@@ -40,6 +40,8 @@ pre { margin: .5rem 0 0; padding: .75rem; overflow-x: auto; background: var(--pa
 /* An outline, not a border: a border would shrink the frame's viewport below the profile's 300 by 65. */
 #widget iframe { display: block; max-width: 100%; border: 0; outline: 1px solid var(--rule); background: var(--panel); }
 #status { margin-top: 1rem; color: var(--soft); min-height: 3em; }
+#send { padding: .6rem 1rem; background: var(--ink); color: var(--paper); border: 0; font: inherit; cursor: pointer; }
+#send:disabled { opacity: .6; cursor: default; }
 
 /* Inside the cross-site frame. No margin, so the checkbox bounds mean the same thing as the profile's. */
 body.frame { margin: 0; background: var(--panel); font: 14px/1 var(--sans); overflow: hidden; }

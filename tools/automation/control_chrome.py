@@ -18,7 +18,7 @@ PORT = 9377
 profile = tempfile.mkdtemp()
 p = subprocess.Popen(
     [sys.argv[1], "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--ignore-certificate-errors",
-     f"--user-data-dir={profile}", f"--remote-debugging-port={PORT}", BASE + "/"],
+     f"--user-data-dir={profile}", f"--remote-debugging-port={PORT}", BASE + "/?auto"],
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     end = time.time() + 90

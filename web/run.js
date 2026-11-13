@@ -91,6 +91,31 @@
     return null;
   }
 
+  // Results leave the browser only with consent: a click on the button, or ?auto in the URL for
+  // unattended runs.
+  const auto = new URLSearchParams(location.search).has('auto');
+  let clickedAt = -Infinity;
+  function whenAllowed() {
+    if (auto) return Promise.resolve();
+    const button = document.getElementById('send');
+    status.textContent = 'Checks finished. Nothing has been saved yet.';
+    button.hidden = false;
+    button.focus();
+    return new Promise((resolve) => button.addEventListener('click', () => { clickedAt = performance.now(); button.disabled = true; resolve(); }, { once: true }));
+  }
+
+  // A navigation made while the click's transient activation lasts carries Sec-Fetch-User: ?1, which
+  // an unattended run's form never does. Wait it out so both runs record the same form request.
+  async function activationExpired() {
+    const ua = navigator.userActivation;
+    const deadline = performance.now() + 10000; // Browsers keep activation for about 5 seconds.
+    while (ua ? ua.isActive : !auto && performance.now() < clickedAt + 6000) {
+      if (performance.now() > deadline) break;
+      status.textContent = 'Saving results';
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+
   async function finish(fromFrame) {
     status.textContent = 'Saving results';
     const orch = await orchestrator();
@@ -107,6 +132,7 @@
       ...fromFrame,
     };
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    await activationExpired();
     // A real top-level form POST: this is the "form" request kind, and it lands on the report.
     const form = document.createElement('form');
     form.method = 'POST';
@@ -130,7 +156,7 @@
       timeline.sent = since();
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
-    if (m.type === 'done') finish(m.data);
+    if (m.type === 'done') whenAllowed().then(() => finish(m.data));
   });
 
   timeline.render_start = since();

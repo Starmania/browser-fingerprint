@@ -23,7 +23,7 @@ for (const [name, type] of Object.entries(browsers)) {
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(`${BASE}/`);
+  await p.goto(`${BASE}/?auto`);
   await p.waitForURL('**/report/*', { timeout: 60000 });
   await p.waitForSelector('#facts-body table');
   const sid = p.url().split('/').pop();

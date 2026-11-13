@@ -32,7 +32,7 @@ def selenium_chrome(headless):
         o.add_argument("--headless=new")
     d = webdriver.Chrome(options=o)
     try:
-        d.get(BASE + "/")
+        d.get(BASE + "/?auto")
         return wait(lambda: d.current_url)
     finally:
         d.quit()
@@ -48,7 +48,7 @@ def selenium_firefox(headless):
         o.add_argument("-headless")
     d = webdriver.Firefox(options=o)
     try:
-        d.get(BASE + "/")
+        d.get(BASE + "/?auto")
         return wait(lambda: d.current_url)
     finally:
         d.quit()
@@ -61,7 +61,7 @@ def undetected():
     o.add_argument("--ignore-certificate-errors")
     d = uc.Chrome(options=o, browser_executable_path=CHROME, no_sandbox=True, headless=False)
     try:
-        d.get(BASE + "/")
+        d.get(BASE + "/?auto")
         return wait(lambda: d.current_url)
     finally:
         d.quit()
@@ -72,7 +72,7 @@ def nodriver_run():
 
     async def go():
         b = await nodriver.start(browser_executable_path=CHROME, sandbox=False, headless=False, browser_args=["--ignore-certificate-errors"])
-        tab = await b.get(BASE + "/")
+        tab = await b.get(BASE + "/?auto")
         end = time.time() + 90
         try:
             while time.time() < end:

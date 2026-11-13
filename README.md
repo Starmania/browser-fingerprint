@@ -15,7 +15,9 @@ Open <https://localhost:8443/>. The certificate is self-signed, so accept the wa
 `https://localhost:8443` and `https://127.0.0.1:8443`. The second one is the test's cross-site host,
 and the cross-site requests fail until it is accepted.
 
-The page runs its checks for a few seconds, then moves to a report at `/report/<id>`.
+The page runs its checks for a few seconds, then waits for a click on **Send results** before it
+saves anything and moves to a report at `/report/<id>`. Add `?auto` to the URL (`/?auto`) to send
+without the click, as the automation and e2e scripts do.
 
 ## API
 
