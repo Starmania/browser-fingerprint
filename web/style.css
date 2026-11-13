@@ -118,21 +118,22 @@ footer p { max-width: 44rem; margin: 0; }
 
 /* API docs */
 .docs-title { margin: 0; font-size: clamp(1.8rem, 4.5vw, 3.2rem); line-height: 1.1; letter-spacing: -.025em; }
-.docs .who { max-width: 44rem; font: 1.05rem/1.5 var(--sans); opacity: .9; }
+.docs .who { font: 1.05rem/1.5 var(--sans); opacity: .9; }
 .docs .hero code { color: #ffa3d0; }
-.docs main { max-width: 60rem; padding-bottom: 4rem; }
+.docs main { padding-bottom: 4rem; }
 .docs h3 { margin: 2rem 0 .5rem; font-size: 1.15rem; }
-.docs .note { max-width: 44rem; margin: .75rem 0 0; font-size: .94rem; color: var(--soft); }
-.docs .kinds { display: flex; flex-wrap: wrap; gap: .35rem .6rem; max-width: 44rem; }
+.docs .lead { max-width: none; }
+.docs .note { margin: .75rem 0 0; font-size: .94rem; color: var(--soft); }
+.docs .kinds { display: flex; flex-wrap: wrap; gap: .35rem .6rem; }
 .try-out { max-height: 26rem; overflow: auto; }
 .api { width: 100%; border-collapse: collapse; margin: .5rem 0 0; }
 .api th, .api td { padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .api th { font-size: .85rem; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
 .api td:first-child { white-space: nowrap; }
-.fields { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: .5rem 1.5rem; max-width: 52rem; margin: .5rem 0 0; }
+.fields { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: .5rem 1.5rem; margin: .5rem 0 0; }
 .fields dt { margin: 0; }
 .fields dd { margin: 0; }
-.notes { max-width: 44rem; padding-left: 1.2rem; }
+.notes { padding-left: 1.2rem; }
 .notes li { margin: 0 0 .5rem; }
 @media (max-width: 40rem) {
   .api, .api tbody, .api tr, .api td { display: block; }
