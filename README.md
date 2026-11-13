@@ -127,5 +127,5 @@ two-domain deployment with a trusted certificate.
 ## Credits
 
 The profile format and field names come from cfsolve by Christopher Tarry (MIT).
-`reference/safari-26-ios.json` is copied from that project; its license is in
-`reference/cfsolve-LICENSE`.
+`reference/safari-26-ios.json` is copied from that project (commit `d34d5fe`, 2026-11-12); its
+license is in `reference/cfsolve-LICENSE`.
