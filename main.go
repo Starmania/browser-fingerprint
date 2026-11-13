@@ -17,6 +17,9 @@ import (
 	"net"
 	"strings"
 	"time"
+
+	"golang.org/x/crypto/acme"
+	"golang.org/x/crypto/acme/autocert"
 )
 
 func main() {
@@ -25,12 +28,27 @@ func main() {
 	cross := flag.String("cross", "127.0.0.1:8443", "host[:port] of a second site, cross-site to -primary")
 	certFile := flag.String("cert", "", "TLS certificate covering both hosts (default: generate a self-signed one)")
 	keyFile := flag.String("key", "", "TLS private key")
+	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")
+	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	flag.Parse()
 
-	cert, err := loadCert(*certFile, *keyFile, *primary, *cross)
-	if err != nil {
-		log.Fatal(err)
+	tlsConf := &tls.Config{MinVersion: tls.VersionTLS10}
+	if *acmeDir != "" {
+		m := &autocert.Manager{
+			Prompt:     autocert.AcceptTOS,
+			Cache:      autocert.DirCache(*acmeDir),
+			HostPolicy: autocert.HostWhitelist(hostOnly(*primary), hostOnly(*cross)),
+			Email:      *acmeEmail,
+		}
+		tlsConf.GetCertificate = m.GetCertificate
+		tlsConf.NextProtos = []string{acme.ALPNProto}
+	} else {
+		cert, err := loadCert(*certFile, *keyFile, *primary, *cross)
+		if err != nil {
+			log.Fatal(err)
+		}
+		tlsConf.Certificates = []tls.Certificate{cert}
 	}
 	lc := net.ListenConfig{Control: listenControl}
 	ln, err := lc.Listen(context.Background(), "tcp", *addr)
@@ -39,9 +57,17 @@ func main() {
 	}
 	store := NewStore(30*time.Minute, 5000)
 	_, handler := NewApp(store, *primary, *cross, *stun)
-	srv := NewServer(&tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS10}, handler, ln.Addr())
+	srv := NewServer(tlsConf, handler, ln.Addr())
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)
 	log.Fatal(srv.Serve(ln))
+}
+
+// hostOnly strips a port from host[:port].
+func hostOnly(h string) string {
+	if name, _, err := net.SplitHostPort(h); err == nil {
+		return name
+	}
+	return h
 }
 
 func loadCert(certFile, keyFile string, hosts ...string) (tls.Certificate, error) {

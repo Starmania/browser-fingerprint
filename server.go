@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"golang.org/x/crypto/acme"
 	"golang.org/x/net/http2"
 )
 
@@ -112,7 +113,13 @@ const (
 // NewServer builds a server for handler using tlsConf.
 func NewServer(tlsConf *tls.Config, handler http.Handler, addr net.Addr) *Server {
 	conf := tlsConf.Clone()
-	conf.NextProtos = []string{"h2", "http/1.1"}
+	protos := []string{"h2", "http/1.1"}
+	for _, p := range tlsConf.NextProtos {
+		if p != "h2" && p != "http/1.1" {
+			protos = append(protos, p) // acme-tls/1 when certificates come from ACME
+		}
+	}
+	conf.NextProtos = protos
 	// A resumed connection's ClientHello gains pre_shared_key, which would change its fingerprint.
 	conf.SessionTicketsDisabled = true
 	s := &Server{tlsConf: conf, handler: handler, sem: make(chan struct{}, maxConns)}
@@ -177,6 +184,10 @@ func (s *Server) serveConn(raw net.Conn) {
 	}
 	st := conn.ConnectionState()
 	info.Negotiated, info.ALPN = st.Version, st.NegotiatedProtocol
+	if info.ALPN == acme.ALPNProto {
+		conn.Close() // a TLS-ALPN-01 validation: the handshake itself was the answer
+		return
+	}
 	if info.ALPN == "h2" {
 		info.H2 = newH2Tap(info.Wire)
 		tap := &tapConn{Conn: conn, feed: info.H2.feed, info: info}
