@@ -98,7 +98,10 @@
   function whenAllowed() {
     if (auto) return Promise.resolve();
     const button = document.getElementById('send');
-    status.textContent = 'Checks finished. Nothing has been saved yet.';
+    const note = document.createElement('small');
+    note.className = 'auto-note';
+    note.append('Add ', Object.assign(document.createElement('code'), { textContent: '?auto' }), ' to the URL to send results without this click.');
+    status.replaceChildren('Checks finished. Nothing has been saved yet.', note);
     button.hidden = false;
     button.focus();
     return new Promise((resolve) => button.addEventListener('click', () => { clickedAt = performance.now(); button.disabled = true; resolve(); }, { once: true }));
