@@ -201,7 +201,9 @@ func (v *Session) Profile() map[string]any {
 			}
 		}
 	}
-	out := map[string]any{"transport": transport}
+	// cfsolve's profile names its stored answer files here (Option<PathBuf>). This service never
+	// produces them, so the keys are present and null, as a profile without answers has them.
+	out := map[string]any{"transport": transport, "answers": nil, "challenge_page_answers": nil}
 	for k, raw := range v.client {
 		if k != "transport" {
 			out[k] = raw

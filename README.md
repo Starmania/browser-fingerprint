@@ -91,7 +91,8 @@ on similar work, but they aren't directly comparable to the reference: `timeline
 
 The `/api/profile` output has the profile's layout, but it isn't a tested cfsolve profile. cfsolve
 isn't used or needed here, no Cloudflare code runs, and nothing contacts Cloudflare. The `answers`
-files a profile refers to are not produced. The 36 checks behind `second.durations` are original code
+files a profile refers to are not produced, so `answers` and `challenge_page_answers` are null. The 36
+checks behind `second.durations` are original code
 written from each family's name.
 
 ## How capture works
