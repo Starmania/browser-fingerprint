@@ -371,19 +371,21 @@
       durations[name] = Math.round(performance.now() - t);
     }
 
-    // Proof and benchmark workers run after the timed families, each with fresh workers.
+    // Proof and benchmark workers run after the timed families, each with fresh workers. Each has a
+    // generous time limit: a worker that never answers would otherwise keep the page from ever
+    // sending its results.
     const count = Math.min(32, Math.max(1, Math.ceil((navigator.hardwareConcurrency * 0.75) || 6)));
     const proofRuns = Array.from({ length: count }, async () => {
       const created = performance.timeOrigin + performance.now();
       const w = new Worker('/static/worker.js');
-      try { return await callWorker(w, 'proof', [100, created]); } finally { w.terminate(); }
+      try { return await withTimeout(callWorker(w, 'proof', [100, created]), 20000); } finally { w.terminate(); }
     });
     const round1 = (v) => Math.round(v * 10) / 10;
     const pending = (async () => {
       const proofs = await Promise.allSettled(proofRuns);
       const ok = proofs.filter((p) => p.status === 'fulfilled').map((p) => p.value);
       facts.proof_worker = { digest_us: ok.map((p) => round1(p.digest_us)), startup_ms: ok.map((p) => round1(p.startup_ms)) };
-      facts.benchmark_worker = await call('benchmark').catch((e) => ({ failed: String(e) }));
+      facts.benchmark_worker = await withTimeout(call('benchmark'), 30000).catch((e) => ({ failed: String(e) }));
       worker.terminate();
     })();
     pendingStarted = [pending];
