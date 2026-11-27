@@ -22,7 +22,7 @@ with a baseline means the measured fields look alike, not that the client is gen
 go run .
 ```
 
-Open <https://localhost:8443/>. The certificate is self-signed, so accept the warning for both
+Open <https://localhost:8443/>. The certificates are self-signed, so accept the warning for both
 `https://localhost:8443` and `https://127.0.0.1:8443`. The second one is the test's cross-site host,
 and the cross-site requests fail until it is accepted.
 
@@ -48,13 +48,17 @@ The first three rows work with any client, for example `curl -k https://localhos
 
 ## Deploying
 
-Header order needs real cross-site requests, so production needs two registrable domains and a
-certificate that covers both:
+Header order needs real cross-site requests, so production needs two registrable domains, each
+with its own certificate:
 
 ```sh
 browser-fingerprint -addr :443 -primary fp.example -cross fp-check.example \
-  -cert fullchain.pem -key privkey.pem
+  -cert fp.example.pem,fp-check.example.pem -key fp.example.key,fp-check.example.key
 ```
+
+Don't use one certificate covering both domains. When both resolve to the same address, browsers
+then reuse the main site's HTTP/2 connection for the cross-site requests, and those requests show
+that connection's TLS handshake and stream priorities instead of their own.
 
 Or let it get Let's Encrypt certificates itself over TLS-ALPN-01 (`:443` must reach it), and, behind
 a TCP passthrough proxy such as haproxy `mode tcp` + `send-proxy-v2`, read the visitor's address from

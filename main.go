@@ -27,8 +27,8 @@ func main() {
 	addr := flag.String("addr", ":8443", "HTTPS listen address")
 	primary := flag.String("primary", "localhost:8443", "host[:port] of the main site")
 	cross := flag.String("cross", "127.0.0.1:8443", "host[:port] of a second site, cross-site to -primary")
-	certFile := flag.String("cert", "", "TLS certificate covering both hosts (default: generate a self-signed one)")
-	keyFile := flag.String("key", "", "TLS private key")
+	certFile := flag.String("cert", "", "TLS certificates, comma-separated, one for each host (default: generate a self-signed one for each). One certificate covering both hosts lets browsers send the cross-site requests over the main site's connection")
+	keyFile := flag.String("key", "", "TLS private keys, in the order of -cert")
 	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
@@ -49,11 +49,12 @@ func main() {
 		tlsConf.GetCertificate = m.GetCertificate
 		tlsConf.NextProtos = []string{acme.ALPNProto}
 	} else {
-		cert, err := loadCert(*certFile, *keyFile, *primary, *cross)
+		certs, err := loadCerts(*certFile, *keyFile, *primary, *cross)
 		if err != nil {
 			log.Fatal(err)
 		}
-		tlsConf.Certificates = []tls.Certificate{cert}
+		// Not Certificates: with those set, Go answers a client without SNI with the first one.
+		tlsConf.GetCertificate = pickCert(certs)
 	}
 	lc := net.ListenConfig{Control: listenControl}
 	ln, err := lc.Listen(context.Background(), "tcp", *addr)
@@ -96,10 +97,67 @@ func hostOnly(h string) string {
 	return h
 }
 
-func loadCert(certFile, keyFile string, hosts ...string) (tls.Certificate, error) {
-	if certFile != "" {
-		return tls.LoadX509KeyPair(certFile, keyFile)
+// loadCerts reads one certificate and key per comma-separated file name, or generates a self-signed
+// certificate for each host. Each host gets its own certificate on purpose: when one certificate
+// covers both hosts and both resolve to the same address, browsers reuse the main site's HTTP/2
+// connection for the cross-site requests, so those never show a connection of their own.
+func loadCerts(certFiles, keyFiles string, hosts ...string) ([]tls.Certificate, error) {
+	var certs []tls.Certificate
+	if certFiles != "" {
+		cf, kf := strings.Split(certFiles, ","), strings.Split(keyFiles, ",")
+		if len(cf) != len(kf) {
+			return nil, fmt.Errorf("%d certificates but %d keys", len(cf), len(kf))
+		}
+		for i := range cf {
+			c, err := tls.LoadX509KeyPair(cf[i], kf[i])
+			if err != nil {
+				return nil, err
+			}
+			certs = append(certs, c)
+		}
+		return certs, nil
 	}
+	seen := map[string]bool{}
+	for _, h := range hosts {
+		if name, _, err := net.SplitHostPort(h); err == nil {
+			h = name
+		}
+		if seen[h] {
+			continue
+		}
+		seen[h] = true
+		c, err := selfSigned(h)
+		if err != nil {
+			return nil, err
+		}
+		certs = append(certs, c)
+	}
+	return certs, nil
+}
+
+// pickCert serves the certificate for the name the client asked for. A client connecting to an IP
+// address sends no name, so it gets a certificate for an IP address.
+func pickCert(certs []tls.Certificate) func(*tls.ClientHelloInfo) (*tls.Certificate, error) {
+	for i := range certs {
+		if certs[i].Leaf == nil && len(certs[i].Certificate) > 0 {
+			certs[i].Leaf, _ = x509.ParseCertificate(certs[i].Certificate[0])
+		}
+	}
+	return func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+		for i := range certs {
+			leaf := certs[i].Leaf
+			if leaf == nil {
+				continue
+			}
+			if hello.ServerName == "" && len(leaf.IPAddresses) > 0 || hello.ServerName != "" && leaf.VerifyHostname(hello.ServerName) == nil {
+				return &certs[i], nil
+			}
+		}
+		return &certs[0], nil
+	}
+}
+
+func selfSigned(host string) (tls.Certificate, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		return tls.Certificate{}, err
@@ -112,15 +170,10 @@ func loadCert(certFile, keyFile string, hosts ...string) (tls.Certificate, error
 		KeyUsage:     x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 	}
-	for _, h := range hosts {
-		if name, _, err := net.SplitHostPort(h); err == nil {
-			h = name
-		}
-		if ip := net.ParseIP(strings.Trim(h, "[]")); ip != nil {
-			tmpl.IPAddresses = append(tmpl.IPAddresses, ip)
-		} else {
-			tmpl.DNSNames = append(tmpl.DNSNames, h)
-		}
+	if ip := net.ParseIP(strings.Trim(host, "[]")); ip != nil {
+		tmpl.IPAddresses = []net.IP{ip}
+	} else {
+		tmpl.DNSNames = []string{host}
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
 	if err != nil {

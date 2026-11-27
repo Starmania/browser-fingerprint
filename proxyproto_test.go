@@ -40,7 +40,7 @@ func TestProxyProtocolForwardsSYN(t *testing.T) {
 }
 
 func testProxyProtocol(t *testing.T, tlv []byte) {
-	cert, err := loadCert("", "", "localhost")
+	certs, err := loadCerts("", "", "localhost")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func testProxyProtocol(t *testing.T, tlv []byte) {
 	}
 	t.Cleanup(func() { ln.Close() })
 	_, handler := NewApp(NewStore(time.Minute, 3), "localhost", "cross.example", "")
-	srv := NewServer(&tls.Config{Certificates: []tls.Certificate{cert}}, handler, ln.Addr())
+	srv := NewServer(&tls.Config{Certificates: certs}, handler, ln.Addr())
 	srv.ProxyProtocol = true
 	go srv.Serve(ln) //nolint:errcheck // ends with the listener
 

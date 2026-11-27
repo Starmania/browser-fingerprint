@@ -20,7 +20,7 @@ import (
 // startServer runs the real listener, TLS and tap stack on a loopback port.
 func startServer(t *testing.T) (addr string, store *Store) {
 	t.Helper()
-	cert, err := loadCert("", "", "localhost", "127.0.0.1")
+	certs, err := loadCerts("", "", "localhost", "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func startServer(t *testing.T) (addr string, store *Store) {
 	store = NewStore(time.Minute, 3)
 	addr = ln.Addr().String()
 	_, handler := NewApp(store, addr, "cross.example:443", "")
-	srv := NewServer(&tls.Config{Certificates: []tls.Certificate{cert}}, handler, ln.Addr())
+	srv := NewServer(&tls.Config{GetCertificate: pickCert(certs)}, handler, ln.Addr())
 	go srv.Serve(ln) //nolint:errcheck // ends with the listener
 	return addr, store
 }
@@ -205,6 +205,30 @@ func TestSessionFlow(t *testing.T) {
 	view = getJSON(t, c, base+"/api/session/"+sid)
 	if strings.Contains(fmt.Sprint(view["requests"].(map[string]any)["challenge_post"]), "later") {
 		t.Error("a later request replaced the first capture")
+	}
+}
+
+// One certificate covering both hosts lets a browser coalesce the cross-site requests onto the main
+// site's connection, since both hosts reach the same address. Each host must get its own.
+func TestEachHostHasItsOwnCertificate(t *testing.T) {
+	addr, _ := startServer(t)
+	_, port, _ := net.SplitHostPort(addr)
+	for _, tc := range []struct{ sni, want, other string }{
+		{"localhost", "localhost", "127.0.0.1"},
+		{"", "127.0.0.1", "localhost"}, // a client connecting to an IP address sends no SNI
+	} {
+		conn, err := tls.Dial("tcp", "127.0.0.1:"+port, &tls.Config{ServerName: tc.sni, InsecureSkipVerify: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		leaf := conn.ConnectionState().PeerCertificates[0]
+		conn.Close()
+		if leaf.VerifyHostname(tc.want) != nil {
+			t.Errorf("SNI %q: certificate does not cover %s", tc.sni, tc.want)
+		}
+		if leaf.VerifyHostname(tc.other) == nil {
+			t.Errorf("SNI %q: certificate also covers %s, which allows connection coalescing", tc.sni, tc.other)
+		}
 	}
 }
 
