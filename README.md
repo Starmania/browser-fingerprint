@@ -40,6 +40,7 @@ without the click, as the automation and e2e scripts do.
 | `/api/tls`, `/api/http2`, `/api/tcpip` | One section of `/api/all` |
 | `/api/session/<id>` | A whole visit: every captured request and every measurement |
 | `/api/profile/<id>` | The same visit, laid out like a cfsolve profile |
+| `/api/run/<tag>` | Which visit `/?run=<tag>` opened, whether it has sent its results, and whether its final form request has arrived (`done`). `<tag>` is 32 hex digits chosen by whoever launched the browser |
 | `/api/reference` | The Safari 26 iOS profile from cfsolve |
 | `/api/references` | Every published baseline: name, label, browser, engine, capture date, fingerprints |
 | `/api/reference/<name>` | One baseline profile. The report compares against the closest one, or `?baseline=<name>` |

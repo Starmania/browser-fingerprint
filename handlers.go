@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -94,6 +95,7 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("GET /api/reference/{name}", a.apiBaseline)
 	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
 	mux.HandleFunc("GET /api/profile/{sid}", a.apiProfile)
+	mux.HandleFunc("GET /api/run/{run}", a.apiRun)
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
 	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
 	mux.HandleFunc("/c/{sid}/{file}", a.capture)
@@ -263,6 +265,9 @@ func (a *App) index(w http.ResponseWriter, r *http.Request) {
 	fp, wire := fingerprint(r)
 	s := a.store.New(fp)
 	s.Record(captureOf("navigation", r, wire, connOf(r)))
+	if run := r.URL.Query().Get("run"); runTag.MatchString(run) {
+		s.Tag(run)
+	}
 	a.render(w, "run.html", map[string]any{"SID": s.ID, "Primary": a.primary, "Cross": a.cross, "STUN": a.stun})
 }
 
@@ -299,6 +304,23 @@ func (a *App) apiSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, s.View())
+}
+
+// runTag is what a launcher may pass as ?run=: long and random enough that only it can guess it.
+var runTag = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
+// apiRun tells a launcher which visit its ?run= tag opened, whether the page has sent its results,
+// and whether its last request, the form POST that leads to the report, has arrived: a launcher
+// that stops the browser at "sent" can lose it. It lets a plain browser launch, with no automation
+// attached, be collected.
+func (a *App) apiRun(w http.ResponseWriter, r *http.Request) {
+	run := r.PathValue("run")
+	s := a.store.ByRun(run)
+	if !runTag.MatchString(run) || s == nil {
+		http.Error(w, "no visit with this run tag", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, map[string]any{"id": s.ID, "sent": s.Sent(), "done": s.Has("form")})
 }
 
 func (a *App) apiProfile(w http.ResponseWriter, r *http.Request) {

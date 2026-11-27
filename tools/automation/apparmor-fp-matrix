@@ -1,0 +1,21 @@
+# Lets the browsers pull.sh extracts create user namespaces, which their sandboxes need, the way
+# Ubuntu's own profiles do for browsers in their standard install paths. Without it, Chromium-family
+# browsers only start with --no-sandbox, which shows an infobar and shrinks the viewport.
+#   sed "s|@MATRIX@|$PWD/.automation|; s|@HOME@|$HOME|" tools/automation/apparmor-fp-matrix \
+#     | sudo tee /etc/apparmor.d/fp-matrix && sudo apparmor_parser -r /etc/apparmor.d/fp-matrix
+abi <abi/4.0>,
+include <tunables/global>
+
+profile fp-matrix-browsers @MATRIX@/**/{chrome,chrome-headless-shell,msedge,brave,vivaldi-bin,opera,firefox,firefox-bin,firefox.real,mullvadbrowser,headless_shell} flags=(unconfined) {
+  userns,
+}
+
+# Playwright's Chromium does not attach through the glob above (Chrome for Testing, laid out the
+# same way, does); an explicit pattern does.
+profile fp-matrix-pw @MATRIX@/pw/browsers/*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+}
+
+profile fp-matrix-camoufox @HOME@/.cache/camoufox/browsers/**/camoufox-bin flags=(unconfined) {
+  userns,
+}

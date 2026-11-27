@@ -232,6 +232,45 @@ func TestEachHostHasItsOwnCertificate(t *testing.T) {
 	}
 }
 
+func TestRunTagFindsTheVisit(t *testing.T) {
+	addr, _ := startServer(t)
+	c := h2Client()
+	base := "https://" + addr
+	run := strings.Repeat("ab", 16)
+	if r, err := c.Get(base + "/api/run/" + run); err != nil || r.StatusCode != http.StatusNotFound {
+		t.Fatalf("unknown run: %v %v", r, err)
+	}
+	r, err := c.Get(base + "/?auto&run=" + run)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(r.Body)
+	r.Body.Close()
+	sid := string(regexp.MustCompile(`data-sid="([0-9a-f]{32})"`).FindSubmatch(body)[1])
+	if got := getJSON(t, c, base+"/api/run/"+run); got["id"] != sid || got["sent"] != false {
+		t.Errorf("before sending: %v, want id %s", got, sid)
+	}
+	if r, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"engine":"blink"}`)); err != nil || r.StatusCode != http.StatusNoContent {
+		t.Fatalf("store: %v %v", r, err)
+	}
+	if got := getJSON(t, c, base+"/api/run/"+run); got["id"] != sid || got["sent"] != true || got["done"] != false {
+		t.Errorf("after sending: %v", got)
+	}
+	if r, err := c.Post(base+"/c/"+sid+"/form", "application/x-www-form-urlencoded", strings.NewReader("done=1")); err == nil {
+		r.Body.Close()
+	}
+	if got := getJSON(t, c, base+"/api/run/"+run); got["done"] != true {
+		t.Errorf("after the form: %v", got)
+	}
+	// A tag that is not 32 hex digits is ignored rather than recorded.
+	if r, err := c.Get(base + "/?run=short"); err == nil {
+		r.Body.Close()
+	}
+	if r, err := c.Get(base + "/api/run/short"); err != nil || r.StatusCode != http.StatusNotFound {
+		t.Errorf("short tag: %v %v", r, err)
+	}
+}
+
 func TestUnknownSessionAndLimits(t *testing.T) {
 	addr, store := startServer(t)
 	c := h2Client()
