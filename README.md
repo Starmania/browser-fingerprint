@@ -5,6 +5,17 @@ TLS. It shows the ClientHello, HTTP/2 and TCP fingerprints, and everything in a
 [cfsolve](https://github.com/chris124567/cfsolve) browser profile: header order for each kind of
 request, plus what the browser reports to scripts.
 
+## What it is, and what it is not
+
+It is a data collection tool. It records what a browser sends and reports, and lays it out next to
+a baseline so the differences are easy to read. That's useful for building or checking a browser
+profile, and for seeing what a given browser, WebView or automation setup exposes.
+
+It is not bot detection. It gives no score and no verdict, and it does not try to catch a client
+that lies about itself or to tell a real browser from a simulated one. Values are reported as the
+client gave them; a client that fakes them convincingly gets a report of what it faked. A match
+with a baseline means the measured fields look alike, not that the client is genuine.
+
 ## Run it
 
 ```sh
