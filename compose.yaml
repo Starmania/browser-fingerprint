@@ -1,19 +1,26 @@
 # Production: TLS is terminated HERE, never by a proxy, or the fingerprint would be the proxy's.
-# The front haproxy passes :443 through by SNI with a PROXY v2 header (-proxy-protocol), and
-# Let's Encrypt validates over that same path with TLS-ALPN-01 (-acme-dir).
+# A TCP passthrough proxy (haproxy `mode tcp`) passes :443 through by SNI with a PROXY v2 header
+# (-proxy-protocol), and Let's Encrypt validates over that same path with TLS-ALPN-01 (-acme-dir).
+#
+# Deployment-specific values live in .env, which git ignores: `cp .env.example .env` and edit it.
+# Any flag can be set there as FP_<FLAG>, for example FP_ACME_EMAIL or FP_STUN.
 services:
   app:
     build: .
     image: browser-fingerprint:local
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FP_PRIMARY: ${FP_PRIMARY:?set FP_PRIMARY in .env (see .env.example)}
+      FP_CROSS: ${FP_CROSS:?set FP_CROSS in .env (see .env.example)}
     command:
       - -addr=:8443
-      - -primary=fp.example
-      - -cross=fp-check.example
       - -acme-dir=/data
       - -proxy-protocol
     ports:
-      - "9664:8443"
+      - "${FP_PUBLISH:-9664}:8443"
     volumes:
       - acme:/data
 volumes:

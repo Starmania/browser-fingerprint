@@ -15,6 +15,7 @@ import (
 	"log"
 	"math/big"
 	"net"
+	"os"
 	"strings"
 	"time"
 
@@ -32,6 +33,9 @@ func main() {
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
+	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
+		log.Fatal(err)
+	}
 	flag.Parse()
 
 	tlsConf := &tls.Config{MinVersion: tls.VersionTLS10}
@@ -62,6 +66,26 @@ func main() {
 	srv.ProxyProtocol = *proxyProto
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)
 	log.Fatal(srv.Serve(ln))
+}
+
+// envName is the environment variable that sets a flag: -acme-dir is FP_ACME_DIR.
+func envName(flagName string) string {
+	return "FP_" + strings.ToUpper(strings.ReplaceAll(flagName, "-", "_"))
+}
+
+// flagsFromEnv sets each flag in fs from its FP_ variable, if set. It runs before fs.Parse, so a
+// flag given on the command line still wins.
+func flagsFromEnv(fs *flag.FlagSet, lookup func(string) (string, bool)) error {
+	var err error
+	fs.VisitAll(func(f *flag.Flag) {
+		name := envName(f.Name)
+		if v, ok := lookup(name); ok && err == nil {
+			if e := f.Value.Set(v); e != nil {
+				err = fmt.Errorf("%s=%q: %w", name, v, e)
+			}
+		}
+	})
+	return err
 }
 
 // hostOnly strips a port from host[:port].

@@ -54,6 +54,14 @@ browser-fingerprint -addr :8443 -primary fp.example -cross fp-check.example \
   -acme-dir /data -proxy-protocol
 ```
 
+Every flag can also come from the environment: `-some-name` is `FP_SOME_NAME`, and a flag on the
+command line wins. With compose, put your domains in `.env`, which git ignores:
+
+```sh
+cp .env.example .env   # then set FP_PRIMARY and FP_CROSS
+docker compose up -d --build
+```
+
 With `-proxy-protocol` the app's own SYN is the proxy's, so the `tcpip` section comes only from a
 SYN the proxy forwards: hex-encoded IP and TCP headers in PROXY v2 TLV `0xE0`. haproxy can't capture a
 SYN itself; the production setup fills that TLV from a map kept by a small AF_PACKET daemon on the
@@ -139,3 +147,7 @@ and no report id, but it does describe the device (screen, languages, time zone,
 
 `reference/safari-26-ios.json` is copied from that project (commit `d34d5fe`, 2026-11-12); its
 license is in `reference/cfsolve-LICENSE`.
+
+## License
+
+Apache License 2.0, see `LICENSE`. The files copied from cfsolve stay under its MIT license.
