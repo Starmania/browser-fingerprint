@@ -6,6 +6,9 @@
 #                         (taps at OMNIBOX, "x y" in screen pixels, default the top bar of Chrome)
 #                         Chrome only: Firefox's inline autocomplete mangles the URL as it is
 #                         typed, so open it there by hand with manual.sh and no OPEN.
+#   HOW=webview           opens it in webview-probe's WebView, MODE=fg (an Activity on screen) or bg
+#                         (detached, in a foreground service), PATCH=true to apply keiyoushi/runtime's
+#                         requested-with patch first
 # PKG picks the browser (default com.android.chrome). Nothing attaches to the browser either way.
 set -eu
 PHONE=$1 URL=$2
@@ -18,5 +21,7 @@ case ${HOW:-intent} in
     ssh -o BatchMode=yes "$PHONE" "su -c \"monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1;
       sleep 2; input tap ${OMNIBOX:-440 220}; sleep 1; input keycombination KEYCODE_CTRL_LEFT KEYCODE_A;
       input keyevent KEYCODE_DEL; input text '$URL'; sleep 1; input keyevent KEYCODE_ENTER\"" ;;
-  *) echo "HOW is intent or typed" >&2; exit 2 ;;
+  webview)
+    ssh -o BatchMode=yes "$PHONE" "su -c \"am start -n fp.webviewprobe/.ProbeActivity -d '$URL' --es mode ${MODE:-fg} --ez patch ${PATCH:-false}\"" ;;
+  *) echo "HOW is intent, typed or webview" >&2; exit 2 ;;
 esac
