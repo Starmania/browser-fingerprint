@@ -34,17 +34,20 @@ import kotlinx.coroutines.launch
  *     to a window, only laid out to screen size, as Mihon's headless runWebView and keiyoushi's runner
  *     build it, while no Activity of the app is visible.
  * patch=true first applies keiyoushi/runtime's "requested-with" patch to this process and waits for
- * it to report, as an extension adopting it does. The outcome is logged under the tag fpprobe.
+ * it to report, as an extension adopting it does. --es spoof <name> --es ua64 <base64 user agent> disguises the
+ * WebView as a reader app does (Spoof.kt). The outcome is logged under the tag fpprobe.
  */
 private const val TAG = "fpprobe"
 
 @SuppressLint("SetJavaScriptEnabled")
-private fun newWebView(context: Context): WebView = WebView(context).apply {
+private fun newWebView(context: Context, extras: Intent): WebView = WebView(context).apply {
     settings.javaScriptEnabled = true
     settings.domStorageEnabled = true
     settings.blockNetworkImage = false
     webViewClient = WebViewClient()
     webChromeClient = WebChromeClient()
+    val userAgent = extras.getStringExtra("ua64")?.let { String(android.util.Base64.decode(it, android.util.Base64.DEFAULT)) }
+    extras.getStringExtra("spoof")?.let { Spoof.apply(this, it, userAgent ?: settings.userAgentString) }
 }
 
 private suspend fun patchIfAsked(context: Context, patch: Boolean) {
@@ -61,13 +64,13 @@ class ProbeActivity : Activity() {
         val url = intent.dataString ?: return finish()
         val patch = intent.getBooleanExtra("patch", false)
         if (intent.getStringExtra("mode") == "bg") {
-            startForegroundService(Intent(this, ProbeService::class.java).setData(intent.data).putExtra("patch", patch))
+            startForegroundService(Intent(intent).setClass(this, ProbeService::class.java))
             finish()
             return
         }
         scope.launch {
             patchIfAsked(this@ProbeActivity, patch)
-            val view = newWebView(this@ProbeActivity).also { webView = it }
+            val view = newWebView(this@ProbeActivity, intent).also { webView = it }
             setContentView(view)
             Log.i(TAG, "fg load $url")
             view.loadUrl(url)
@@ -98,7 +101,7 @@ class ProbeService : Service() {
         scope.launch {
             patchIfAsked(applicationContext, patch)
             webView?.destroy()
-            val view = newWebView(applicationContext).also { webView = it }
+            val view = newWebView(applicationContext, intent).also { webView = it }
             // keiyoushi/runtime's runWebView: sized to the screen, never attached to a window.
             val metrics = Resources.getSystem().displayMetrics
             view.layoutParams = ViewGroup.LayoutParams(metrics.widthPixels, metrics.heightPixels)

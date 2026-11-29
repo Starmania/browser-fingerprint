@@ -34,4 +34,6 @@ dependencies {
     // What Mihon provides to extensions at run time.
     implementation(libs.kotlin.stdlib)
     implementation(libs.coroutines.android)
+    // As Mihon and keiyoushi/extensions-source use it, for Spoof.kt
+    implementation("androidx.webkit:webkit:1.18.0")
 }
