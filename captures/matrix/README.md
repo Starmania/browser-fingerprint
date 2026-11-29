@@ -11,6 +11,8 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-27-remote-baremetal` | Ubuntu 26.04 laptop, Intel UHD (Raptor Lake) | Xvfb 1920×1080 with openbox | 56 of 63 |
 | `2026-11-27-laptop-baremetal` | Ubuntu 26.04 laptop, Intel Iris Xe (Raptor Lake) | Xvfb 1920×1080 | 56 of 63 |
 | `2026-11-27-laptop-realdisplay` | the same laptop | its own Wayland desktop and GPU, windows maximized | 15 plain browsers |
+| `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
+| `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
 
 Both Xvfb runs use the browser sandbox, a temporary profile per client, and French as the system
 locale. `run.log` in each directory lists every result and the versions of everything pulled: Chrome
@@ -109,6 +111,82 @@ desktop's panels from applications. Firefox reports the screen in CSS pixels (15
   (`fix(probes): give the proof and benchmark workers a time limit`).
 - The harness passed `--ignore-certificate-errors` to the Chrome of several Python frameworks, which
   added Chrome's warning bar to their results; their Chrome now trusts the test CA instead.
+
+## In Docker
+
+Two rounds ran on the second laptop, against the same server on the host (`--network host`).
+
+**A generic container** (`2026-11-29-remote-docker-generic`, 23 clients):
+`tools/automation/docker/run.sh` runs the same browsers and frameworks in Ubuntu 26.04 with what
+`playwright install-deps` installs, under Xvfb, without the browser sandbox (a container gets
+neither the host's AppArmor rule nor user namespaces). All 23 sent their results. The clients keep
+their tells from bare metal, and the container adds its own: UTC, `en-US`, 5 of the probed fonts
+(8 on the host), and, for every Chrome driven by a framework, the "unsupported command-line flag:
+--no-sandbox" bar that shortens the viewport by 56 px. Plain Chrome launched with the same flag
+doesn't show it in the tables only because the launcher opens the test page in a second tab, and
+Chrome shows that bar in the first one.
+
+**Each project's own recommended setup** (`2026-11-29-remote-docker-official`): the image and
+`docker run` options its documentation gives, built and run by `tools/automation/docker/build_official.sh`
+and `run_official.sh`, with a script that opens the test page with the tool's defaults. The only
+other changes: `--network host`, the browser trusting the test CA where the tool has no option to
+accept a certificate, and for the undetected-chromedriver image, its display number.
+
+| Setup | What it is |
+| --- | --- |
+| zendriver-docker-template | `cdpdriver/zendriver-docker` as published: headless Sway with the host GPU, Chrome 131, zendriver 0.6.1 |
+| zendriver-docker-updated | the same with Chrome and zendriver updated, as its README advises (Chrome 158, zendriver 0.18) |
+| pw-docker-root-* | `mcr.microsoft.com/playwright:v1.65.1-noble` as root, its default, `--init --ipc=host` |
+| pw-docker-pwuser-chromium | the same as `pwuser` with Playwright's seccomp profile, which keeps Chromium's sandbox |
+| puppeteer-docker | `ghcr.io/puppeteer/puppeteer`, `--init --cap-add=SYS_ADMIN` |
+| selenium-docker | `selenium/standalone-chrome`, `--shm-size 2g` |
+| seleniumbase-docker | built from SeleniumBase's Dockerfile, UC mode |
+| botasaurus-docker | the botasaurus starter template's base image and requirements |
+| uc-docker-image | `ultrafunk/undetected-chromedriver`, last built in December 2022 |
+
+What each one shows, beside the host's plain browsers and the generic container:
+
+| Client | Browser | webdriver | Tells | Screen | Window | WebGL | Fonts | Time zone, locale, Accept-Language | Storage-access header | JA4 (navigation) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chrome | Chrome 158 | no | — | 1920×1080 @1 | 945×1060 | none | 8 | Europe/Paris, fr, fr-FR | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+| firefox | Firefox 161 | no | — | 1920×1080 @1 | 1282×999 | llvmpipe, or similar | 8 | Europe/Paris, en-US, en-US | no | t13d1517h2_8daaf6152771_3cbfd9057e0d |
+| chrome | Chrome 158 | no | — | 1920×1080 @1 | 945×1060 | none | 5 | UTC, en-US, en-US | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+| py-nodriver-headed | Chrome 158 | no | — | 1920×1080 @1 | 945×1060 | none | 5 | UTC, en-US, en-US | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+| botasaurus-docker | Chrome 151 | no | — | 1920×1080 @1 | 945×1060 | none | 5 | America/Chicago, en-US, en-US | yes | t13d1516h2_8daaf6152771_806a8c22fdea |
+| puppeteer-docker | Chrome 158 | yes | navigator.webdriver true; HeadlessChrome in the user agent | 800×600 @1 | 780×580 | Google, Vulkan 1.3.0 (SwiftShader Device | 5 | UTC, en-US, en-US | no | t13d1518h2_8daaf6152771_4980c97edce0 |
+| pw-docker-pwuser-chromium | Chrome 159 | yes | navigator.webdriver true; HeadlessChrome in the user agent | 1280×720 @1 | 1280×720 | Google, Vulkan 1.3.0 (SwiftShader Device | 5 | UTC, en-US, — | yes | t13d1516h2_8daaf6152771_806a8c22fdea |
+| pw-docker-root-chromium | Chrome 159 | yes | navigator.webdriver true; HeadlessChrome in the user agent | 1280×720 @1 | 1280×720 | Google, Vulkan 1.3.0 (SwiftShader Device | 5 | UTC, en-US, — | yes | t13d1516h2_8daaf6152771_806a8c22fdea |
+| pw-docker-root-firefox | Firefox 159 | yes | navigator.webdriver true | 1366×768 @1 | 1280×806 | none | 5 | UTC, en-US, en-US | no | t13d1517h2_8daaf6152771_3cbfd9057e0d |
+| pw-docker-root-webkit | Version 27 | yes | navigator.webdriver true | 300×65 @1 | 1280×720 | Apple GPU | 5 | UTC, en-US, en-US | no | t13d2913h2_723694b0fccc_5671b5df5029 |
+| selenium-docker | Chrome 158 | yes | navigator.webdriver true; automation globals: cdc_adoQpoasnfa76pfcZLmcfl_Array, cdc_adoQpoasnfa76pfcZLmcfl_JSON, cdc | 1920×1080 @1 | 945×1038 | none | 7 | UTC, en-US, en-US | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+| seleniumbase-docker | Chrome 158 | no | automation globals: cdc_adoQpoasnfa76pfcZLmcfl_ShadowRoot | 1920×1080 @1 | 1280×840 | none | 8 | America/New_York, en-US, en-US | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+| zendriver-docker-template | Chrome 131 | no | — | 1920×1080 @1 | 1948×1095 | Intel, Mesa Intel(R) Graphics (RPL-U), O | 5 | UTC, en-US, en-US | no | t13d1516h2_8daaf6152771_02713d6af862 |
+| zendriver-docker-updated | Chrome 158 | no | — | 1920×1080 @1 | 945×1060 | Intel, Mesa Intel(R) Graphics (RPL-U), O | 5 | UTC, en-US, en-US | no | t13d1517h2_8daaf6152771_cb7bf5808d99 |
+
+What the recommended setups add or change:
+
+- **Default headless.** Playwright's and Puppeteer's images run headless unless told otherwise, so
+  their pages say `HeadlessChrome`, render WebGL with SwiftShader, report an emulated screen
+  (1280×720 for Playwright, 800×600 for Puppeteer) and set `navigator.webdriver`. Playwright's
+  headless Chromium sends no `Accept-Language` header on navigation at all.
+- **Time zones from the Dockerfile.** SeleniumBase's sets `America/New_York` and botasaurus's base
+  image `America/Chicago`; the others leave UTC. All are `en-US`.
+- **Fonts.** Every image has 5 of the probed fonts, except SeleniumBase's, whose Dockerfile installs a
+  set of fonts under a "Fingerprint Configuration" heading (8).
+- **Old browsers in maintained templates.** zendriver-docker's base image ships Chrome 131, and its
+  apt key for Google's repository has since been rotated, so the README's "rerun the Chrome install
+  step" fails until the key is refreshed. botasaurus's base image ships Chrome 151, whose TLS
+  fingerprint differs from Chrome 158's and which sends `sec-fetch-storage-access: active` from the
+  cross-site iframe. undetected-chromedriver's image (Chrome 108, undetected-chromedriver 3.2.0) no
+  longer starts: its chromedriver can't reach Chrome.
+- **zendriver-docker is the only one with a real GPU** (the host's Intel GPU through `/dev/dri`) and
+  no automation tell. Its template build reports a window larger than its screen (1948×1095 on
+  1920×1080); the updated one tiles to half the screen, as Sway does.
+- **Playwright's WebKit** on Linux reports an "Apple GPU" for WebGL, and a screen the size of the
+  iframe it runs in (300×65).
+- **Unbranded builds.** Puppeteer's image runs Chrome for Testing without turning off the field-trial
+  testing config, so its TLS fingerprint has the extra extension (18) that plain launches of Chrome for
+  Testing show.
 
 ## Tables
 
@@ -244,4 +322,32 @@ Header lines that differ from the control (`-` control only, `+` client only):
 - **py-seleniumbase-uc-headed** — navigation: `-sec-fetch-site: none`, `+sec-fetch-site: cross-site`
 - **pyu-selenium-driverless-headed** — navigation: `-sec-fetch-user: ?1`
 - **pyu-undetected-playwright-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+
+### 2026-11-29-remote-docker-generic
+
+Plain launches (the controls): brave, camoufox, chrome, chrome-beta, edge, firefox, firefox-deb, pw-firefox (navigator.webdriver true).
+
+| Client | Compared with | Differs from it in | Tells on its own |
+| --- | --- | --- | --- |
+| pyu-undetected-chromedriver-headed | chrome | window size | — |
+| bun-patchright-chrome-headed | chrome | window size, headers (challenge_post, worker_fetch) | — |
+| py-camoufox-headed | camoufox | emoji_color, environment.platform, environment.screen, environment.userAgent, environment_audit.hash, environment_audit.window_properties, font_enumeration, graphics.webgl, graphics.webgpu, rects, svg_geometry, window size, worker_navigator | — |
+| bun-pw-firefox-headed | pw-firefox | window size | navigator.webdriver true |
+| py-botasaurus-headed | chrome | window size | top area +52 px against the plain browser (an infobar) |
+| py-drissionpage-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| py-nodriver-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| py-pydoll-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| py-zendriver-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| pyu-selenium-driverless-headed | chrome | window size, headers (navigation) | top area +56 px against the plain browser (an infobar) |
+| pyu-undetected-geckodriver-headed | firefox | environment.webdriver, environment_audit.webdriver_descriptor | navigator.webdriver deleted |
+| bun-pw-chrome-headed | chrome | environment.webdriver, graphics.webgl, window size, headers (challenge_post, worker_fetch) | navigator.webdriver true |
+| bun-puppeteer-chrome-headed | chrome | environment.webdriver, window size | navigator.webdriver true; top area +369 px against the plain browser (an emulated viewport) |
+| chrome-headless | chrome | behavior.hover, behavior.pointer, environment.screen, environment.userAgent, graphics.webgl, window size, worker_navigator | HeadlessChrome in the user agent; top area +52 px against the plain browser (an infobar) |
+| py-selenium-chrome-headed | chrome | environment.webdriver, environment_audit.automation, environment_audit.hash, environment_audit.window_properties, window size | navigator.webdriver true; automation globals: cdc_adoQpoasnfa76pfcZLmcfl_Array, cdc_adoQpoasnfa76pfcZLmcfl_JSON, cdc; top area +56 px against the plain browser (an infobar) |
+
+Header lines that differ from the control (`-` control only, `+` client only):
+
+- **bun-patchright-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-pw-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **pyu-selenium-driverless-headed** — navigation: `-sec-fetch-user: ?1`
 
