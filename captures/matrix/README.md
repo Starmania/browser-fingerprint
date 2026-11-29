@@ -14,7 +14,7 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-29-remote-vm` | the first laptop, in a KVM guest (cloud image, 6 vCPUs, 8 GB) | Xvfb with openbox | 56 of 63 |
 | `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
 | `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
-| `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, Chrome 158, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome |
+| `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome 158, 2 of Firefox 160 |
 
 Both Xvfb runs use the browser sandbox, a temporary profile per client, and French as the system
 locale. `run.log` in each directory lists every result and the versions of everything pulled: Chrome
@@ -212,13 +212,16 @@ guest and stands out on a French host.
 
 ## On a phone
 
-`2026-11-29-phone-android` is the user's own Chrome 158 on a Xiaomi 2412DPC0AG (Android 16, Mali-G720
-GPU), with its everyday profile, reaching the test server on a laptop over a VPN from a cellular
+`2026-11-29-phone-android` is the user's own Chrome 158 and Firefox 160 on a Xiaomi 2412DPC0AG
+(Android 16, Mali-G720 GPU), each with its everyday profile, reaching the test server on a laptop over a VPN from a cellular
 connection. The server ran with certificates from a 30-day CA limited by name constraints to that
 one address and its sslip.io name, installed as a user CA on the phone. Nothing was attached to the
 browser: `tools/automation/android-open.sh` handed it the `?auto` URL over ssh, either as an
 `ACTION_VIEW` intent, the way a link from another app arrives (`-intent`, and the first visit, whose
-tag was lost), or by typing it into the address bar (`-typed`). `manual.sh` collected them. The
+tag was lost), or by typing it into the address bar (`-typed`). Firefox's typed visit was opened by
+hand, without `?auto`, and sent with the page's button: its inline autocomplete mangled a URL typed
+by script. `manual.sh` collected them. Firefox trusts user CAs only with "Use third-party CA
+certificates" turned on in its settings, which was done for this run. The
 server's and the phone's VPN addresses were replaced with 192.0.2.10 and 192.0.2.20, and the host
 name with `fp-host.sslip.io`.
 
@@ -237,6 +240,15 @@ sends `sec-fetch-site: cross-site` and no `sec-fetch-user`; typed, it sends `non
 desktop, a link handed over by another application (a second launch of the browser) sends `none` and
 `?1`, so the same action looks different on the two platforms, and a cross-site navigation with no
 referrer is ordinary for Chrome on Android.
+
+Firefox 160 on Android against Firefox 161 on the desktop (a fresh profile) has the same JA4 and
+peetprint and the same header order for every kind of request; only `Accept-Language` differs,
+because the fresh desktop profile is `en-US`. Unlike Chrome, Firefox shows the platform at the
+HTTP/2 layer: the phone sends `HEADER_TABLE_SIZE` 4096 and `INITIAL_WINDOW_SIZE` 32768 where the
+desktop sends 65536 and 131072, with the same connection window and pseudo-header order. Opened from
+another app, Firefox sends `sec-fetch-site: none` and `?1`, as desktop browsers do. Opened by hand,
+it sent `none` with no `sec-fetch-user`; and the results request sent after a tap on the page's
+button carries `priority: u=0`, which the one the page sends by itself doesn't.
 
 ## Tables
 

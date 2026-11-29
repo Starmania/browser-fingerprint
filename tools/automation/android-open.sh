@@ -4,6 +4,8 @@
 #   HOW=intent (default)  an ACTION_VIEW intent, as a link opened from another app arrives
 #   HOW=typed             types the URL into the address bar of the open tab and presses Enter
 #                         (taps at OMNIBOX, "x y" in screen pixels, default the top bar of Chrome)
+#                         Chrome only: Firefox's inline autocomplete mangles the URL as it is
+#                         typed, so open it there by hand with manual.sh and no OPEN.
 # PKG picks the browser (default com.android.chrome). Nothing attaches to the browser either way.
 set -eu
 PHONE=$1 URL=$2
