@@ -166,6 +166,8 @@ def selenium_driverless(url):
     async def go():
         o = webdriver.ChromeOptions()
         o.binary_location = CHROME
+        for a in NO_SANDBOX:
+            o.add_argument(a)
         async with webdriver.Chrome(options=o) as d:
             await d.get(url)
             await forever_async()

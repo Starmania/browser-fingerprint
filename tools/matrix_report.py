@@ -236,5 +236,49 @@ def run(run_dir):
     return "\n".join(out) + "\n"
 
 
+def facts(path):
+    """The values a page sees first, for runs with no plain launch to compare with."""
+    s = json.load(open(path))
+    p, req = s["client"].get("probes", {}), s["requests"]
+    env, intl = p.get("environment") or {}, p.get("intl") or {}
+    ua = env.get("userAgent", "")
+    version = re.search(r"(Chrome|Firefox|Version)/(\d+)", ua)
+    gl = ((p.get("graphics") or {}).get("webgl") or {}).get("renderer") or "none"
+    gl = re.sub(r"^ANGLE \((.*)\)$", r"\1", gl)
+    nav = (req.get("navigation") or {}).get("order") or []
+    lang = next((h.split(": ", 1)[1].split(",")[0] for h in nav if h.startswith("accept-language: ")), "—")
+    storage = any("sec-fetch-storage-access: active" in h for h in (req.get("challenge_post") or {}).get("order") or [])
+    screen, window = env.get("screen") or [None] * 6, env.get("window") or [None] * 4
+    return [
+        f"{version.group(1)} {version.group(2)}" if version else ua[:20],
+        "yes" if env.get("webdriver") else "no",
+        "; ".join(tells(s)) or "—",
+        f"{screen[0]}×{screen[1]} @{screen[5]}",
+        f"{window[2]}×{window[3]}",
+        gl[:40],
+        str(len(p.get("font_enumeration") or [])),
+        f"{intl.get('time_zone', '?')}, {intl.get('locale', '?')}, {lang}",
+        "yes" if storage else "no",
+        (req.get("navigation") or {}).get("ja4") or "—",
+    ]
+
+
+def profile(run_dirs):
+    out = ["| Client | Browser | webdriver | Tells | Screen | Window | WebGL | Fonts | Time zone, locale, Accept-Language | Storage-access header | JA4 (navigation) |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for spec in run_dirs:
+        # <dir> for every session in it, or <dir>:<name>,<name> for some.
+        d, _, names = spec.partition(":")
+        files = sorted(f for f in os.listdir(d) if f.endswith("-session.json"))
+        if names:
+            files = [f"{n}-session.json" for n in names.split(",")]
+        for f in files:
+            out.append(f"| {f[:-len('-session.json')]} | " + " | ".join(facts(os.path.join(d, f))) + " |")
+    return "\n".join(out) + "\n"
+
+
 if __name__ == "__main__":
-    print("\n".join(run(d) for d in sys.argv[1:]))
+    if sys.argv[1] == "--profile":
+        print(profile(sys.argv[2:]))
+    else:
+        print("\n".join(run(d) for d in sys.argv[1:]))
