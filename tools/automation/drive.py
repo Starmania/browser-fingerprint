@@ -1,6 +1,10 @@
 """Python automation frameworks, run the way drive.mjs runs the JavaScript ones: open the page with the
 framework's defaults and keep it open, while launch.py waits for the results through the ?run= tag.
 
+No target passes --ignore-certificate-errors: Chrome shows an "unsupported command-line flag" bar
+for it, which shortens the viewport. launch.py makes Chrome trust the test CA instead (see there);
+the WebDriver capability accept_insecure_certs shows nothing and stays.
+
   python drive.py <target> <url>
 
 Most targets run in $SCRATCH/py. The "undetected" family pins older framework versions and runs in
@@ -63,7 +67,6 @@ def undetected_chromedriver(url):
     import undetected_chromedriver as uc
 
     o = uc.ChromeOptions()
-    o.add_argument("--ignore-certificate-errors")
     uc.Chrome(options=o, browser_executable_path=CHROME, no_sandbox=bool(NO_SANDBOX), headless=False).get(url)
     forever()
 
@@ -73,8 +76,7 @@ def nodriver_like(module, url):
     nd = __import__(module)
 
     async def go():
-        b = await nd.start(browser_executable_path=CHROME, sandbox=not NO_SANDBOX, headless=False,
-                           browser_args=["--ignore-certificate-errors"])
+        b = await nd.start(browser_executable_path=CHROME, sandbox=not NO_SANDBOX, headless=False)
         await b.get(url)
         await forever_async()
 
@@ -84,7 +86,7 @@ def nodriver_like(module, url):
 def seleniumbase_uc(url):
     from seleniumbase import SB
 
-    with SB(uc=True, binary_location=CHROME, headed=True, chromium_arg="--ignore-certificate-errors") as sb:
+    with SB(uc=True, binary_location=CHROME, headed=True) as sb:
         sb.uc_open_with_reconnect(url)
         forever()
 
@@ -104,7 +106,6 @@ def pydoll(url):
     async def go():
         o = ChromiumOptions()
         o.binary_location = CHROME
-        o.add_argument("--ignore-certificate-errors")
         for a in NO_SANDBOX:
             o.add_argument(a)
         async with Chrome(options=o) as browser:
@@ -118,7 +119,7 @@ def pydoll(url):
 def drissionpage(url):
     from DrissionPage import ChromiumOptions, ChromiumPage
 
-    o = ChromiumOptions().set_browser_path(CHROME).set_argument("--ignore-certificate-errors").auto_port()
+    o = ChromiumOptions().set_browser_path(CHROME).auto_port()
     for a in NO_SANDBOX:
         o.set_argument(a)
     ChromiumPage(o).get(url)
@@ -128,7 +129,7 @@ def drissionpage(url):
 def botasaurus(url):
     from botasaurus_driver import Driver
 
-    Driver(headless=False, chrome_executable_path=CHROME, arguments=["--ignore-certificate-errors"]).get(url)
+    Driver(headless=False, chrome_executable_path=CHROME).get(url)
     forever()
 
 
@@ -165,7 +166,6 @@ def selenium_driverless(url):
     async def go():
         o = webdriver.ChromeOptions()
         o.binary_location = CHROME
-        o.add_argument("--ignore-certificate-errors")
         async with webdriver.Chrome(options=o) as d:
             await d.get(url)
             await forever_async()

@@ -1,8 +1,9 @@
 // Opens the test page with one JavaScript automation framework or DOM runtime, at its default settings,
 // and keeps it open. launch.py runs this, waits for the page's results through its ?run= tag, then
 // ends the process group. Defaults are the point: this measures what each tool looks like out of the
-// box. The only added options accept the self-signed certificate and, where the host requires it,
-// disable the sandbox.
+// box. The only added options accept the self-signed certificate through the framework (never with
+// --ignore-certificate-errors, whose warning bar shortens the viewport; launch.py makes Chrome trust
+// the test CA instead) and, where the host requires it, disable the sandbox.
 //   bun|node|deno drive.mjs <target> <url>
 // Packages resolve from $SCRATCH/pup and $SCRATCH/pup-undetected (see pull.sh), so the script can
 // stay in the repository.
@@ -72,7 +73,7 @@ const targets = {
   'puppeteer-real-browser-headed': async () => {
     const { connect } = await pkg('puppeteer-real-browser', 'pup-undetected');
     // It starts its own Xvfb unless told not to; the runner already provides a display.
-    const { page } = await connect({ headless: false, disableXvfb: true, customConfig: { chromePath: env.CHROME_BIN }, args: ['--ignore-certificate-errors'] });
+    const { page } = await connect({ headless: false, disableXvfb: true, customConfig: { chromePath: env.CHROME_BIN } });
     await page.goto(url);
   },
   'undetected-browser-headed': async () => {

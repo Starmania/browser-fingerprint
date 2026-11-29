@@ -83,6 +83,18 @@ TOR_LOCAL = {
 }
 
 
+def home_for_chromium(env, root):
+    """Chromium on Linux reads certificates from $HOME/.pki/nssdb, not from its profile, so HOME
+    moves under root and that store trusts the test CA. The XDG directories stay the user's own, so
+    fonts, GTK settings and tool caches (camoufox's browser, for one) are unchanged."""
+    real = os.path.expanduser("~")
+    env.setdefault("XDG_CONFIG_HOME", os.path.join(real, ".config"))
+    env.setdefault("XDG_DATA_HOME", os.path.join(real, ".local", "share"))
+    env.setdefault("XDG_CACHE_HOME", os.path.join(real, ".cache"))
+    env["HOME"] = os.path.join(root, "home")
+    trust(os.path.join(env["HOME"], ".pki", "nssdb"))
+
+
 def trust(db):
     """Puts the test CA in an NSS certificate database (a profile, or ~/.pki/nssdb for Chromium)."""
     if not CA:
@@ -115,14 +127,7 @@ def raw(name, profile, url, headless, env):
         sys.exit(f"{name}: {var} is not set to an existing binary")
     env.update(extra)
     if family == "chromium":
-        # Chromium on Linux reads certificates from $HOME/.pki/nssdb, not from the profile, so HOME
-        # moves into the temporary directory. The XDG directories stay, so fonts and GTK settings are
-        # the user's own.
-        real = os.path.expanduser("~")
-        env.setdefault("XDG_CONFIG_HOME", os.path.join(real, ".config"))
-        env.setdefault("XDG_DATA_HOME", os.path.join(real, ".local", "share"))
-        env["HOME"] = os.path.join(profile, "home")
-        trust(os.path.join(env["HOME"], ".pki", "nssdb"))
+        home_for_chromium(env, profile)
         args = [binary, f"--user-data-dir={profile}/data", "--no-first-run", "--no-default-browser-check",
                 "--password-store=basic"]
         if os.environ.get("SANDBOX") == "0":
@@ -269,6 +274,9 @@ def main():
         os.makedirs(profile)
         args, opener = raw(name, profile, url, "headless" in flags, env)
     else:
+        # The Chrome a framework starts trusts the test CA too, so no framework needs
+        # --ignore-certificate-errors and the warning bar it brings.
+        home_for_chromium(env, tmp)
         args = driver(kind, name, url)
     log_path = os.path.join(tmp, "stderr.log")
     with open(log_path, "w") as log:
