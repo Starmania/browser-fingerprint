@@ -14,6 +14,7 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-29-remote-vm` | the first laptop, in a KVM guest (cloud image, 6 vCPUs, 8 GB) | Xvfb with openbox | 56 of 63 |
 | `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
 | `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
+| `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, Chrome 158, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome |
 
 Both Xvfb runs use the browser sandbox, a temporary profile per client, and French as the system
 locale. `run.log` in each directory lists every result and the versions of everything pulled: Chrome
@@ -208,6 +209,34 @@ The tools rank as on bare metal: DrissionPage and zendriver differ from plain Ch
 all, nodriver, pydoll and botasaurus only in window size. One tell depends on the machine:
 puppeteer-extra's stealth plugin forces `Accept-Language: en-US`, which goes unnoticed in an `en-US`
 guest and stands out on a French host.
+
+## On a phone
+
+`2026-11-29-phone-android` is the user's own Chrome 158 on a Xiaomi 2412DPC0AG (Android 16, Mali-G720
+GPU), with its everyday profile, reaching the test server on a laptop over a VPN from a cellular
+connection. The server ran with certificates from a 30-day CA limited by name constraints to that
+one address and its sslip.io name, installed as a user CA on the phone. Nothing was attached to the
+browser: `tools/automation/android-open.sh` handed it the `?auto` URL over ssh, either as an
+`ACTION_VIEW` intent, the way a link from another app arrives (`-intent`, and the first visit, whose
+tag was lost), or by typing it into the address bar (`-typed`). `manual.sh` collected them. The
+server's and the phone's VPN addresses were replaced with 192.0.2.10 and 192.0.2.20, and the host
+name with `fp-host.sslip.io`.
+
+Against plain Chrome 158 on the desktop, the network layers match: the same JA4 and peetprint (JA3
+differs only because Chrome shuffles its extensions), the same HTTP/2 settings, window update and
+priority, and the same header order for every kind of request, including the
+`sec-fetch-storage-access: active` that plain Chrome sends from its cross-site script. Request
+priority urgency moves between visits on the phone as on the desktop. What differs is the device:
+the mobile user agent and client hints (`Android 10; K` in the reduced string, model and Android 16 in
+the high-entropy ones), the screen (376×835 at 3.25), touch and pointer media queries, the GPU,
+8 cores and 8 GB, `pdfViewerEnabled: false`, `connection.type` `cellular`, the media codecs, and the
+fonts the probe finds. TCP shows the VPN path, not the phone: MSS 1240, TTL 63.
+
+How the link arrives shows in the navigation request. Opened from another app, Chrome on Android
+sends `sec-fetch-site: cross-site` and no `sec-fetch-user`; typed, it sends `none` and `?1`. On the
+desktop, a link handed over by another application (a second launch of the browser) sends `none` and
+`?1`, so the same action looks different on the two platforms, and a cross-site navigation with no
+referrer is ordinary for Chrome on Android.
 
 ## Tables
 
