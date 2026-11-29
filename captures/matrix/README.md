@@ -14,7 +14,7 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-29-remote-vm` | the first laptop, in a KVM guest (cloud image, 6 vCPUs, 8 GB) | Xvfb with openbox | 56 of 63 |
 | `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
 | `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
-| `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome 158, 2 of Firefox 160 |
+| `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome 158, 2 of Firefox 160, 4 of an app's WebView 157 |
 
 Both Xvfb runs use the browser sandbox, a temporary profile per client, and French as the system
 locale. `run.log` in each directory lists every result and the versions of everything pulled: Chrome
@@ -249,6 +249,47 @@ desktop sends 65536 and 131072, with the same connection window and pseudo-heade
 another app, Firefox sends `sec-fetch-site: none` and `?1`, as desktop browsers do. Opened by hand,
 it sent `none` with no `sec-fetch-user`; and the results request sent after a tap on the page's
 button carries `priority: u=0`, which the one the page sends by itself doesn't.
+
+### An app's WebView, with and without keiyoushi/runtime
+
+The same phone also ran the page in an app's WebView (Android System WebView 157.0.8103.50), from
+`tools/automation/webview-probe`: a minimal app built inside a clone of
+[keiyoushi/runtime](https://github.com/keiyoushi/runtime) (`f8dae5d`), which configures its WebView as
+that project's runner does (JavaScript and DOM storage on). Four runs, each in a fresh process:
+
+- `plain-fg` and `keiyoushi-fg`: the WebView fills an Activity on screen, as a reader app's "open in
+  WebView" does.
+- `plain-bg` and `keiyoushi-bg`: a foreground service builds the WebView, lays it out to the screen's
+  size and never attaches it to a window, as keiyoushi's `runWebView` and Mihon's headless runs do,
+  while no Activity of the app is visible.
+- `keiyoushi-*` first apply the runtime's `requested-with` patch and wait for it to report `applied`.
+  The patch self-tests against `http://127.0.0.1`, so the app has to allow cleartext, as Mihon does;
+  without that it reports `failed:self-test could not conclude` and backs off on later launches.
+
+**`X-Requested-With`.** The plain WebView sends `X-Requested-With: <app package>` on every request
+except the WebSocket handshake: the navigation, the cross-site iframe, scripts, images, form posts,
+`fetch` and the worker's `fetch`, right after `accept`. With the patch it is gone from all of them,
+in both modes, and nothing else changes: header order is otherwise the same, and the client probes
+differ only as two runs of one WebView do.
+
+**Foreground and background look the same.** The detached WebView reports `visibilityState`
+`visible`, `hidden: false` and the same viewport (375×834, the whole screen) as the one on screen,
+and requests, TLS and the client probes match apart from per-run noise. `hasFocus()` is false in
+both, as it is in Chrome after an automatic page load.
+
+**What still tells a WebView from Chrome on the same phone**, patched or not:
+
+- The user agent: `; wv`, `Version/4.0`, the device model and build, and the full Chrome version,
+  where Chrome sends the reduced `Android 10; K` and `158.0.0.0`; the client hints name
+  `Android WebView` instead of `Google Chrome`.
+- TLS: no Encrypted Client Hello extension, so JA4 `t13d1516h2_8daaf6152771_806a8c22fdea` against
+  Chrome's `t13d1517h2_8daaf6152771_cb7bf5808d99`. HTTP/2 is the same.
+- `window.chrome` is undefined; `navigator.platform` is `Linux aarch64` (Chrome: `Linux armv81`);
+  `navigator.languages` is `fr-FR, en-US` and the Intl locale `fr-FR` (Chrome: `fr-FR, fr, en-US, en`
+  and `fr`), although `Accept-Language` is the same; the WebGL renderer is `Mali-G720 MC7` instead of
+  ANGLE's string; `connection.type` is `unknown`; the page has the whole screen; and the app's light
+  theme doesn't match `prefers-color-scheme: dark`, nor does the WebView match
+  `dynamic-range: high`.
 
 ## Tables
 
