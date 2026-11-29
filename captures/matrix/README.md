@@ -11,6 +11,7 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-27-remote-baremetal` | Ubuntu 26.04 laptop, Intel UHD (Raptor Lake) | Xvfb 1920×1080 with openbox | 56 of 63 |
 | `2026-11-27-laptop-baremetal` | Ubuntu 26.04 laptop, Intel Iris Xe (Raptor Lake) | Xvfb 1920×1080 | 56 of 63 |
 | `2026-11-27-laptop-realdisplay` | the same laptop | its own Wayland desktop and GPU, windows maximized | 15 plain browsers |
+| `2026-11-29-remote-vm` | the first laptop, in a KVM guest (cloud image, 6 vCPUs, 8 GB) | Xvfb with openbox | 56 of 63 |
 | `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
 | `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
 
@@ -188,6 +189,26 @@ What the recommended setups add or change:
   testing config, so its TLS fingerprint has the extra extension (18) that plain launches of Chrome for
   Testing show.
 
+## In a virtual machine
+
+`2026-11-29-remote-vm` ran the whole matrix in a KVM guest on the second laptop
+(`tools/automation/vm/create.sh` and `run.sh`): Ubuntu 26.04's cloud image, 6 vCPUs and 8 GB, Xvfb
+and openbox, the browser sandbox through the same AppArmor rule as on the host, and the test server
+inside the guest. The host's pulled browsers and environments were shared in over virtiofs at the
+same paths. 56 of 63 clients sent results; the failures are the DOM runtimes, and Ubuntu's Firefox,
+which the cloud image doesn't include.
+
+Against bare metal on the same machine, TLS, HTTP/2 and header order don't change. What changes is
+what the guest is given and how it is set up: `hardwareConcurrency` 6 instead of 12 and
+`deviceMemory` 8 instead of 16, the cloud image's UTC and `en-US` (so `Accept-Language`, date and
+number formats), 5 of the probed fonts instead of 8, the storage quota (a 40 GB disk), and the canvas
+readout. Mullvad Browser hides every one of these; Tor Browser hides all but the language.
+
+The tools rank as on bare metal: DrissionPage and zendriver differ from plain Chrome in nothing at
+all, nodriver, pydoll and botasaurus only in window size. One tell depends on the machine:
+puppeteer-extra's stealth plugin forces `Accept-Language: en-US`, which goes unnoticed in an `en-US`
+guest and stands out on a French host.
+
 ## Tables
 
 The rows run from the cleanest client to the most visible one.
@@ -316,6 +337,71 @@ Header lines that differ from the control (`-` control only, `+` client only):
 - **bun-pw-chrome-headless** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
 - **bun-pw-chromium-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
 - **bun-pw-chromium-headless-shell** — challenge_post: `+sec-fetch-storage-access: active`, `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; cors_script: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; form: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; iframe: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; image: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; navigation: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; orchestrator: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; orchestrator_post: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; page_image: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; script: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; script_redirect: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; websocket: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; worker_fetch: `+sec-fetch-storage-access: active`, `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`; worker_fetch_without_credentials: `-accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7`
+- **bun-pw-chromium-new-headless** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-pw-edge-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-rebrowser-pw-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **py-seleniumbase-uc-headed** — navigation: `-sec-fetch-site: none`, `+sec-fetch-site: cross-site`
+- **pyu-selenium-driverless-headed** — navigation: `-sec-fetch-user: ?1`
+- **pyu-undetected-playwright-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+
+### 2026-11-29-remote-vm
+
+Plain launches (the controls): brave, camoufox, cft, chrome, chrome-beta, chromium, edge, firefox, firefox-deb, mullvad, opera, pw-firefox (navigator.webdriver true), tor, vivaldi.
+
+| Client | Compared with | Differs from it in | Tells on its own |
+| --- | --- | --- | --- |
+| py-botasaurus-headed | chrome | window size | — |
+| py-drissionpage-headed | chrome | **nothing** | — |
+| py-nodriver-headed | chrome | window size | — |
+| py-pydoll-headed | chrome | window size | — |
+| py-zendriver-headed | chrome | **nothing** | — |
+| pyu-selenium-driverless-headed | chrome | window size, headers (navigation) | — |
+| bun-patchright-chrome-headed | chrome | storage.quota, window size, headers (challenge_post, worker_fetch) | — |
+| bun-rebrowser-pw-chrome-headed | chrome | graphics.webgl, storage.quota, window size, headers (challenge_post, worker_fetch) | — |
+| py-camoufox-headed | camoufox | emoji_color, environment.hardwareConcurrency, environment.platform, environment.screen, environment.userAgent, environment_audit.hash, environment_audit.window_properties, font_enumeration, graphics.webgl, graphics.webgpu, rects, svg_geometry, window size, worker_fetch, worker_navigator | — |
+| bun-puppeteer-stealth-chrome-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| bun-pw-firefox-headed | pw-firefox | window size | navigator.webdriver true |
+| bun-pw-webkit-headless | — | — | navigator.webdriver true |
+| bun-rebrowser-puppeteer-chrome-headed | chrome | window size | top area +369 px against the plain browser (an emulated viewport) |
+| pyu-undetected-chromedriver-headed | chrome | window size | top area +56 px against the plain browser (an infobar) |
+| bun-puppeteer-firefox-headed | firefox | environment.webdriver | navigator.webdriver true |
+| firefox-headless | firefox | environment.screen, window size | top area -22 px against the plain browser (an emulated viewport) |
+| py-selenium-firefox-headed | firefox | environment.webdriver | navigator.webdriver true |
+| pyu-undetected-geckodriver-headed | firefox | environment.webdriver, environment_audit.webdriver_descriptor | navigator.webdriver deleted |
+| bun-pw-chrome-headed | chrome | environment.webdriver, graphics.webgl, storage.quota, window size, headers (challenge_post, worker_fetch) | navigator.webdriver true |
+| bun-pw-edge-headed | edge | environment.webdriver, graphics.webgl, storage.quota, window size, headers (challenge_post, worker_fetch) | navigator.webdriver true |
+| py-seleniumbase-uc-headed | chrome | environment_audit.automation, environment_audit.hash, environment_audit.window_properties, window size, headers (navigation) | automation globals: cdc_adoQpoasnfa76pfcZLmcfl_ShadowRoot |
+| pyu-undetected-playwright-headed | chrome | environment.webdriver, graphics.webgl, storage.quota, window size, headers (challenge_post, worker_fetch) | navigator.webdriver true |
+| chrome-headless | chrome | behavior.hover, behavior.pointer, environment.screen, environment.userAgent, graphics.webgl, window size, worker_navigator | HeadlessChrome in the user agent |
+| py-camoufox-headless | camoufox | emoji_color, environment.platform, environment.screen, environment.userAgent, environment_audit.hash, environment_audit.window_properties, font_enumeration, graphics.webgl, graphics.webgpu, rects, svg_geometry, window size, worker_fetch, worker_navigator | top area -22 px against the plain browser (an emulated viewport) |
+| bun-lightpanda-puppeteer | — | — | user agent Lightpanda/1.0; no fonts |
+| bun-pw-webkit-headed | — | — | navigator.webdriver true; Accept-Language C against an en-US-u-va-posix locale |
+| bun-puppeteer-chrome-headed | chrome | environment.webdriver, window size | navigator.webdriver true; top area +369 px against the plain browser (an emulated viewport) |
+| bun-puppeteer-real-browser-headed | chrome | environment.webdriver, window size | navigator.webdriver true; top area +369 px against the plain browser (an emulated viewport) |
+| bun-pw-firefox-headless | pw-firefox | environment.screen, window size | navigator.webdriver true; top area -22 px against the plain browser (an emulated viewport) |
+| bun-undetected-browser-headed | chrome | environment.webdriver, window size | navigator.webdriver true; top area +369 px against the plain browser (an emulated viewport) |
+| node-puppeteer-real-browser-headed | chrome | environment.webdriver, window size | navigator.webdriver true; top area +369 px against the plain browser (an emulated viewport) |
+| bun-puppeteer-firefox-headless | firefox | environment.screen, environment.webdriver, window size | navigator.webdriver true; top area -22 px against the plain browser (an emulated viewport) |
+| py-selenium-firefox-headless | firefox | environment.screen, environment.webdriver, window size | navigator.webdriver true; top area -22 px against the plain browser (an emulated viewport) |
+| bun-pw-chromium-headed | chromium | environment.screen, environment.webdriver, environment_audit.hash, environment_audit.window_properties, graphics.webgl, storage.quota, window size, headers (challenge_post, worker_fetch) | navigator.webdriver true; top area -62 px against the plain browser (an emulated viewport) |
+| bun-patchright-chromium-headless | chromium | environment.languages, environment.pdfViewerEnabled, environment.screen, environment.userAgent, environment_audit.chrome_object, environment_audit.hash, environment_audit.window_properties, graphics.canvas, graphics.webgl, high_entropy_user_agent.brands, high_entropy_user_agent.high, storage.quota, window size, worker_navigator, headers (all requests), TLS (all requests) | HeadlessChrome in the user agent; top area -147 px against the plain browser (an emulated viewport) |
+| py-selenium-chrome-headed | chrome | environment.webdriver, environment_audit.automation, environment_audit.hash, environment_audit.window_properties, window size | navigator.webdriver true; automation globals: cdc_adoQpoasnfa76pfcZLmcfl_Array, cdc_adoQpoasnfa76pfcZLmcfl_JSON, cdc; top area +56 px against the plain browser (an infobar) |
+| bun-pw-chrome-headless | chrome | environment.screen, environment.userAgent, environment.webdriver, graphics.webgl, storage.quota, window size, worker_navigator, headers (challenge_post, worker_fetch) | navigator.webdriver true; HeadlessChrome in the user agent; top area -91 px against the plain browser (an emulated viewport) |
+| bun-puppeteer-cft-headless | cft | behavior.hover, behavior.pointer, environment.screen, environment.userAgent, environment.webdriver, graphics.webgl, window size, worker_navigator, TLS (all requests) | navigator.webdriver true; HeadlessChrome in the user agent; top area -167 px against the plain browser (an emulated viewport) |
+| bun-pw-chromium-new-headless | chromium | environment.screen, environment.userAgent, environment.webdriver, environment_audit.hash, environment_audit.window_properties, graphics.webgl, storage.quota, window size, worker_navigator, headers (challenge_post, worker_fetch) | navigator.webdriver true; HeadlessChrome in the user agent; top area -147 px against the plain browser (an emulated viewport) |
+| bun-pw-chromium-headless-shell | chromium | environment.languages, environment.pdfViewerEnabled, environment.screen, environment.userAgent, environment.webdriver, environment_audit.chrome_object, environment_audit.hash, environment_audit.window_properties, graphics.canvas, graphics.webgl, high_entropy_user_agent.brands, high_entropy_user_agent.high, storage.quota, window size, worker_navigator, headers (all requests), TLS (all requests) | navigator.webdriver true; HeadlessChrome in the user agent; top area -147 px against the plain browser (an emulated viewport) |
+| bun-puppeteer-cft-shell | cft | behavior.hover, behavior.pointer, environment.languages, environment.orientation, environment.pdfViewerEnabled, environment.screen, environment.userAgent, environment.webdriver, environment_audit.chrome_object, environment_audit.hash, environment_audit.window_properties, graphics.canvas, graphics.webgl, high_entropy_user_agent.brands, high_entropy_user_agent.high, window size, worker_navigator, headers (all requests), TLS (all requests) | navigator.webdriver true; HeadlessChrome in the user agent; top area -147 px against the plain browser (an emulated viewport) |
+| py-selenium-chrome-headless | chrome | behavior.hover, behavior.pointer, environment.screen, environment.userAgent, environment.webdriver, environment_audit.automation, environment_audit.hash, environment_audit.window_properties, graphics.webgl, window size, worker_navigator | navigator.webdriver true; automation globals: cdc_adoQpoasnfa76pfcZLmcfl_Array, cdc_adoQpoasnfa76pfcZLmcfl_JSON, cdc; HeadlessChrome in the user agent; top area +52 px against the plain browser (an infobar) |
+
+Header lines that differ from the control (`-` control only, `+` client only):
+
+- **bun-patchright-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-patchright-chromium-headless** — challenge_post: `+sec-fetch-storage-access: active`, `-accept-language: en-US,en;q=0.9`; cors_script: `-accept-language: en-US,en;q=0.9`; form: `-accept-language: en-US,en;q=0.9`; iframe: `-accept-language: en-US,en;q=0.9`; image: `-accept-language: en-US,en;q=0.9`; navigation: `-accept-language: en-US,en;q=0.9`; orchestrator: `-accept-language: en-US,en;q=0.9`; orchestrator_post: `-accept-language: en-US,en;q=0.9`; page_image: `-accept-language: en-US,en;q=0.9`; script: `-accept-language: en-US,en;q=0.9`; script_redirect: `-accept-language: en-US,en;q=0.9`; websocket: `-accept-language: en-US,en;q=0.9`; worker_fetch: `+sec-fetch-storage-access: active`, `-accept-language: en-US,en;q=0.9`; worker_fetch_without_credentials: `-accept-language: en-US,en;q=0.9`
+- **bun-puppeteer-cft-shell** — challenge_post: `-accept-language: en-US,en;q=0.9`; cors_script: `-accept-language: en-US,en;q=0.9`; form: `-accept-language: en-US,en;q=0.9`; iframe: `-accept-language: en-US,en;q=0.9`; image: `-accept-language: en-US,en;q=0.9`; navigation: `-accept-language: en-US,en;q=0.9`; orchestrator: `-accept-language: en-US,en;q=0.9`; orchestrator_post: `-accept-language: en-US,en;q=0.9`; page_image: `-accept-language: en-US,en;q=0.9`; script: `-accept-language: en-US,en;q=0.9`; script_redirect: `-accept-language: en-US,en;q=0.9`; websocket: `-accept-language: en-US,en;q=0.9`; worker_fetch: `-accept-language: en-US,en;q=0.9`; worker_fetch_without_credentials: `-accept-language: en-US,en;q=0.9`
+- **bun-pw-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-pw-chrome-headless** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-pw-chromium-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
+- **bun-pw-chromium-headless-shell** — challenge_post: `+sec-fetch-storage-access: active`, `-accept-language: en-US,en;q=0.9`; cors_script: `-accept-language: en-US,en;q=0.9`; form: `-accept-language: en-US,en;q=0.9`; iframe: `-accept-language: en-US,en;q=0.9`; image: `-accept-language: en-US,en;q=0.9`; navigation: `-accept-language: en-US,en;q=0.9`; orchestrator: `-accept-language: en-US,en;q=0.9`; orchestrator_post: `-accept-language: en-US,en;q=0.9`; page_image: `-accept-language: en-US,en;q=0.9`; script: `-accept-language: en-US,en;q=0.9`; script_redirect: `-accept-language: en-US,en;q=0.9`; websocket: `-accept-language: en-US,en;q=0.9`; worker_fetch: `+sec-fetch-storage-access: active`, `-accept-language: en-US,en;q=0.9`; worker_fetch_without_credentials: `-accept-language: en-US,en;q=0.9`
 - **bun-pw-chromium-new-headless** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
 - **bun-pw-edge-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
 - **bun-rebrowser-pw-chrome-headed** — challenge_post: `+sec-fetch-storage-access: active`; worker_fetch: `+sec-fetch-storage-access: active`
