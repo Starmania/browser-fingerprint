@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Opens a URL in a browser on a rooted Android phone reachable over ssh (Termux with su), for
+# manual.sh: OPEN="tools/automation/android-open.sh <phone>"
+#   HOW=intent (default)  an ACTION_VIEW intent, as a link opened from another app arrives
+#   HOW=typed             types the URL into the address bar of the open tab and presses Enter
+#                         (taps at OMNIBOX, "x y" in screen pixels, default the top bar of Chrome)
+# PKG picks the browser (default com.android.chrome). Nothing attaches to the browser either way.
+set -eu
+PHONE=$1 URL=$2
+PKG=${PKG:-com.android.chrome}
+case $URL in *\'*|*\"*|*\ *) echo "refusing a URL with quotes or spaces" >&2; exit 2 ;; esac
+case ${HOW:-intent} in
+  intent)
+    ssh -o BatchMode=yes "$PHONE" "su -c \"am start -a android.intent.action.VIEW -p $PKG -d '$URL'\"" ;;
+  typed)
+    ssh -o BatchMode=yes "$PHONE" "su -c \"monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1;
+      sleep 2; input tap ${OMNIBOX:-440 220}; sleep 1; input keycombination KEYCODE_CTRL_LEFT KEYCODE_A;
+      input keyevent KEYCODE_DEL; input text '$URL'; sleep 1; input keyevent KEYCODE_ENTER\"" ;;
+  *) echo "HOW is intent or typed" >&2; exit 2 ;;
+esac

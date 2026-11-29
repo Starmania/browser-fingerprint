@@ -11,8 +11,10 @@ debugging port.
                     certificate flag is needed either. A bare <browser> means raw:<browser>.
     bun:<target>, node:<target>, deno:<target>   drive.mjs under that runtime
     py:<target>, pyu:<target>   drive.py in $PY, or in $PY_UNDETECTED for the undetected family
-  launch.py manual  prints a tagged URL without ?auto and waits until someone opens it anywhere and
-                    clicks "Send results": a phone, or a machine this runner can't start a browser on.
+  launch.py manual [--auto]  prints a tagged URL without ?auto and waits until someone opens it
+                    anywhere and clicks "Send results": a phone, or a machine this runner can't start
+                    a browser on. With --auto the URL has ?auto, for a page opened by other means
+                    that sends by itself (manual.sh with OPEN, e.g. an Android intent over ssh).
 
 A raw browser starts empty and gets the URL WARMUP seconds later (default 5), from a second launch
 on the same profile: the way a link opened from another application arrives. Paths come from
@@ -249,7 +251,8 @@ def main():
     argv = sys.argv[1:]
     run = secrets.token_hex(16)
     if argv[:1] == ["manual"]:
-        print(f"open {BASE}/?run={run} and click Send results", file=sys.stderr)
+        auto = "auto&" if "--auto" in argv else ""
+        print(f"open {BASE}/?{auto}run={run} and click Send results", file=sys.stderr)
         print(poll(run, time.time() + float(os.environ.get("TIMEOUT", "1800"))))
         return
     if not argv or argv[0].startswith("-"):
