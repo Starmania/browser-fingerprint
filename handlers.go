@@ -61,7 +61,7 @@ var baselines = func() []Baseline {
 var clientSections = map[string]bool{
 	"engine": true, "transport": true, "browser": true, "timeline": true, "intervals": true, "orchestrator": true,
 	"interaction": true, "resource_timing": true, "second": true, "probes": true, "provenance": true,
-	"chrome": true, "epsilon": true,
+	"chrome": true, "epsilon": true, "botrefund": true,
 }
 
 const maxClientBody = 2 << 20

@@ -267,6 +267,21 @@ def epsilon_tells(s):
     return out
 
 
+def botrefund_tells(s):
+    """What Seatext BotRefund's checks (web/botrefund.js) flag in a session, with how its WASM verdict
+    module would weigh them. None when the session predates them."""
+    b = s["client"].get("botrefund")
+    if not isinstance(b, dict):
+        return None
+    v = b.get("votes") or {}
+    out = list(b.get("flags") or [])
+    if v.get("direct_automation"):
+        out.insert(0, "**direct automation**")
+    if v.get("tamper_axis"):
+        out.insert(0, f"tamper axis {v['tamper_axis']}")
+    return out
+
+
 def header_changes(base, s):
     """Header lines that differ from the base, with request kinds sharing the same change merged."""
     by_change = {}
@@ -330,8 +345,8 @@ def run(run_dir):
     out += ["", f"### Against {base_label}", "",
             "Request kinds whose TLS (JA4), HTTP/2 (Akamai) or header order differ, then the page's own "
             "measurements that differ, window size left out.", "",
-            "| Client | TLS | HTTP/2 | Header order | Page measurements | Chrome features | Site checks (epsilonscan.to) | Tells |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+            "| Client | TLS | HTTP/2 | Header order | Page measurements | Chrome features | Site checks (epsilonscan.to) | Product checks (BotRefund) | Tells |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     rows, details = [], []
     for name, (path, s) in sessions.items():
         if os.path.abspath(path) == os.path.abspath(base_path):
@@ -343,7 +358,9 @@ def run(run_dir):
         ct_cell = "—" if ct is None else "; ".join(ct) or "·"
         et = epsilon_tells(s)
         et_cell = "—" if et is None else "; ".join(et) or "·"
-        rows.append((score, f"| {name} | {' | '.join(cells)} | {', '.join(items) or '·'} | {ct_cell} | {et_cell} | {'; '.join(t) or '·'} |"))
+        bt = botrefund_tells(s)
+        bt_cell = "—" if bt is None else "; ".join(bt) or "·"
+        rows.append((score, f"| {name} | {' | '.join(cells)} | {', '.join(items) or '·'} | {ct_cell} | {et_cell} | {bt_cell} | {'; '.join(t) or '·'} |"))
         changes = header_changes(base, s)
         if changes:
             details.append(f"- **{name}**: " + "; ".join(changes))

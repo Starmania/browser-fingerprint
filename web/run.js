@@ -138,6 +138,8 @@
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
       // One site's own checks (web/epsilon.js), run last as it runs them: after load and settling.
       epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
+      // One bot-detection product's checks (web/botrefund.js), after epsilon's for the same reason.
+      botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
     };
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     await activationExpired();

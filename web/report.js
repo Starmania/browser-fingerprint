@@ -296,6 +296,18 @@
     ['epsilon.chrome.frame_in_bar_range', 'Site check: infobar-sized frame', SAME],
     ['epsilon.chrome.no_h264_on_desktop_os', 'Site check: no H.264 on Windows or macOS', SAME],
     ['epsilon.consistency', 'Site check: CSS, SVG and DOMMatrix arithmetic', SAME],
+    // One bot-detection product's checks (web/botrefund.js), as Seatext's BotRefund runs them.
+    ['botrefund.automation.flags', 'BotRefund: automation tells', SAME],
+    ['botrefund.chrome_for_testing.flags', 'BotRefund: Chrome for Testing brand', SAME],
+    ['botrefund.integrity.flags', 'BotRefund: native-function lies', SAME],
+    ['botrefund.chrome.flags', 'BotRefund: Chrome consistency', SAME],
+    ['botrefund.engine.flags', 'BotRefund: engine arithmetic and timings', SAME],
+    ['botrefund.agents.found', 'BotRefund: AI agents and extensions', SAME],
+    ['botrefund.interaction.flags', 'BotRefund: pointer and form behaviour', SAME],
+    ['botrefund.votes.tamper', 'BotRefund: tamper votes (weight)', SAME, 'As its WASM verdict module weighs them.'],
+    ['botrefund.votes.tamper_axis', 'BotRefund: tamper axis', SAME, 'Strongest vote plus 8 per further one, at most 100.'],
+    ['botrefund.votes.direct_automation', 'BotRefund: direct automation', SAME, 'A BOT verdict unless strong human evidence vetoes it.'],
+    ['botrefund.votes.ai_agent_axis', 'BotRefund: AI agent axis', SAME],
   ];
   const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
   const stat = (arr) => {

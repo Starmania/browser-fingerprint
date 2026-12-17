@@ -228,6 +228,40 @@ the endpoints, the seeds it sends from the server and the flags it reads from `<
 the site checks a seeded computation on its server, `web/epsilon.js` uses fixed inputs and compares
 with the expected value.
 
+## One bot-detection product's checks
+
+`web/botrefund.js` reproduces the client-side checks of Seatext's BotRefund (`botrefund.js`, which
+loads `st-probes.js`, `st-vcore.js` and a WASM verdict module in `st-u.js`) as of December 2026.
+It's new code written from what the collectors do; none of the product's code is copied. The results
+are stored in the session's `botrefund` section. Each part returns its measurements and the checks
+that fire (`flags`):
+
+- **Automation:** `navigator.webdriver`, its descriptor and getter (`Object.create(getter).toString()`
+  must throw a clean TypeError), a fresh srcdoc frame's `webdriver`, `chrome` and plugin count,
+  ChromeDriver `cdc_` keys, Selenium/Watir/Playwright/Puppeteer globals, `exposeFunction` closures and
+  binding strings, renamed CDP queues, the stealth `srcdoc` hook, evaluation frames in a stack,
+  `Error.prepareStackTrace` called for an unread error, FlareSolverr's `data:` URLs and UA strip, a
+  route-mocked or stubbed navigation entry, and Chrome for Testing's brand list.
+- **Native-function lies:** `Function.prototype.toString` and the functions spoofers replace,
+  getters on a null receiver, proxy frames in stacks, plugin and mime-type object shapes,
+  `structuredClone(navigator.plugins)`, and descriptors and `Date` compared with a sandboxed frame.
+- **Chrome consistency:** `window.chrome` and `chrome.app`, the Navigation API and `Math.sumPrecise`
+  for the claimed version, the permissions policy, notification permission, WebGL on the page, in
+  an OffscreenCanvas and in a worker, the worker's navigator and client hints, WebGPU, codecs,
+  screen and window geometry, scrollbars, `ActiveText`, line endings, locale and time zone, voices,
+  media devices and battery.
+- **Engine:** arithmetic, CSS, text metrics, layout, canvas and audio with known answers, frame
+  rate, accessibility-tree latency, and canvas and `navigator.plugins` timings.
+- **AI agents:** the DOM and global marks of about 20 browser agents, watched for 15 seconds, and
+  Patchright's injected scripts.
+- **Interaction:** short or dead-centre clicks, pointer moves without coalesced events, straight
+  strokes, untrusted events, synthetic submits and an off-screen honeypot link.
+- **Votes:** how the product's WASM module weighs the above (see
+  [`captures/matrix/BOTREFUND.md`](captures/matrix/BOTREFUND.md)).
+
+What needs the product's servers is left out: the beacons, the DNS-leak, network and geo probes, the
+ad-pixel guard and anything kept across visits.
+
 ## Decrypting a browser's ECH traffic
 
 `tools/ech_rekey.py` takes a pcap and the browser's `SSLKEYLOGFILE` and decrypts connections that
