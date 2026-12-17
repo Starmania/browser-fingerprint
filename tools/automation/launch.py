@@ -225,12 +225,15 @@ SHOT_NAME = None
 
 
 def shot(when):
-    """With SHOTS set, saves the virtual screen as SHOTS/<target>-<when>.png."""
-    if not (SHOT_NAME and os.environ.get("SHOTS") and os.environ.get("DISPLAY")):
+    """With SHOTS set, saves the screen as SHOTS/<target>-<when>.png. SHOT_CMD, when set, is the
+    command that takes it (the path is appended): on a Wayland desktop `import` sees only an empty X
+    root, so shot-kms.sh reads the display's framebuffer instead."""
+    if not (SHOT_NAME and os.environ.get("SHOTS") and (os.environ.get("DISPLAY") or os.environ.get("SHOT_CMD"))):
         return
     os.makedirs(os.environ["SHOTS"], exist_ok=True)
     path = os.path.join(os.environ["SHOTS"], f"{SHOT_NAME}-{when}.png")
-    subprocess.run(["import", "-window", "root", path], capture_output=True)
+    cmd = os.environ["SHOT_CMD"].split() if os.environ.get("SHOT_CMD") else ["import", "-window", "root"]
+    subprocess.run(cmd + [path], capture_output=True)
 
 
 def kill_run(run):
@@ -297,6 +300,9 @@ def main():
                     subprocess.run(opener, env=env, stdout=log, stderr=log, timeout=30)
             except subprocess.TimeoutExpired:
                 raise RuntimeError("the running browser did not take the URL") from None
+            # What the browser shows once it was handed the URL: the page, or whatever kept it away.
+            time.sleep(2)
+            shot("opened")
         print(poll(run, time.time() + TIMEOUT, p))
     except (TimeoutError, RuntimeError) as e:
         shot("failed")
