@@ -2,7 +2,7 @@
 # Runs every client in the matrix against a live server and saves each session.
 #   SCRATCH=.automation BASE=https://localhost:8443 tools/automation/run_all.sh <output dir> [target ...]
 # Targets are launch.py specs (raw:chrome, bun:pw-chrome-headed, py:nodriver-headed, ...); with none,
-# all of them run. Each run gets a temporary profile and a virtual display. Start the server with the
+# all of them run. Each run gets a temporary profile and a headless display (sway, or Xvfb). Start the server with the
 # certificates pull.sh made, so raw browsers trust it:
 #   fp -cert $SCRATCH/ca/localhost.chain.pem,$SCRATCH/ca/ip.chain.pem -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/ip.key
 set -u
@@ -34,8 +34,15 @@ else
 fi
 # REAL_DISPLAY=1 runs on the desktop the script was started from, with its own screen and GPU, for a
 # reference that looks like a person's browser; windows open and close on that screen.
+# Otherwise each client gets a headless display of its own: sway by default (with-sway.sh), a native
+# Wayland session as on a current desktop, or Xvfb with openbox when sway is missing or
+# DISPLAY_SERVER=xvfb. Under X11, a page a driver opens over CDP from the New Tab page never gets
+# focus (Chrome leaves it in the address bar), so every such client reports "visible but not focused";
+# under Wayland it gets focus, as on GNOME. Runs before 2026-12-17 used Xvfb.
 if [ "${REAL_DISPLAY:-}" = 1 ]; then
   DISPLAY_WRAP=()
+elif [ "${DISPLAY_SERVER:-sway}" = sway ] && command -v sway >/dev/null; then
+  DISPLAY_WRAP=("$HERE/with-sway.sh")
 else
   DISPLAY_WRAP=(xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE "$HERE/with-wm.sh")
 fi

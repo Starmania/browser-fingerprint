@@ -14,6 +14,7 @@ opened the test page once, with its default settings, and every capture is in th
 | `2026-11-29-remote-vm` | the first laptop, in a KVM guest (cloud image, 6 vCPUs, 8 GB) | Xvfb with openbox | 56 of 63 |
 | `2026-11-29-remote-docker-generic` | the first laptop, in a generic Ubuntu container | Xvfb, no browser sandbox | 23 of 23 |
 | `2026-11-29-remote-docker-official` | the first laptop, in each project's recommended container | as each project sets it up | 10 of 11 |
+| `2026-12-17-laptop-sway` | the laptop | headless sway (native Wayland, virtual keyboard), 1920×1080 | 16 clients, to check focus |
 | `2026-11-29-phone-android` | Xiaomi 2412DPC0AG, Android 16, on cellular through a VPN | its own screen | 3 visits of the user's own Chrome 158, 2 of Firefox 160, 4 of an app's WebView 157 |
 
 Both Xvfb runs use the browser sandbox, a temporary profile per client, and French as the system
