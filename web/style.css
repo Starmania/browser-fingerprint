@@ -148,3 +148,32 @@ footer p { max-width: 44rem; margin: 0; }
   .header-diff > tbody > tr > td:last-child:empty { display: none; }
   .side td { font-size: .75rem; }
 }
+
+/* Saved runs (/runs and /runs/<run>) */
+.run-title { font-size: clamp(1.3rem, 3.6vw, 3.4rem); overflow-wrap: anywhere; }
+.runs h3.tier { margin: 2rem 0 .5rem; font-size: 1.15rem; }
+.runs .baseline-pick input[type="search"] { padding: .3rem .5rem; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; min-width: 14rem; }
+.runs .check { margin-left: 1rem; white-space: nowrap; }
+.runs table.facts { min-width: 52rem; }
+.runs .facts tbody th a { font-weight: 600; }
+.runs .facts tbody th small { font-weight: 400; }
+.runs .facts td.num { font-family: var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; }
+.runs .facts td.clean { font-family: var(--sans); color: var(--soft); }
+.runs .facts td.differs { font-family: var(--sans); }
+.runs ul.caught { margin: 0; padding-left: 1rem; }
+.runs ul.caught li { margin: 0 0 .2rem; }
+.runs .meter { display: inline-block; width: 4rem; height: .4rem; margin-right: .5rem; vertical-align: middle; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.runs .meter::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--f2); }
+.runs .facts td details { margin: 0; font-family: var(--sans); }
+.runs .facts td summary { color: var(--soft); }
+.runs .findings { margin-top: .5rem; min-width: 30rem; font-size: .85rem; }
+.runs .findings ul { margin: 0; padding-left: 1rem; }
+.runs .findings dd.differs, .runs .verdict.differs { color: var(--mark); }
+.runs .verdict { margin: 0 0 .25rem; font-weight: 600; }
+.runs .runs-table th code { display: inline; margin-left: .5rem; }
+.check-grid th.cell, .check-grid td.cell { text-align: center; font-family: var(--sans); white-space: nowrap; padding-left: .5rem; padding-right: .5rem; }
+.check-grid td.cell.ok { color: var(--f4); }
+.check-grid td.cell.warn { color: var(--f2); font-weight: 600; }
+.check-grid td.cell.bad { color: var(--on-pill); background: var(--mark); font-weight: 600; }
+.check-grid td.cell.na { color: var(--soft); }
+.check-grid tr.tier-row th { padding-top: 1rem; font-weight: 600; color: var(--soft); border-top: 0; }

@@ -8,14 +8,14 @@
 </head>
 <body class="report" data-sid="{{.SID}}">
 <header class="hero">
-  <p class="said">Your browser opened this connection with</p>
+  <p class="said">{{if .From}}This saved client opened its connection with{{else}}Your browser opened this connection with{{end}}</p>
   <h1 id="ja4" class="ja4" aria-live="polite">Loading</h1>
   <dl id="ja4parts" class="ja4parts"></dl>
   <p id="who" class="who"></p>
   <nav class="links">
     <a id="dl" class="primary" download="profile.json" href="/api/profile/{{.SID}}">Download profile JSON</a>
     <a href="/api/session/{{.SID}}">Full report JSON</a>
-    <a href="/">Run again</a>
+    {{if .From}}<a href="/runs/{{.From}}">Back to the run</a>{{else}}<a href="/">Run again</a>{{end}}
     <a href="/api/docs">API</a>
   </nav>
 </header>

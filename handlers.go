@@ -73,15 +73,21 @@ type App struct {
 	cross   string
 	pages   *template.Template
 	stun    string
+	// captures is the directory -captures names: saved runs to browse at /runs. Empty turns that off.
+	captures string
 }
 
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
+	mux.HandleFunc("GET /runs", a.runs)
+	mux.HandleFunc("GET /runs/{run}", a.runs)
+	mux.HandleFunc("GET /runs/{run}/{client}", a.captureReport)
+	mux.HandleFunc("GET /api/results", a.apiResults)
 	mux.HandleFunc("GET /api/docs", a.docs)
 	mux.HandleFunc("GET /api/all", a.apiAll)
 	mux.HandleFunc("GET /api/clean", a.apiClean)
@@ -274,7 +280,12 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	// Reports hold visitor-supplied values and may be shared by link, so nothing but this site's own
 	// files may run. The page only ever writes those values with textContent.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-	a.render(w, "report.html", map[string]any{"SID": sid})
+	// A saved capture opened from /runs links back to its run.
+	from := r.URL.Query().Get("from")
+	if !captureName.MatchString(from) {
+		from = ""
+	}
+	a.render(w, "report.html", map[string]any{"SID": sid, "From": from})
 }
 
 func (a *App) docs(w http.ResponseWriter, _ *http.Request) {

@@ -47,6 +47,7 @@ without the click, as the automation and e2e scripts do.
 | `/api/profile/<id>` | The same visit, laid out like a baseline profile |
 | `/api/run/<tag>` | Which visit `/?run=<tag>` opened, whether it has sent its results, and whether its final form request has arrived (`done`). `<tag>` is 32 hex digits chosen by whoever launched the browser |
 | `/api/references` | Every published Chrome baseline: name, label, platform, capture date, fingerprints |
+| `/runs`, `/runs/<run>` | With `-captures DIR`: the saved runs, ranked; `/runs/<run>/<client>` opens a client's report |
 | `/api/reference/<name>` | One baseline profile. The report compares against the closest one, or `?baseline=<name>` |
 
 The first three rows work with any client, for example `curl -k https://localhost:8443/api/clean`.
@@ -167,9 +168,17 @@ python3 tools/chromium_matrix.py captures/matrix/2026-11-2*/ > captures/matrix/c
 `tools/rank_matrix.py` ranks one run's Chromium clients: browsers run by hand, then automation that
 nothing sets apart from Chrome, then the rest (see `captures/matrix/RANKING.md`).
 
-`tools/results_site.py` writes `captures/matrix/results.html`, a self-contained page to browse every
-run: the ranking with each client's findings, a grid of checks against clients, and the targets
-that failed. Open it in a browser; it needs no server.
+To inspect the runs, gather their rankings and start the server on the captures:
+
+```sh
+python3 tools/results_site.py          # writes captures/matrix/results.json
+fp -captures captures/matrix           # then open https://localhost:8443/runs
+```
+
+`/runs` lists the runs. `/runs/<run>` shows one in the report's layout: the ranking with each client's
+findings, a grid of checks against clients, and the targets that failed. A client's name opens its
+saved session as a normal report (`/report/<id>`), with its header braid and facts against the
+Chrome baseline.
 
 That covers Chrome stable, beta, Chrome for Testing, Chromium, Edge, Brave, Opera, every automation
 framework and headless mode driving one of them, Android Chrome and the Android WebView. Vivaldi and

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Writes captures/matrix/results.html: one self-contained page to browse the matrix results.
+"""Writes captures/matrix/results.json, which the server shows at /runs when started with -captures.
 
-  python3 tools/results_site.py [-o captures/matrix/results.html]
+  python3 tools/results_site.py [-o captures/matrix/results.json]
+  fp -captures captures/matrix          # then open https://localhost:8443/runs
 
 Every run with a plain Chrome session (<run>/chrome-session.json) is included, ranked by
 rank_matrix.rank. Xvfb runs use the real-display run of the same kind to tell harness artifacts
-apart. The page needs no server: open the file in a browser.
+apart.
 """
 import argparse
 import json
@@ -20,7 +21,6 @@ import rank_matrix as rm  # noqa: E402
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MATRIX = os.path.join(HERE, "captures", "matrix")
 REAL = os.path.join(MATRIX, "2026-12-16-laptop-realdisplay-chrome")
-TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_site.html")
 
 
 def navigation(s):
@@ -75,16 +75,15 @@ def run_data(run):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-o", default=os.path.join(MATRIX, "results.html"))
+    ap.add_argument("-o", default=os.path.join(MATRIX, "results.json"))
     a = ap.parse_args()
     runs = sorted((os.path.join(MATRIX, d) for d in os.listdir(MATRIX)
                    if os.path.exists(os.path.join(MATRIX, d, "chrome-session.json"))), reverse=True)
     data = {"runs": [run_data(r) for r in runs], "tiers": rm.TITLES}
     # The newest run with every check comes first.
     data["runs"].sort(key=lambda r: (not r["has_botrefund"], not r["has_epsilon"]))
-    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = open(TEMPLATE).read().replace("__DATA__", blob)
-    open(a.o, "w").write(page)
+    with open(a.o, "w") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{a.o}: {len(data['runs'])} runs, {sum(len(r['clients']) for r in data['runs'])} client sessions")
 
 

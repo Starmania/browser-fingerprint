@@ -104,18 +104,7 @@ func (s *Store) New(base map[string]any) *Session {
 		panic(err)
 	}
 	v := &Session{ID: hex.EncodeToString(b), Created: time.Now(), base: base, reqs: map[string]*Capture{}, client: map[string]json.RawMessage{}}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if len(s.sessions) >= s.max {
-		var oldest *Session
-		for _, o := range s.sessions {
-			if oldest == nil || o.Created.Before(oldest.Created) {
-				oldest = o
-			}
-		}
-		delete(s.sessions, oldest.ID)
-	}
-	s.sessions[v.ID] = v
+	s.put(v)
 	return v
 }
 
