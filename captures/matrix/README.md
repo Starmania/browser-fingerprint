@@ -96,12 +96,14 @@ frameworks turn that off, so the tables compare those clients' TLS with stable C
 
 Against the same browsers on the real desktop, Xvfb changes only the screen and window sizes,
 WebGL (none in Chrome, llvmpipe in Firefox), Chrome's canvas, and text measurements, which follow the
-display's scaling (1 under Xvfb, 1.25 on the desktop). Headers, TLS and HTTP/2 are identical, except
+desktop's text scaling (1 under Xvfb, 1.25 on the desktop). The display itself is at 100%: GNOME's
+text scaling factor was 1.25 (`Xft.dpi` 120), and Chromium on Linux takes its device scale factor
+from it. Headers, TLS and HTTP/2 are identical, except
 in Brave, which randomizes some values per session. So the Xvfb runs compare tools fairly with each
 other, and `2026-11-27-laptop-realdisplay` is the reference for what a person's browser looks like on
 this hardware.
 
-On the real desktop, Chrome on Wayland reports its screen in device pixels (1920×1200 at 125%) and
+On the real desktop, Chrome on Wayland reports its screen in device pixels (1920×1200, with a 1.25 ratio from the text scaling) and
 its window in CSS pixels, and its `availHeight` is the full screen height, because Wayland hides the
 desktop's panels from applications. Firefox reports the screen in CSS pixels (1536×960).
 
