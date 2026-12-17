@@ -84,39 +84,52 @@ def cell(xs, n=3):
     return "; ".join(x.replace("|", "/") for x in xs[:n]) + (f" (+{len(xs) - n})" if len(xs) > n else "") if xs else "·"
 
 
+TITLES = {1: "Run by hand", 2: "Perfect automation: nothing sets them apart from Chrome", 3: "The rest"}
+
+
+def tier(r):
+    return 1 if r["hand"] else 2 if not r["caught"] and not r["differences"] else 3
+
+
+def rank(run, real=None):
+    """Every Chromium-powered client of a run, scored, with its tier, in rank order."""
+    base_path = os.path.join(run, "chrome-session.json")
+    base = json.load(open(base_path))
+    rows = []
+    for f in sorted(os.listdir(run)):
+        if not f.endswith("-session.json"):
+            continue
+        name, path = f[: -len("-session.json")], os.path.join(run, f)
+        s = json.load(open(path))
+        if cm.chromium_powered(name, s):
+            r = score(run, name, path, s, base_path, base, real)
+            r["tier"] = tier(r)
+            rows.append(r)
+    rows.sort(key=lambda r: (r["tier"], len(r["caught"]) > 0, len(r["caught"]), r["differences"], r["name"]))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("--real", help="a real-display run, to tell harness artifacts from tells")
     a = ap.parse_args()
-    base_path = os.path.join(a.run, "chrome-session.json")
-    base = json.load(open(base_path))
-    rows = []
-    for f in sorted(os.listdir(a.run)):
-        if not f.endswith("-session.json"):
-            continue
-        name, path = f[: -len("-session.json")], os.path.join(a.run, f)
-        s = json.load(open(path))
-        if cm.chromium_powered(name, s):
-            rows.append(score(a.run, name, path, s, base_path, base, a.real))
-    tier = lambda r: 1 if r["hand"] else 2 if not r["caught"] and not r["differences"] else 3  # noqa: E731
-    rows.sort(key=lambda r: (tier(r), len(r["caught"]) > 0, len(r["caught"]), r["differences"], r["name"]))
-    titles = {1: "Run by hand", 2: "Perfect automation: nothing sets them apart from Chrome", 3: "The rest"}
+    rows = rank(a.run, a.real)
     out = [f"# Ranking of the Chromium-powered clients, `{os.path.basename(a.run.rstrip('/'))}`", "",
            "Made by `tools/rank_matrix.py`" + (f", with `{os.path.basename(a.real.rstrip('/'))}` to tell harness artifacts apart" if a.real else "") + ".", ""]
-    rank = 0
+    n = 0
     for t in (1, 2, 3):
-        group = [r for r in rows if tier(r) == t]
-        out += [f"## {titles[t]}", ""]
+        group = [r for r in rows if r["tier"] == t]
+        out += [f"## {TITLES[t]}", ""]
         if not group:
             out += ["None.", ""]
             continue
         out += ["| # | Client | Caught by | Differences | Network | Page | Chrome features | BotRefund flags |",
                 "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for r in group:
-            rank += 1
+            n += 1
             name = r["name"] + (f" ({', '.join(r['artifacts'])})" if r["artifacts"] else "")
-            out.append(f"| {rank} | {name} | {cell(r['caught'], 2)} | {r['differences']} | {cell(r['network'])} | "
+            out.append(f"| {n} | {name} | {cell(r['caught'], 2)} | {r['differences']} | {cell(r['network'])} | "
                        f"{cell(r['page'])} | {cell(r['chrome'], 2)} | {cell(r['botrefund'], 2)} |")
         out.append("")
     print("\n".join(out))

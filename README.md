@@ -167,6 +167,10 @@ python3 tools/chromium_matrix.py captures/matrix/2026-11-2*/ > captures/matrix/c
 `tools/rank_matrix.py` ranks one run's Chromium clients: browsers run by hand, then automation that
 nothing sets apart from Chrome, then the rest (see `captures/matrix/RANKING.md`).
 
+`tools/results_site.py` writes `captures/matrix/results.html`, a self-contained page to browse every
+run: the ranking with each client's findings, a grid of checks against clients, and the targets
+that failed. Open it in a browser; it needs no server.
+
 That covers Chrome stable, beta, Chrome for Testing, Chromium, Edge, Brave, Opera, every automation
 framework and headless mode driving one of them, Android Chrome and the Android WebView. Vivaldi and
 Lightpanda are left out. Lightpanda reports `engine: chromium` but isn't Chromium. Per run there are
