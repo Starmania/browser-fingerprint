@@ -313,7 +313,7 @@ def baseline_session(s):
 
 # Where each published baseline came from, so it can be compared as a session.
 BASELINE_SOURCES = {
-    "chrome-158-linux": "captures/matrix/2026-12-16-laptop-realdisplay-chrome/chrome-session.json",
+    "chrome-158-linux": "captures/matrix/2026-12-17-laptop-realdisplay-baseline/chrome-session.json",
     "chrome-158-android": "captures/matrix/2026-11-29-phone-android/android-chrome158-xiaomi-2412DPC0AG-android16-typed-session.json",
 }
 
