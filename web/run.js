@@ -8,16 +8,18 @@
   const status = document.getElementById('status');
   const since = () => Date.now() - loaderStart;
   const timeline = { implicit_render: since() };
+  // Chrome-specific checks on the top-level page (web/chrome.js); the frame runs the same ones.
+  const chromeTop = self.chromeChecks ? self.chromeChecks() : Promise.resolve(null);
 
   const entry = (kind) => performance.getEntriesByType('resource').find((e) => e.name.includes(`/c/${sid}/${kind}`));
   timeline.script_fetch = entry('script.js')?.startTime ?? null;
 
-  function post(url, body, chl) {
+  function post(url, body, token) {
     return new Promise((resolve) => {
       const x = new XMLHttpRequest();
       x.open('POST', url);
-      x.setRequestHeader('cf-chl', chl);
-      x.setRequestHeader('cf-chl-ra', '0');
+      x.setRequestHeader('x-fp-token', token);
+      x.setRequestHeader('x-fp-attempt', '0');
       x.onloadend = () => resolve(x.status);
       x.send(body); // A string body makes the browser pick text/plain;charset=UTF-8.
     });
@@ -133,6 +135,9 @@
       orchestrator: orch,
       resource_timing: resourceTiming(),
       ...fromFrame,
+      chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
+      // One site's own checks (web/epsilon.js), run last as it runs them: after load and settling.
+      epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
     };
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     await activationExpired();

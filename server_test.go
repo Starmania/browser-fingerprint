@@ -124,8 +124,8 @@ func TestSessionFlow(t *testing.T) {
 	base := "https://" + addr
 
 	req, _ := http.NewRequest("POST", base+"/c/"+sid+"/challenge_post", strings.NewReader("payload"))
-	req.Header.Set("Cf-Chl", "abc")
-	req.Header.Set("Cf-Chl-Ra", "0")
+	req.Header.Set("X-Fp-Token", "abc")
+	req.Header.Set("X-Fp-Attempt", "0")
 	req.Header.Set("Content-Type", "text/plain;charset=UTF-8")
 	if r, err := c.Do(req); err != nil || r.StatusCode != http.StatusNoContent {
 		t.Fatalf("post: %v %v", r, err)
@@ -172,7 +172,7 @@ func TestSessionFlow(t *testing.T) {
 		t.Error("stored an unknown section")
 	}
 	order := fmt.Sprint(reqs["challenge_post"].(map[string]any)["order"])
-	for _, want := range []string{"cf-chl ", "cf-chl-ra: 0", "content-type: text/plain;charset=UTF-8"} {
+	for _, want := range []string{"x-fp-token ", "x-fp-attempt: 0", "content-type: text/plain;charset=UTF-8"} {
 		if !strings.Contains(order, want) {
 			t.Errorf("challenge_post order %s lacks %q", order, want)
 		}

@@ -35,7 +35,7 @@
   </section>
   <section id="facts">
     <h2>What scripts can see</h2>
-    <p class="lead">The measured fields of a cfsolve profile, next to the same fields from the baseline, <span class="baseline-label">a known browser</span>. “Same measure” uses the profile's definition. “Our version” times this site's own stand-in for Cloudflare's code, so compare it with care. “Not available” can't be measured from outside Cloudflare's widget.</p>
+    <p class="lead">Every measured field, next to the same field from the Chrome baseline, <span class="baseline-label">Chrome</span>. “Same measure” uses the profile's definition. “Our version” times this site's own stand-in for a challenge widget, which the baseline ran too. “Not available” can't be measured from outside a real widget.</p>
     <div id="facts-body"></div>
   </section>
   <section id="tls">
@@ -56,7 +56,7 @@
     <div id="probes-body"></div>
   </section>
 </main>
-<footer><p>Profile format and field names come from <a href="https://github.com/chris124567/cfsolve">cfsolve</a> (MIT). Reports stay in memory for 30 minutes and are never written to disk.</p></footer>
+<footer><p>Compared with real, unautomated Chrome. Field names come from <a href="https://github.com/chris124567/cfsolve">cfsolve</a> (MIT). Reports stay in memory for 30 minutes and are never written to disk.</p></footer>
 <script src="/static/headers.js"></script>
 <script src="/static/report.js"></script>
 </body>

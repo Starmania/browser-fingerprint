@@ -13,14 +13,11 @@
     return e;
   };
 
-  // The baseline to compare against: ?baseline=<name>, else the published one closest to this browser.
+  // The Chrome baseline to compare against: ?baseline=<name>, else the one for this platform, mobile
+  // or desktop. Every baseline is Chrome, whatever browser visits.
   const closest = (list, ua) => {
-    const ios = /iPhone|iPad|iPod/.test(ua);
-    const browser = /Edg\//.test(ua) ? 'edge' : /Firefox\/|FxiOS/.test(ua) ? 'firefox' : /Chrome\/|CriOS/.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : '';
-    const engine = ios || browser === 'safari' ? 'webkit' : browser === 'firefox' ? 'gecko' : 'chromium';
     const mobile = /Mobile|Android|iPhone|iPad/.test(ua);
-    const score = (b) => (b.browser === browser ? 4 : 0) + (b.engine === engine ? 2 : 0) + (b.mobile === mobile ? 1 : 0);
-    return list.reduce((best, b) => (score(b) > score(best) ? b : best), list[0]);
+    return list.find((b) => b.mobile === mobile) ?? list[0];
   };
   let data, reference, baselines, baseline;
   try {
@@ -67,7 +64,7 @@
     ['Fetch metadata', /^sec-fetch-/, 'f1'],
     ['Identity', /^(user-agent|sec-ch-)/, 'f2'],
     ['Accept', /^accept/, 'f3'],
-    ['Request context', /^(referer|origin|upgrade-insecure-requests|content-|cf-chl)/, 'f4'],
+    ['Request context', /^(referer|origin|upgrade-insecure-requests|content-|x-fp-token)/, 'f4'],
     ['Priority and cache', /^(priority|cache-control|pragma|te)$/, 'f5'],
     ['Connection', /^(upgrade|connection|sec-websocket)/, 'f6'],
   ];
@@ -268,6 +265,37 @@
     ['second.durations', 'Time per check family (ms)', OURS, 'Each family is this site’s own check.'],
     ['second.startup_ms', 'Program arrival to first check', OURS],
     ['second.pending_ms', 'Waiting for outstanding work', OURS],
+    // Chrome-specific checks (web/chrome.js), on the top-level page and in the cross-site frame.
+    ['chrome.top.chrome_object.keys', 'window.chrome members', SAME],
+    ['chrome.top.chrome_object.app', 'chrome.app', SAME],
+    ['chrome.top.chrome_object.csi', 'chrome.csi()', SAME],
+    ['chrome.top.chrome_object.load_times', 'chrome.loadTimes()', SAME],
+    ['chrome.top.chrome_object.runtime', 'chrome.runtime', SAME, 'Only extensions or automation put it on an ordinary page.'],
+    ['chrome.top.plugins.pdf_viewer', 'PDF viewer enabled', SAME],
+    ['chrome.top.plugins.plugins', 'navigator.plugins', SAME],
+    ['chrome.top.plugins.shapes', 'Plugin objects and accessors', SAME, 'Real PluginArray and Plugin objects, with native accessors.'],
+    ['chrome.top.permissions.notification', 'Notification.permission', SAME],
+    ['chrome.top.permissions.states', 'Permission states, top-level page', SAME],
+    ['chrome.frame.permissions.states', 'Permission states, cross-site frame', SAME],
+    ['chrome.top.permissions.query_native', 'permissions.query is native', SAME],
+    ['chrome.top.devtools.stack_read', 'A DevTools client read a logged error', SAME, 'Chrome 158 no longer reads it for an attached client; older versions did.'],
+    ['chrome.top.devtools.console_not_native', 'Console methods replaced', SAME],
+    ['chrome.top.voices', 'Speech synthesis voices', SAME, 'Google’s network voices come with Google Chrome’s component extensions.'],
+    ['chrome.top.widevine', 'Widevine and Clear Key', SAME],
+    ['chrome.top.apis.missing', 'Chrome APIs missing', SAME],
+    ['chrome.top.apis.heap_limit', 'performance.memory heap limit', SAME],
+    // One site's own checks (web/epsilon.js), as epsilonscan.to runs them.
+    ['epsilon.automation.cdp_formatted_stack', 'Site check: DevTools protocol attached', SAME, 'A logged error’s stack got formatted, which only an attached DevTools client does.'],
+    ['epsilon.automation.globals', 'Site check: automation globals', SAME],
+    ['epsilon.automation.native_stashes', 'Site check: plain objects holding natives', SAME],
+    ['epsilon.integrity.patched', 'Site check: watched functions replaced', SAME],
+    ['epsilon.integrity.pollution', 'Site check: prototype additions', SAME],
+    ['epsilon.engine.marks', 'Site check: engine in a clean realm', SAME, 'Blink gives exactly “v8”.'],
+    ['epsilon.chrome.no_google_voices', 'Site check: Chrome without Google voices', SAME],
+    ['epsilon.chrome.focus_mismatch', 'Site check: visible but not focused', SAME],
+    ['epsilon.chrome.frame_in_bar_range', 'Site check: infobar-sized frame', SAME],
+    ['epsilon.chrome.no_h264_on_desktop_os', 'Site check: no H.264 on Windows or macOS', SAME],
+    ['epsilon.consistency', 'Site check: CSS, SVG and DOMMatrix arithmetic', SAME],
   ];
   const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
   const stat = (arr) => {

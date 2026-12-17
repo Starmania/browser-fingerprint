@@ -69,7 +69,7 @@
         </div>
       </div>
       <div class="op get" data-method="GET" data-path="/api/profile/{sid}">
-        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/profile/{sid}</span><span class="desc">Visit as a cfsolve profile</span></button>
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/profile/{sid}</span><span class="desc">Visit as a profile</span></button>
         <div class="op-body" hidden>
           <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">sid <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Visit id<input name="sid" placeholder="sid" disabled></td></tr></table></div>
           <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>Unknown or expired visit</td></tr></table></div>
@@ -98,14 +98,8 @@
       <div class="op get" data-method="GET" data-path="/api/reference/{name}">
         <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/reference/{name}</span><span class="desc">One baseline profile</span></button>
         <div class="op-body" hidden>
-          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">name <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Baseline name<input name="name" value="chrome-157-android" disabled></td></tr></table></div>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">name <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Baseline name<input name="name" value="chrome-158-linux" disabled></td></tr></table></div>
           <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>No such baseline</td></tr></table></div>
-        </div>
-      </div>
-      <div class="op get" data-method="GET" data-path="/api/reference">
-        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/reference</span><span class="desc">Safari 26 iOS profile from cfsolve</span></button>
-        <div class="op-body" hidden>
-          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
         </div>
       </div>
     </div>

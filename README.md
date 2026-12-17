@@ -1,9 +1,14 @@
 # browser-fingerprint
 
 A [tls.peet.ws](https://tls.peet.ws)-style echo service that also reports what a browser does above
-TLS. It shows the ClientHello, HTTP/2 and TCP fingerprints, and everything in a
-[cfsolve](https://github.com/chris124567/cfsolve) browser profile: header order for each kind of
-request, plus what the browser reports to scripts.
+TLS. It shows the ClientHello, HTTP/2 and TCP fingerprints, header order for each kind of request,
+and what the browser reports to scripts.
+
+This branch measures everything against **Google Chrome**. The baselines are real, unautomated Chrome
+on Linux and Android. The matrix analysis takes the Chromium-powered clients and asks where each
+one stops looking like Chrome, and where what it says about itself doesn't add up. That covers
+other vendors' browsers, automation frameworks, headless modes and Android WebView. See
+[the client matrix, Chromium subset](#the-client-matrix-chromium-subset).
 
 ## What it is, and what it is not
 
@@ -39,10 +44,9 @@ without the click, as the automation and e2e scripts do.
 | `/api/clean` | Just the fingerprint strings and hashes |
 | `/api/tls`, `/api/http2`, `/api/tcpip` | One section of `/api/all` |
 | `/api/session/<id>` | A whole visit: every captured request and every measurement |
-| `/api/profile/<id>` | The same visit, laid out like a cfsolve profile |
+| `/api/profile/<id>` | The same visit, laid out like a baseline profile |
 | `/api/run/<tag>` | Which visit `/?run=<tag>` opened, whether it has sent its results, and whether its final form request has arrived (`done`). `<tag>` is 32 hex digits chosen by whoever launched the browser |
-| `/api/reference` | The Safari 26 iOS profile from cfsolve |
-| `/api/references` | Every published baseline: name, label, browser, engine, capture date, fingerprints |
+| `/api/references` | Every published Chrome baseline: name, label, platform, capture date, fingerprints |
 | `/api/reference/<name>` | One baseline profile. The report compares against the closest one, or `?baseline=<name>` |
 
 The first three rows work with any client, for example `curl -k https://localhost:8443/api/clean`.
@@ -105,9 +109,10 @@ The report labels every field. They come in three groups.
 `resource_timing`, device pixel ratio, touch, `hardwareConcurrency`, media capabilities, WebRTC, the
 SHA-256 `proof_worker` timings, `second.image`.
 
-**Our version.** These time this site's own stand-in for Cloudflare's code, because the original runs
-inside Cloudflare's widget and can't be observed from another page. They show how the browser behaves
-on similar work, but they aren't directly comparable to the reference: `timeline` (except
+**Our version.** These time this site's own stand-in for a challenge widget's code, because the original runs
+inside the widget and can't be observed from another page. Both sides of a comparison here run the
+same stand-in, so Chrome and a client can be compared on it. Comparing them with another site's
+widget needs care: `timeline` (except
 `script_fetch`), `intervals`, `orchestrator`, `benchmark_worker`, `second.durations`, `startup_ms`,
 `pending_ms`, `interaction` geometry, `worker_fetch_rejected`, `shadow_root`.
 
@@ -149,21 +154,106 @@ bun run.mjs                 # Chromium, Firefox and WebKit
 bun run.mjs --compare-peet  # Also compares each browser's fingerprints with live tls.peet.ws
 ```
 
-Playwright's WebKit on Linux uses a different network stack from Safari, so its header order says
-nothing about Safari's. A real comparison with the reference needs a real iPhone, which needs the
-two-domain deployment with a trusted certificate.
+## The client matrix, Chromium subset
+
+`captures/matrix/` holds the client matrix: 63 clients on several machines, a VM, Docker and an
+Android phone (see its README for how they were run). `tools/chromium_matrix.py` keeps the clients
+whose page ran on Chromium and compares them with Chrome:
+
+```sh
+python3 tools/chromium_matrix.py captures/matrix/2026-11-2*/ > captures/matrix/chromium-tables.md
+```
+
+That covers Chrome stable, beta, Chrome for Testing, Chromium, Edge, Brave, Opera, every automation
+framework and headless mode driving one of them, Android Chrome and the Android WebView. Vivaldi and
+Lightpanda are left out. Lightpanda reports `engine: chromium` but isn't Chromium. Per run there are
+two tables:
+
+- **Identity.** It checks whether the client's claims agree everywhere it makes them: the
+  `User-Agent` header and `navigator.userAgent`, `sec-ch-ua` on every request and
+  `navigator.userAgentData` (brands, full versions, platform, mobile), the worker's navigator, the
+  vendor token in the user agent and the brand it implies, `Accept-Language` and
+  `navigator.language`.
+- **Against Chrome.** It lists the request kinds whose TLS (JA4), HTTP/2 or header order differ from
+  plain Chrome in the same run, then the page measurements that differ, with window size left out.
+  Runs with no plain Chrome are compared with the baseline for their platform.
+
+`captures/matrix/CHROMIUM.md` sums up what the tables show.
+
+`tools/session2profile.py` turns a saved session into a baseline profile. It replaces the report id
+and test hosts, so the profile can be published.
+
+The "Against Chrome" table also has a column for each of the two check sets below.
+
+## Chrome-specific checks
+
+`web/chrome.js` runs on the top-level page and again in the cross-site frame, because a third-party
+context changes several answers. The results are stored in the session's `chrome` section:
+
+- **Permissions:** about 30 permission names queried, plus `Notification.permission`.
+- **PDF and plugins:** `pdfViewerEnabled`, `navigator.plugins` and `mimeTypes`, and whether their
+  objects and accessors are the real ones.
+- **The `chrome` object:** its members, `chrome.app`, `chrome.csi()`, `chrome.loadTimes()` and
+  `chrome.runtime`.
+- **Console tampering:** console methods that are no longer native.
+- **Google-build markers:** Widevine, Google's speech voices, `performance.memory`, and about 40
+  Chrome-only APIs.
+
+## One site's checks
+
+`web/epsilon.js` reproduces the client-side checks that epsilonscan.to ran in December 2026 to tell
+Chrome from automated or disguised clients. It's new code written from what the site's collector
+does; none of the site's code is copied. The results are stored in the session's `epsilon` section:
+
+- **DevTools protocol attached:** `Error.prepareStackTrace` set while a `new Error()` is logged with
+  `console.debug`. Only an attached client formats the stack. It still works in Chrome 158, where a
+  `stack` getter no longer fires.
+- **Automation globals:** on `window` and `document`, by exact name (`__pwInitScripts`,
+  `callSelenium`…) or prefix (`cdc_`, `$wdc_`, `__playwright`…).
+- **Injected-script markers:** `pptr:` and the evaluation-script names in watched functions'
+  source.
+- **Plain global objects holding native functions:** stashes of the originals.
+- **Prototype additions:** on `Object.prototype`, `Array.prototype` and `Function.prototype`.
+- **Replaced natives:** about 40 watched functions (canvas and image readback, WebGL, WebCrypto,
+  `fetch`, XHR, `JSON.parse`, `Worker`…), also compared with a clean iframe's.
+- **The engine:** read in a clean iframe. Blink gives exactly `v8`.
+- **Chrome-only consistency:** `Google Chrome` brands with voices but none of Google's; visible but
+  not focused; a frame of 140 to 200 px above the page (an infobar); no H.264 on Windows or macOS.
+- **Arithmetic a real engine gets exactly:** CSS `calc()` with inherited variables, an SVG path's
+  length, and `DOMMatrix.transformPoint`.
+- **WebGPU adapter:** its vendor and architecture.
+
+What serves only the site's protocol is left out: its image decryption, the signing of the report,
+the endpoints, the seeds it sends from the server and the flags it reads from `<meta>` tags. Where
+the site checks a seeded computation on its server, `web/epsilon.js` uses fixed inputs and compares
+with the expected value.
+
+## Decrypting a browser's ECH traffic
+
+`tools/ech_rekey.py` takes a pcap and the browser's `SSLKEYLOGFILE` and decrypts connections that
+used Encrypted Client Hello. Chrome (BoringSSL) files those keys under the hidden inner
+ClientHello's random and writes no `ECH_SECRET`, so Wireshark can't match them on its own.
+
+```sh
+python3 tools/ech_rekey.py rekey  capture.pcap sslkeys.log [-o rekeyed.log]   # a key log Wireshark can use
+python3 tools/ech_rekey.py export capture.pcap sslkeys.log -o requests.json --bodies bodies/
+```
+
+`rekey` pairs each such connection with its keys by trial decryption. `export` then writes every
+HTTP/2 and HTTP/3 request with headers, request body and response body. HTTP/3 streams are rebuilt
+from QUIC offsets, so reordered packets land in the right place. Bytes the capture missed are
+reported, not invented. Chrome's network log (`--log-net-log`) has no QUIC payloads, so this is the
+way to get HTTP/3 request bodies. The HTTP/2 path has not been tested on real traffic yet.
 
 ## Credits
 
-The profile format and field names come from cfsolve by Christopher Tarry (MIT).
-The other files in `reference/` are baselines captured with this service from real, unautomated
-browsers, listed in `reference/index.json`. Each is a `/api/profile` output, kept only if it shows no
+The profile format and field names come from [cfsolve](https://github.com/chris124567/cfsolve) by
+Christopher Tarry (MIT). No file from it remains on this branch.
+The files in `reference/` are Chrome baselines captured with this service from real, unautomated
+Chrome, listed in `reference/index.json` and built with `tools/session2profile.py`. Each is a `/api/profile` output, kept only if it shows no
 automation, every request kind, every check and no failed probe. A profile carries no IP address
 and no report id, but it does describe the device (screen, languages, time zone, fonts, GPU).
 
-`reference/safari-26-ios.json` is copied from that project (commit `d34d5fe`, 2026-11-12); its
-license is in `reference/cfsolve-LICENSE`.
-
 ## License
 
-Apache License 2.0, see `LICENSE`. The files copied from cfsolve stay under its MIT license.
+Apache License 2.0, see `LICENSE`.

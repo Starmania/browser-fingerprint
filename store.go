@@ -22,8 +22,8 @@ var requestKinds = []string{
 var supplied = map[string][]string{
 	"iframe": {"referer"}, "script": {"referer"}, "script_redirect": {"referer"}, "orchestrator": {"referer"},
 	"page_image": {"referer"}, "image": {"referer"}, "cors_script": {"origin", "referer"},
-	"orchestrator_post": {"content-length", "cf-chl", "origin", "referer"},
-	"challenge_post":    {"content-length", "cf-chl", "origin", "referer"},
+	"orchestrator_post": {"content-length", "x-fp-token", "origin", "referer"},
+	"challenge_post":    {"content-length", "x-fp-token", "origin", "referer"},
 	"worker_fetch":      {"sec-fetch-site"}, "worker_fetch_without_credentials": {"sec-fetch-site"},
 	"form":      {"content-length", "origin", "sec-fetch-site", "referer"},
 	"websocket": {"origin", "sec-websocket-key"},

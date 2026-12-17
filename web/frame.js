@@ -12,8 +12,8 @@
     return new Promise((resolve) => {
       const x = new XMLHttpRequest();
       x.open('POST', url);
-      x.setRequestHeader('cf-chl', 'c' + sid.slice(0, 8));
-      x.setRequestHeader('cf-chl-ra', '0');
+      x.setRequestHeader('x-fp-token', 'c' + sid.slice(0, 8));
+      x.setRequestHeader('x-fp-attempt', '0');
       x.onloadend = () => resolve(x.status);
       x.send(body);
     });
@@ -50,6 +50,7 @@
     await Promise.allSettled([websocket, result.pending]);
     const pending_ms = Math.round(performance.now() - pendingBegan);
 
+    const chromeFrame = self.chromeChecks ? await self.chromeChecks() : null;
     const label = document.getElementById('box').getBoundingClientRect();
     send({
       type: 'done',
@@ -71,6 +72,7 @@
           pending_ms,
         },
         probes: result.values,
+        chrome: { frame: chromeFrame },
       },
     });
   }

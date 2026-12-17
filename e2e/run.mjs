@@ -9,7 +9,7 @@ const comparePeet = process.argv.includes('--compare-peet');
 const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : null;
 const KINDS = ['navigation', 'iframe', 'script', 'cors_script', 'script_redirect', 'orchestrator', 'page_image', 'orchestrator_post', 'challenge_post', 'image', 'worker_fetch', 'worker_fetch_without_credentials', 'form', 'websocket'];
-const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../reference/safari-26-ios.json', import.meta.url))).second.durations);
+const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../reference/chrome-158-linux.json', import.meta.url))).second.durations);
 let failures = 0;
 const skipped = [];
 const check = (ok, what) => { if (!ok) { failures++; console.log(`  FAIL ${what}`); } else console.log(`  ok   ${what}`); };

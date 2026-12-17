@@ -1,11 +1,245 @@
 {
+  "transport": {
+    "headers": {
+      "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+      "sec-ch-ua-mobile": "?1",
+      "sec-ch-ua-platform": "\"Android\"",
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36"
+    },
+    "requests": {
+      "headers": {
+        "challenge_post": [
+          "content-length",
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "content-type: text/plain;charset=UTF-8",
+          "x-fp-token",
+          "x-fp-attempt: 0",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "origin",
+          "sec-fetch-site: same-origin",
+          "sec-fetch-mode: cors",
+          "sec-fetch-dest: empty",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=1, i"
+        ],
+        "cors_script": [
+          "origin",
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "sec-fetch-site: cross-site",
+          "sec-fetch-mode: cors",
+          "sec-fetch-dest: script",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=2"
+        ],
+        "form": [
+          "content-length",
+          "cache-control: max-age=0",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "sec-ch-ua-platform",
+          "upgrade-insecure-requests: 1",
+          "content-type: application/x-www-form-urlencoded",
+          "user-agent",
+          "origin",
+          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site",
+          "sec-fetch-mode: navigate",
+          "sec-fetch-dest: document",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=0, i"
+        ],
+        "iframe": [
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "sec-ch-ua-platform",
+          "upgrade-insecure-requests: 1",
+          "user-agent",
+          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site: cross-site",
+          "sec-fetch-mode: navigate",
+          "sec-fetch-dest: iframe",
+          "sec-fetch-storage-access: active",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=0, i"
+        ],
+        "image": [
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+          "sec-fetch-site: same-origin",
+          "sec-fetch-mode: no-cors",
+          "sec-fetch-dest: image",
+          "sec-fetch-storage-access: active",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: i"
+        ],
+        "navigation": [
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "sec-ch-ua-platform",
+          "upgrade-insecure-requests: 1",
+          "user-agent",
+          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site: none",
+          "sec-fetch-mode: navigate",
+          "sec-fetch-user: ?1",
+          "sec-fetch-dest: document",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=0, i"
+        ],
+        "orchestrator": [
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "sec-fetch-site: same-origin",
+          "sec-fetch-mode: no-cors",
+          "sec-fetch-dest: script",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=2"
+        ],
+        "orchestrator_post": [
+          "content-length",
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "content-type: text/plain;charset=UTF-8",
+          "x-fp-token",
+          "x-fp-attempt: 0",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "origin",
+          "sec-fetch-site: same-origin",
+          "sec-fetch-mode: cors",
+          "sec-fetch-dest: empty",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=1, i"
+        ],
+        "page_image": [
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+          "sec-fetch-site: same-origin",
+          "sec-fetch-mode: no-cors",
+          "sec-fetch-dest: image",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: i"
+        ],
+        "script": [
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "sec-fetch-site: cross-site",
+          "sec-fetch-mode: no-cors",
+          "sec-fetch-dest: script",
+          "sec-fetch-storage-access: active",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=2"
+        ],
+        "script_redirect": [
+          "sec-ch-ua-platform",
+          "user-agent",
+          "sec-ch-ua",
+          "sec-ch-ua-mobile",
+          "accept: */*",
+          "sec-fetch-site: cross-site",
+          "sec-fetch-mode: no-cors",
+          "sec-fetch-dest: script",
+          "sec-fetch-storage-access: active",
+          "referer",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=2"
+        ],
+        "websocket": [
+          "connection: Upgrade",
+          "pragma: no-cache",
+          "cache-control: no-cache",
+          "user-agent",
+          "upgrade: websocket",
+          "origin",
+          "sec-websocket-version: 13",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "sec-websocket-key",
+          "sec-websocket-extensions: permessage-deflate; client_max_window_bits"
+        ],
+        "worker_fetch": [
+          "cache-control: max-age=0",
+          "user-agent",
+          "accept: */*",
+          "sec-fetch-site",
+          "sec-fetch-mode: cors",
+          "sec-fetch-dest: empty",
+          "referer: https://fp-check.example/static/worker.js",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=1, i"
+        ],
+        "worker_fetch_without_credentials": [
+          "pragma: no-cache",
+          "cache-control: no-cache",
+          "user-agent",
+          "accept: */*",
+          "sec-fetch-site",
+          "sec-fetch-mode: cors",
+          "sec-fetch-dest: empty",
+          "referer: https://fp-check.example/static/worker.js",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=1, i"
+        ]
+      },
+      "weights": {
+        "1": 220,
+        "2": 183,
+        "0": 256,
+        "3": 147
+      }
+    },
+    "profile": "chrome_158",
+    "platform": "android"
+  },
   "answers": null,
+  "challenge_page_answers": null,
   "browser": {
     "inner_width": 375,
     "inner_height": 691,
     "challenge_page": null
   },
-  "challenge_page_answers": null,
   "engine": "chromium",
   "interaction": {
     "width": 300,
@@ -16,7 +250,7 @@
       "width": 165.86538696289062,
       "height": 24
     },
-    "ready_delay_ms": 147,
+    "ready_delay_ms": 201,
     "device_pixel_ratio": 3.25,
     "touch": true
   },
@@ -24,17 +258,17 @@
     "initialise": 0,
     "handoff": 0,
     "collect": 0,
-    "send": 43
+    "send": 56
   },
   "orchestrator": {
     "intervals": {
       "initialise": 0,
       "handoff": 0,
       "collect": 0,
-      "send": 53
+      "send": 74
     },
     "program_startup_ms": 0,
-    "callback_ms": 0
+    "callback_ms": 1
   },
   "probes": {
     "audio": {
@@ -64,7 +298,7 @@
     },
     "computed_style_hash": {
       "properties": 496,
-      "hash": "cbf33046072c7ce2"
+      "hash": "2891c46f64fe5e5a"
     },
     "console": {
       "methods": [
@@ -134,7 +368,7 @@
     },
     "empty": null,
     "environment": {
-      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
       "platform": "Linux armv81",
       "vendor": "Google Inc.",
       "language": "fr-FR",
@@ -168,7 +402,7 @@
     },
     "environment_audit": {
       "window_properties": 1234,
-      "hash": "a46679616ae7f1b5",
+      "hash": "b4b2efd0632c67df",
       "automation": [],
       "webdriver_descriptor": "prototype",
       "chrome_object": "object"
@@ -197,16 +431,16 @@
     "high_entropy_user_agent": {
       "brands": [
         {
-          "brand": "Not-A.Brand",
-          "version": "99"
+          "brand": "Chromium",
+          "version": "158"
+        },
+        {
+          "brand": "Not.A/Brand",
+          "version": "24"
         },
         {
           "brand": "Google Chrome",
-          "version": "157"
-        },
-        {
-          "brand": "Chromium",
-          "version": "157"
+          "version": "158"
         }
       ],
       "mobile": true,
@@ -216,37 +450,37 @@
         "bitness": "",
         "brands": [
           {
-            "brand": "Not-A.Brand",
-            "version": "99"
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
           },
           {
             "brand": "Google Chrome",
-            "version": "157"
-          },
-          {
-            "brand": "Chromium",
-            "version": "157"
+            "version": "158"
           }
         ],
         "fullVersionList": [
           {
-            "brand": "Not-A.Brand",
-            "version": "99.0.0.0"
+            "brand": "Chromium",
+            "version": "158.0.8127.42"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
           },
           {
             "brand": "Google Chrome",
-            "version": "157.0.8103.50"
-          },
-          {
-            "brand": "Chromium",
-            "version": "157.0.8103.50"
+            "version": "158.0.8127.42"
           }
         ],
         "mobile": true,
         "model": "2412DPC0AG",
         "platform": "Android",
         "platformVersion": "16.0.0",
-        "uaFullVersion": "157.0.8103.50",
+        "uaFullVersion": "158.0.8127.42",
         "wow64": false
       }
     },
@@ -350,7 +584,7 @@
         "type": "navigation",
         "name": "https://fp-check.example/c/:sid/iframe.html",
         "protocol": "h2",
-        "duration": 148
+        "duration": 201
       },
       {
         "type": "visibility-state",
@@ -362,25 +596,25 @@
         "type": "resource",
         "name": "https://fp-check.example/static/style.css",
         "protocol": "h2",
-        "duration": 48
+        "duration": 59
       },
       {
         "type": "resource",
         "name": "https://fp-check.example/c/:sid/image.png",
         "protocol": "h2",
-        "duration": 95
-      },
-      {
-        "type": "resource",
-        "name": "https://fp-check.example/static/probes.js",
-        "protocol": "h2",
-        "duration": 92
+        "duration": 120
       },
       {
         "type": "resource",
         "name": "https://fp-check.example/static/frame.js",
         "protocol": "h2",
-        "duration": 94
+        "duration": 102
+      },
+      {
+        "type": "resource",
+        "name": "https://fp-check.example/static/probes.js",
+        "protocol": "h2",
+        "duration": 144
       },
       {
         "type": "paint",
@@ -398,19 +632,19 @@
         "type": "resource",
         "name": "https://fp-check.example/c/:sid/challenge_post",
         "protocol": "h2",
-        "duration": 42
+        "duration": 54
       },
       {
         "type": "resource",
         "name": "https://fp-check.example/static/worker.js",
         "protocol": "h2",
-        "duration": -2
+        "duration": -7
       },
       {
         "type": "resource",
         "name": "https://fp-check.example/c/:sid/image_second.png",
         "protocol": "h2",
-        "duration": 44
+        "duration": 45
       }
     ],
     "private_token": {
@@ -467,9 +701,9 @@
       "status": "complete",
       "sent": "6",
       "received": "6",
-      "opened": "166",
-      "round_trips": "[49,45.10000002384186,41.90000003576279,43.09999996423721,41.10000002384186,46]",
-      "elapsed": "433"
+      "opened": "151",
+      "round_trips": "[45.30000001192093,42.70000001788139,72.7999999821186,49.80000001192093,46.79999998211861,51]",
+      "elapsed": "460"
     },
     "worker_fetch": {
       "with_credentials": {
@@ -482,7 +716,7 @@
       }
     },
     "worker_navigator": {
-      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
       "platform": "Linux armv81",
       "language": "fr-FR",
       "languages": [
@@ -503,11 +737,11 @@
   },
   "resource_timing": {
     "phases": {
-      "request": 0.85,
-      "response": 0.04
+      "request": 0.73,
+      "response": 0.07
     },
     "navigation": {
-      "request": 0.16,
+      "request": 0.17,
       "response": 0
     },
     "sizes_exposed": true
@@ -839,19 +1073,19 @@
           "connection": {
             "pub_candidates": [
               {
-                "candidate": "candidate:1914703237 1 udp 2113937151 192.0.2.1 56822 typ host generation 0 ufrag ADw8 network-cost 999",
-                "observed_ms": 1794570947119
+                "candidate": "candidate:376751279 1 udp 2113937151 192.0.2.1 37169 typ host generation 0 ufrag 2eSc network-cost 999",
+                "observed_ms": 1795983082334
               },
               {
-                "candidate": "candidate:788047825 1 udp 2113939711 2001:db8::1 54805 typ host generation 0 ufrag ADw8 network-cost 999",
-                "observed_ms": 1794570947119
+                "candidate": "candidate:1716193661 1 udp 2113939711 2001:db8::1 45614 typ host generation 0 ufrag 2eSc network-cost 999",
+                "observed_ms": 1795983082334
               }
             ],
             "data_channel": true,
-            "sdp": "v=0\r\no=- 3056175662690489240 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:ADw8\r\na=ice-pwd:Bp5w/oUQJL1vTGgJjE9SbhJw\r\na=ice-options:trickle\r\na=fingerprint:sha-256 EA:A6:56:6D:18:36:93:2A:02:71:4C:9D:E5:4A:57:8B:D1:04:C3:63:EF:DD:ED:E0:AE:A8:BD:EF:52:F5:AF:21\r\na=setup:actpass\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n"
+            "sdp": "v=0\r\no=- 4989743916728923462 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:2eSc\r\na=ice-pwd:8IW+HQB+riRs5vS0BxvKvc6Y\r\na=ice-options:trickle\r\na=fingerprint:sha-256 12:97:35:33:41:21:7B:A8:95:AB:A3:00:0C:59:33:E5:21:D5:2A:B3:97:EF:E0:6C:02:B6:BA:07:71:17:1F:6F\r\na=setup:actpass\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n"
           },
-          "started_ms": 1794570947103,
-          "finished_ms": 1794570947234,
+          "started_ms": 1795983082325,
+          "finished_ms": 1795983082459,
           "ice_state": "complete"
         }
       },
@@ -861,111 +1095,111 @@
       },
       "proof_worker": {
         "digest_us": [
-          16,
-          17.2,
-          14.7,
-          14.2,
-          13.9,
-          12.5
+          17,
+          15,
+          12.8,
+          13.8,
+          12.2,
+          11.5
         ],
         "startup_ms": [
-          82.7,
-          125.2,
-          169.9,
-          206.1,
-          243.7,
-          297.1
+          63.6,
+          132.6,
+          171.7,
+          217.6,
+          260.7,
+          304.2
         ]
       },
       "benchmark_worker": {
         "compile_ms": [
-          2.600000023841858,
-          0.8999999761581421,
-          0.40000003576278687,
-          0.5,
-          1.199999988079071,
-          0.30000001192092896
+          0.7999999821186066,
+          0.9000000059604645,
+          0.9000000059604645,
+          0.800000011920929,
+          1.0999999940395355,
+          0.7999999821186066
         ],
         "kernel_ms_per_million": [
           [
-            3.85,
-            0.8,
-            0.9,
-            0.85,
-            0.9,
-            0.85,
-            0.75,
-            0.8,
-            0.85,
-            0.8,
-            0.8,
-            0.8,
-            1.05,
-            0.9,
-            0.8,
-            0.8,
-            0.8,
-            0.75
-          ],
-          [
-            3.4,
-            1,
-            0.9,
-            0.9,
-            0.8,
-            0.9,
-            0.9,
-            0.8,
-            0.8,
-            0.9,
-            0.9,
-            0.9,
-            0.8,
-            0.8,
-            0.8,
-            0.9,
+            9.15,
             0.7,
-            0.9
+            0.7,
+            0.75,
+            0.75,
+            0.75,
+            0.7,
+            0.75,
+            0.7,
+            0.75,
+            0.7,
+            0.7,
+            0.75,
+            0.75,
+            0.75,
+            0.75,
+            0.7,
+            0.7
           ],
           [
-            4.8,
-            2.05,
-            2,
-            1.95,
-            1.95,
-            2,
-            2.05,
-            2,
-            2.05,
-            1.95,
-            2.05,
-            2.05,
-            2.05,
-            2.05,
-            2.05,
+            4.4,
+            0.8,
+            0.8,
+            0.8,
+            0.7,
+            0.8,
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            0.7,
+            0.8,
+            0.7,
+            0.7
+          ],
+          [
+            4.75,
+            1.8,
             2,
             2.1,
-            2
+            1.85,
+            1.8,
+            1.8,
+            1.85,
+            1.8,
+            1.8,
+            1.75,
+            1.8,
+            1.85,
+            1.75,
+            1.8,
+            1.8,
+            1.8,
+            1.9
           ],
           [
-            15.2,
-            11.4,
-            11.6,
-            11.4,
-            11.6,
-            11.8,
-            11.8,
-            11.8,
-            11.8,
-            12,
-            11.6,
-            11.6,
-            11.4,
-            11.8,
-            11.8,
-            11.8,
-            11.8,
-            11.8
+            13.2,
+            10.6,
+            10.4,
+            10.6,
+            10.2,
+            10.4,
+            10.6,
+            10.8,
+            10.8,
+            10.4,
+            10.6,
+            10.8,
+            10.4,
+            10.6,
+            10.6,
+            10.6,
+            10.6,
+            10.4
           ]
         ]
       }
@@ -979,288 +1213,54 @@
     },
     "durations": {
       "audio": 7,
-      "behavior": 1,
-      "clock_resolution": 52,
-      "computed_style_hash": 3,
+      "behavior": 0,
+      "clock_resolution": 51,
+      "computed_style_hash": 1,
       "console": 0,
-      "date_parsing_offsets": 13,
-      "document_structure": 1,
+      "date_parsing_offsets": 0,
+      "document_structure": 0,
       "document_summary": 0,
       "dom_mutation": 0,
-      "emoji_color": 3,
+      "emoji_color": 1,
       "empty": 0,
-      "environment": 1,
+      "environment": 3,
       "environment_audit": 1,
       "error_message_length": 0,
       "font_enumeration": 4,
-      "graphics": 43,
-      "high_entropy_user_agent": 3,
-      "image": 46,
-      "intl": 2,
+      "graphics": 38,
+      "high_entropy_user_agent": 2,
+      "image": 48,
+      "intl": 1,
       "isolation": 0,
       "keyboard_layout": 1,
       "math": 0,
-      "media": 152,
-      "native_inspection": 1,
+      "media": 146,
+      "native_inspection": 0,
       "network_information": 0,
       "parent_info": 0,
-      "performance_entries": 1,
-      "private_token": 2,
+      "performance_entries": 0,
+      "private_token": 1,
       "rects": 1,
-      "stack": 2,
-      "storage": 18,
-      "stylesheets": 1,
+      "stack": 0,
+      "storage": 6,
+      "stylesheets": 0,
       "summarizer_availability": 0,
-      "svg_geometry": 3,
-      "websocket_echo": 434,
-      "worker_fetch": 49,
+      "svg_geometry": 1,
+      "websocket_echo": 460,
+      "worker_fetch": 66,
       "worker_navigator": 1
     },
-    "startup_ms": 2,
-    "pending_ms": 641
+    "startup_ms": 1,
+    "pending_ms": 639
   },
   "timeline": {
     "implicit_render": 0,
-    "script_fetch": 73.5,
+    "script_fetch": 89.59999999403954,
     "render_start": 0,
-    "render_end": 2,
-    "init_start": 150,
-    "params_start": 150,
-    "collect_start": 150,
-    "sent": 150
-  },
-  "transport": {
-    "headers": {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
-      "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
-      "sec-ch-ua-mobile": "?1",
-      "sec-ch-ua-platform": "\"Android\""
-    },
-    "platform": "android",
-    "profile": "chrome_157",
-    "requests": {
-      "headers": {
-        "challenge_post": [
-          "content-length",
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "content-type: text/plain;charset=UTF-8",
-          "cf-chl",
-          "cf-chl-ra: 0",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "origin",
-          "sec-fetch-site: same-origin",
-          "sec-fetch-mode: cors",
-          "sec-fetch-dest: empty",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=1, i"
-        ],
-        "cors_script": [
-          "origin",
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "sec-fetch-site: cross-site",
-          "sec-fetch-mode: cors",
-          "sec-fetch-dest: script",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=2"
-        ],
-        "form": [
-          "content-length",
-          "cache-control: max-age=0",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "sec-ch-ua-platform",
-          "upgrade-insecure-requests: 1",
-          "content-type: application/x-www-form-urlencoded",
-          "user-agent",
-          "origin",
-          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-          "sec-fetch-site",
-          "sec-fetch-mode: navigate",
-          "sec-fetch-dest: document",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=0, i"
-        ],
-        "iframe": [
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "sec-ch-ua-platform",
-          "upgrade-insecure-requests: 1",
-          "user-agent",
-          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-          "sec-fetch-site: cross-site",
-          "sec-fetch-mode: navigate",
-          "sec-fetch-dest: iframe",
-          "sec-fetch-storage-access: active",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=0, i"
-        ],
-        "image": [
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-          "sec-fetch-site: same-origin",
-          "sec-fetch-mode: no-cors",
-          "sec-fetch-dest: image",
-          "sec-fetch-storage-access: active",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: i"
-        ],
-        "navigation": [
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "sec-ch-ua-platform",
-          "upgrade-insecure-requests: 1",
-          "user-agent",
-          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-          "sec-fetch-site: none",
-          "sec-fetch-mode: navigate",
-          "sec-fetch-user: ?1",
-          "sec-fetch-dest: document",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=0, i"
-        ],
-        "orchestrator": [
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "sec-fetch-site: same-origin",
-          "sec-fetch-mode: no-cors",
-          "sec-fetch-dest: script",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=2"
-        ],
-        "orchestrator_post": [
-          "content-length",
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "content-type: text/plain;charset=UTF-8",
-          "cf-chl",
-          "cf-chl-ra: 0",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "origin",
-          "sec-fetch-site: same-origin",
-          "sec-fetch-mode: cors",
-          "sec-fetch-dest: empty",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=1, i"
-        ],
-        "page_image": [
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-          "sec-fetch-site: same-origin",
-          "sec-fetch-mode: no-cors",
-          "sec-fetch-dest: image",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: i"
-        ],
-        "script": [
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "sec-fetch-site: cross-site",
-          "sec-fetch-mode: no-cors",
-          "sec-fetch-dest: script",
-          "sec-fetch-storage-access: active",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=2"
-        ],
-        "script_redirect": [
-          "sec-ch-ua-platform",
-          "user-agent",
-          "sec-ch-ua",
-          "sec-ch-ua-mobile",
-          "accept: */*",
-          "sec-fetch-site: cross-site",
-          "sec-fetch-mode: no-cors",
-          "sec-fetch-dest: script",
-          "sec-fetch-storage-access: active",
-          "referer",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=1"
-        ],
-        "websocket": [
-          "connection: Upgrade",
-          "pragma: no-cache",
-          "cache-control: no-cache",
-          "user-agent",
-          "upgrade: websocket",
-          "origin",
-          "sec-websocket-version: 13",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "sec-websocket-key",
-          "sec-websocket-extensions: permessage-deflate; client_max_window_bits"
-        ],
-        "worker_fetch": [
-          "cache-control: max-age=0",
-          "user-agent",
-          "accept: */*",
-          "sec-fetch-site",
-          "sec-fetch-mode: cors",
-          "sec-fetch-dest: empty",
-          "referer: https://fp-check.example/static/worker.js",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=1, i"
-        ],
-        "worker_fetch_without_credentials": [
-          "pragma: no-cache",
-          "cache-control: no-cache",
-          "user-agent",
-          "accept: */*",
-          "sec-fetch-site",
-          "sec-fetch-mode: cors",
-          "sec-fetch-dest: empty",
-          "referer: https://fp-check.example/static/worker.js",
-          "accept-encoding: gzip, deflate, br, zstd",
-          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-          "priority: u=1, i"
-        ]
-      },
-      "weights": {
-        "0": 256,
-        "1": 220,
-        "2": 220,
-        "3": 147
-      }
-    }
+    "render_end": 1,
+    "init_start": 202,
+    "params_start": 202,
+    "collect_start": 202,
+    "sent": 202
   }
 }

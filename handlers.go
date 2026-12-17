@@ -22,9 +22,6 @@ import (
 //go:embed web
 var webFS embed.FS
 
-//go:embed reference/safari-26-ios.json
-var referenceProfile []byte
-
 // baselineFS holds every published baseline profile and reference/index.json, which lists them.
 //
 //go:embed reference/*.json
@@ -64,6 +61,7 @@ var baselines = func() []Baseline {
 var clientSections = map[string]bool{
 	"engine": true, "transport": true, "browser": true, "timeline": true, "intervals": true, "orchestrator": true,
 	"interaction": true, "resource_timing": true, "second": true, "probes": true, "provenance": true,
+	"chrome": true, "epsilon": true,
 }
 
 const maxClientBody = 2 << 20
@@ -90,7 +88,6 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("GET /api/tls", a.apiPart("tls"))
 	mux.HandleFunc("GET /api/http2", a.apiPart("http2"))
 	mux.HandleFunc("GET /api/tcpip", a.apiPart("tcpip"))
-	mux.HandleFunc("GET /api/reference", a.apiReference)
 	mux.HandleFunc("GET /api/references", a.apiBaselines)
 	mux.HandleFunc("GET /api/reference/{name}", a.apiBaseline)
 	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
@@ -200,11 +197,6 @@ func (a *App) apiClean(w http.ResponseWriter, r *http.Request) {
 		out["akamai"], out["akamai_hash"] = h["akamai_fingerprint"], h["akamai_fingerprint_hash"]
 	}
 	writeJSON(w, out)
-}
-
-func (a *App) apiReference(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(referenceProfile)
 }
 
 func (a *App) apiBaselines(w http.ResponseWriter, _ *http.Request) {

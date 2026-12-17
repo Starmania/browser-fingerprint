@@ -7,16 +7,16 @@ import (
 	"testing"
 )
 
-// Every baseline in the index has a profile with cfsolve's layout, and nothing in it that would
+// Every baseline in the index is a Chrome profile with /api/profile's layout, and nothing in it that would
 // identify a visit: no report id and no localhost capture.
 func TestBaselinesAreComplete(t *testing.T) {
-	if len(baselines) == 0 || baselines[0].Name != "safari-26-ios" {
-		t.Fatalf("index must start with the cfsolve reference, got %+v", baselines)
+	if len(baselines) == 0 {
+		t.Fatal("no baselines")
 	}
 	seen := map[string]bool{}
 	sid := regexp.MustCompile(`\b[0-9a-f]{32}\b`)
 	for _, b := range baselines {
-		if seen[b.Name] || b.Label == "" || b.Engine == "" || b.Browser == "" || b.UA == "" {
+		if seen[b.Name] || b.Label == "" || b.Engine != "chromium" || b.Browser != "chrome" || b.UA == "" {
 			t.Errorf("bad or duplicate entry %+v", b)
 		}
 		seen[b.Name] = true
