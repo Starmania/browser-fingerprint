@@ -90,6 +90,30 @@ left out, because they're scored on the product's servers. Votes from checks the
 doesn't run are left out too: the LLM dwell pattern, phone-farm touch data, keystroke cadence and
 the CPU timing. So `votes` shows what the page side alone would contribute.
 
+## The matrix, 2026-12-17 (`2026-12-17-laptop-xvfb-botrefund`)
+
+All 63 clients under Xvfb with Openbox, on this laptop; 51 sent results. The failures are the usual
+seven (jsdom and happy-dom never send, puppeteer-real-browser can't run under Bun), Camoufox
+skipped on purpose (all three targets), undetected-chromedriver crashing as in every run, and
+Mullvad Browser, which couldn't resolve `localhost`: its DNS-over-HTTPS resolver, `dns.mullvad.net`,
+didn't answer from this network that day. chromium and vivaldi first failed with "No usable sandbox"
+and were rerun after the AppArmor profile was fixed (see `tools/automation/apparmor-fp-matrix`).
+The runs are automatic, so nobody clicks or moves a pointer, and the interaction checks have
+nothing to see.
+
+| Outcome on the page side | Clients |
+| --- | --- |
+| Direct automation, BOT (tamper 95 to 100) | Every Playwright, Puppeteer and Selenium client that leaves `navigator.webdriver` true (including the Firefox and WebKit ones); `chrome --headless` alone, from `HeadlessChrome` in its UA; seleniumbase UC, from ChromeDriver's `cdc_` key, although it hides `webdriver` |
+| Execution tamper without direct automation (90) | Chrome for Testing and Playwright's Chromium, run by hand, from the brand list alone; Lightpanda, from its native-function lies |
+| Tamper 98 | Tor Browser: its canvas randomisation fails the gradient and readback checks |
+| Nothing that counts | Chrome, Chrome Beta, Edge, Opera, Vivaldi, Brave and the Firefoxes run by hand, and every stealth driver: patchright and rebrowser on Chrome, puppeteer-extra-stealth, nodriver, zendriver, pydoll, DrissionPage, botasaurus, selenium-driverless, undetected-geckodriver |
+
+So on the page side, BotRefund catches what leaves `webdriver`, `cdc_`, `HeadlessChrome` or a Chrome
+for Testing build behind. It misses every driver that hides those, unless its pointer and keyboard
+checks see the driver interact. The weak votes fire on clients run by hand too. Accessibility-tree
+latency is 4.5 to 6x on plain Chrome, Vivaldi and Firefox under Xvfb, but it counts at most 35. A
+software GPU (llvmpipe, SwiftShader) is 20. "0 speech voices" is measured but not voted on.
+
 ## First runs, 2026-12-17 (laptop, Chrome 158 and Playwright's Chromium 156)
 
 | Client | Flags | Tamper axis | Direct automation |
