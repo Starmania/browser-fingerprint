@@ -140,7 +140,19 @@
   const mine = {};
   for (const k of data.kinds) if (data.requests[k]) mine[k] = data.requests[k].order;
   Object.defineProperty(mine, '__versions', { value: Object.fromEntries(data.kinds.filter((k) => data.requests[k]).map((k) => [k, data.requests[k].http_version])) });
-  const refOrders = reference.transport.requests.headers;
+  // A published baseline names the test sites fp.example (the main one) and fp-check.example (the
+  // cross-site frame's), and the report id :sid (tools/session2profile.py). Put it back in this
+  // session's terms, so a referer or origin that only differs by host doesn't count as a difference.
+  const mainHost = data.requests.navigation?.host;
+  const frameHost = data.requests.iframe?.host;
+  const localize = (slot) => {
+    let out = slot.replaceAll(':sid', sid);
+    if (frameHost) out = out.replaceAll('fp-check.example', frameHost);
+    if (mainHost) out = out.replaceAll('fp.example', mainHost);
+    return out;
+  };
+  const refOrders = Object.fromEntries(Object.entries(reference.transport.requests.headers)
+    .map(([k, slots]) => [k, Array.isArray(slots) ? slots.map(localize) : slots]));
   const showMine = document.getElementById('show-mine');
   const showRef = document.getElementById('show-ref');
   const pick = (ref) => {
