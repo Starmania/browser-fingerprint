@@ -172,3 +172,25 @@ Every finding above holds again, field for field. Some details:
 - The identity checks only read what the page already records. A cross-check of
   `userAgentData.getHighEntropyValues()` inside the worker, and of `sec-ch-ua-full-version-list`
   once the server asks for it with `Accept-CH`, would cover more.
+
+## Ranking
+
+`RANKING.md` ranks the Chromium-powered clients of `2026-12-17-laptop-xvfb-botrefund`, the run with
+every check, in three tiers: browsers run by hand, automation tools with nothing left that sets them
+apart from plain Chrome, then the rest. Within a tier, clients a real site check catches (BotRefund,
+epsilonscan.to, disagreeing claims, the matrix's tells) rank below those it doesn't, then fewer
+differences rank higher. It's made with:
+
+```sh
+python3 tools/rank_matrix.py captures/matrix/2026-12-17-laptop-xvfb-botrefund \
+  --real captures/matrix/2026-12-16-laptop-realdisplay-chrome > captures/matrix/RANKING.md
+```
+
+- **Perfect automation:** nodriver, pydoll and zendriver. Under Xvfb, Openbox leaves their windows
+  unfocused, which epsilonscan.to's check catches. On the real display they had focus, like plain
+  Chrome, so the ranking doesn't count it. On the real display, pydoll's navigation request also
+  carried `cache-control: max-age=0`, which this run doesn't show.
+- **One difference:** DrissionPage denies notifications and push. selenium-driverless's navigation
+  lacks `sec-fetch-user: ?1`, as a navigation the page didn't start does. Both show it in every run.
+- **Unchecked:** the runs are automatic, so BotRefund's pointer and keyboard checks never see anyone
+  interact. A tool can rank as perfect here and still be caught by how it clicks or types.

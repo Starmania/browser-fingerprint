@@ -164,6 +164,9 @@ whose page ran on Chromium and compares them with Chrome:
 python3 tools/chromium_matrix.py captures/matrix/2026-11-2*/ > captures/matrix/chromium-tables.md
 ```
 
+`tools/rank_matrix.py` ranks one run's Chromium clients: browsers run by hand, then automation that
+nothing sets apart from Chrome, then the rest (see `captures/matrix/RANKING.md`).
+
 That covers Chrome stable, beta, Chrome for Testing, Chromium, Edge, Brave, Opera, every automation
 framework and headless mode driving one of them, Android Chrome and the Android WebView. Vivaldi and
 Lightpanda are left out. Lightpanda reports `engine: chromium` but isn't Chromium. Per run there are
