@@ -194,3 +194,27 @@ python3 tools/rank_matrix.py captures/matrix/2026-12-17-laptop-xvfb-botrefund \
   lacks `sec-fetch-user: ?1`, as a navigation the page didn't start does. Both show it in every run.
 - **Unchecked:** the runs are automatic, so BotRefund's pointer and keyboard checks never see anyone
   interact. A tool can rank as perfect here and still be caught by how it clicks or types.
+
+## Storage partitioning
+
+`web/partition.js` checks it from a frame on the main site, nested in the cross-site frame (A in B in
+A). Chrome partitions that frame's storage by its top-level site and its cross-site ancestor, so it
+can't see what the top page stored. A browser launched with `ThirdPartyStoragePartitioning` disabled
+gives it the top page's `localStorage` and `sessionStorage`, and lets its `BroadcastChannel` reach
+the top page. Playwright puts that feature in its `--disable-features` list (`chromiumSwitches.ts`,
+playwright issue 32230).
+
+In `2026-12-17-laptop-xvfb-partition`, a ten-client subset:
+
+| Storage | Clients |
+| --- | --- |
+| Shared with the top page | Playwright on Chrome, patchright, undetected-playwright, Playwright's headless shell |
+| Partitioned, as in Chrome | Chrome, Chromium and Chrome for Testing run by hand, Puppeteer, nodriver, rebrowser-playwright |
+
+rebrowser-playwright strips `ThirdPartyStoragePartitioning` from Playwright's list when it launches,
+unless `REBROWSER_PATCHES_WEBDRIVER_FIX=0`. It still disables `AvoidCorsURLLoaderRestartOnRedirect`,
+so it keeps the `Sec-Fetch-Storage-Access: active` header on same-origin requests from the
+cross-site frame that the other Playwright clients send. Without that feature, Chrome turns a
+`same-origin` credentials mode into `include` before it reaches the network loader
+(`CorsURLLoader::StartNetworkRequest`). The header only goes out with `include`
+(`SetSecFetchStorageAccessHeader`).

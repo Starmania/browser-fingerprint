@@ -14,6 +14,32 @@
   const entry = (kind) => performance.getEntriesByType('resource').find((e) => e.name.includes(`/c/${sid}/${kind}`));
   timeline.script_fetch = entry('script.js')?.startTime ?? null;
 
+  // Storage partitioning (web/partition.js): this page stores a value and listens on a channel; a frame
+  // on this same site, nested inside the cross-site frame, reports whether it can see either.
+  const partition = (() => {
+    try { localStorage.setItem('fp-partition', sid); } catch { /* storage blocked */ }
+    try { sessionStorage.setItem('fp-partition', sid); } catch { /* storage blocked */ }
+    let broadcast = false;
+    let channel = null;
+    try { channel = new BroadcastChannel('fp-partition'); channel.onmessage = () => { broadcast = true; }; } catch { /* none */ }
+    return new Promise((resolve) => {
+      const done = (nested) => {
+        removeEventListener('message', onMessage);
+        // Give the channel's message, sent just before the report, time to arrive.
+        setTimeout(() => {
+          channel?.close();
+          const local = nested ? nested.local === sid : null;
+          const session = nested ? nested.session === sid : null;
+          resolve({ nested_reported: !!nested, local_shared: local, session_shared: session, broadcast_shared: nested ? broadcast : null,
+            partitioned: nested ? !(local || session || broadcast) : null });
+        }, 200);
+      };
+      const onMessage = (e) => { if (e.origin === location.origin && e.data?.type === 'partition') done(e.data); };
+      addEventListener('message', onMessage);
+      setTimeout(() => done(null), 15000);
+    });
+  })();
+
   function post(url, body, token) {
     return new Promise((resolve) => {
       const x = new XMLHttpRequest();
@@ -136,6 +162,7 @@
       resource_timing: resourceTiming(),
       ...fromFrame,
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
+      partition: await partition,
       // One site's own checks (web/epsilon.js), run last as it runs them: after load and settling.
       epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
       // One bot-detection product's checks (web/botrefund.js), after epsilon's for the same reason.

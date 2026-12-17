@@ -164,6 +164,12 @@ def chrome_tells(s, base):
     if not mine.get("top"):
         return None
     out = []
+    # Storage partitioning (web/partition.js): a main-site frame nested in the cross-site frame.
+    part, base_part = s["client"].get("partition"), base["client"].get("partition")
+    if isinstance(part, dict) and isinstance(base_part, dict) and part.get("partitioned") != base_part.get("partitioned"):
+        shared = [k[:-7] for k in ("local_shared", "session_shared", "broadcast_shared") if part.get(k)]
+        out.append("storage not partitioned (a nested same-site frame shares " + ", ".join(shared) + ")"
+                   if shared else f"storage partitioning: {part.get('partitioned')} (Chrome: {base_part.get('partitioned')})")
     for ctx in ("top", "frame"):
         m, b = mine.get(ctx) or {}, theirs.get(ctx) or {}
         where = "" if ctx == "top" else " (frame)"

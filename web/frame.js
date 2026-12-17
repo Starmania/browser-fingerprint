@@ -8,6 +8,16 @@
   const afterBoot = performance.now();
   send({ type: 'init' });
 
+  // The storage partitioning check: a frame back on the main site, nested in this one (web/partition.js).
+  const nested = document.createElement('iframe');
+  nested.src = `${parentOrigin}/static/partition.html`;
+  nested.setAttribute('aria-hidden', 'true');
+  nested.tabIndex = -1;
+  nested.className = 'offscreen';
+  nested.width = 1;
+  nested.height = 1;
+  document.body.append(nested);
+
   function xhr(url, body) {
     return new Promise((resolve) => {
       const x = new XMLHttpRequest();

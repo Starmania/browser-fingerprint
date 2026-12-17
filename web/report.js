@@ -284,6 +284,10 @@
     ['chrome.top.widevine', 'Widevine and Clear Key', SAME],
     ['chrome.top.apis.missing', 'Chrome APIs missing', SAME],
     ['chrome.top.apis.heap_limit', 'performance.memory heap limit', SAME],
+    ['partition.partitioned', 'Storage partitioned for a nested frame', SAME, 'A main-site frame inside the cross-site frame. Chrome gives it its own storage; with ThirdPartyStoragePartitioning disabled it shares the top page’s.'],
+    ['partition.local_shared', 'Nested frame sees the top page’s localStorage', SAME],
+    ['partition.session_shared', 'Nested frame sees the top page’s sessionStorage', SAME],
+    ['partition.broadcast_shared', 'Nested frame reaches the top page’s BroadcastChannel', SAME],
     // One site's own checks (web/epsilon.js), as epsilonscan.to runs them.
     ['epsilon.automation.cdp_formatted_stack', 'Site check: DevTools protocol attached', SAME, 'A logged error’s stack got formatted, which only an attached DevTools client does.'],
     ['epsilon.automation.globals', 'Site check: automation globals', SAME],
