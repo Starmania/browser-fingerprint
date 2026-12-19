@@ -434,15 +434,23 @@
   }
 
   // The checks run before the click and again after it (web/run.js), side by side where they differ.
+  // What any click brings (focus, activation, the pointer's raw path) is folded apart from the rest,
+  // which is where a driver's own traces show.
   {
-    const flat = (v, p = '', out = {}) => {
-      if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
-        for (const [k, x] of Object.entries(v)) flat(x, p ? `${p}.${k}` : k, out);
-      } else out[p] = v;
+    const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+    // Leaves that differ. An object that appears or goes away is one row, not one per key.
+    const diff = (x, y, p, out) => {
+      if (plain(x) && plain(y)) {
+        for (const k of [...new Set([...Object.keys(x), ...Object.keys(y)])].sort()) diff(x[k], y[k], p ? `${p}.${k}` : k, out);
+      } else if (JSON.stringify(x) !== JSON.stringify(y)) out.push([p, x, y]);
       return out;
     };
     // Run times, and the engine timings BotRefund measures, move on every run.
-    const noisy = (k) => /(^|\.)elapsed_ms$/.test(k) || /^botrefund\.engine\./.test(k);
+    const noisy = (where, k) => /(^|\.)elapsed_ms$/.test(k) || (where === 'BotRefund' && /^engine\./.test(k));
+    // What a person's click changes too. Verdicts on it (BotRefund's interaction flags and votes) stay.
+    const byClick = (where, k) => (where === 'Focus on this page' && /^(active_element|has_focus|user_activation\.)/.test(k))
+      || (where === 'BotRefund' && /^interaction\./.test(k) && !/^interaction\.flags$/.test(k))
+      || (where === 'epsilonscan.to' && k === 'chrome.focus_mismatch');
     const b = client.before_click;
     const pairs = b ? [
       ['Focus on this page', b.focus, client.after_click?.focus],
@@ -450,27 +458,30 @@
       ['BotRefund', b.vendors?.botrefund, client.vendors?.botrefund],
       ['Chrome checks (this page, at load and after)', client.chrome?.top, client.after_click?.chrome_top],
     ] : [];
-    const rows = [];
+    const found = [];
+    const clickRows = [];
     for (const [where, x, y] of pairs) {
       if (!x || !y) continue;
-      const fx = flat(x), fy = flat(y);
-      for (const k of [...new Set([...Object.keys(fx), ...Object.keys(fy)])].sort()) {
-        if (noisy(`${where === 'BotRefund' ? 'botrefund.' : ''}${k}`)) continue;
-        if (JSON.stringify(fx[k]) !== JSON.stringify(fy[k])) rows.push([where, k, fx[k], fy[k]]);
+      for (const [k, bx, by] of diff(x, y, '', [])) {
+        if (noisy(where, k)) continue;
+        (byClick(where, k) ? clickRows : found).push([where, k, bx, by]);
       }
     }
     if (b) {
       const host = document.getElementById('click-diff-body');
       const ff = b.frame_focus;
+      const clicked = client.click?.mode === 'click';
       host.append(el('p', { className: 'compare-summary' },
-        el('strong', { textContent: rows.length ? `${rows.length} field${rows.length === 1 ? '' : 's'} changed.` : 'Nothing changed.' }),
+        el('strong', { textContent: found.length ? `${found.length} field${found.length === 1 ? '' : 's'} changed beyond what a click brings.` : `Nothing changed beyond what a click brings.` }),
         ff ? ` In the widget, when the checkbox became ready: ${ff.has_focus ? 'focused' : 'not focused'}, ${ff.visibility}${ff.user_activation ? `, ${ff.user_activation.has_been_active ? 'already activated' : 'never activated'}` : ''}.` : ''));
-      if (rows.length) {
-        const show = (v) => (v === undefined ? 'missing' : brief(v));
-        host.append(el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
-          el('thead', {}, el('tr', {}, ...['Check', 'Field', 'Before', 'After'].map((t) => el('th', { scope: 'col', textContent: t })))),
-          el('tbody', {}, ...rows.map(([w, k, x, y]) => el('tr', {}, el('th', { scope: 'row', textContent: w }), el('td', { className: 'what', textContent: k }),
-            el('td', { textContent: show(x) }), el('td', { className: 'differs', textContent: show(y) })))))));
+      const show = (v) => (v === undefined ? 'missing' : brief(v));
+      const table = (rows) => el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
+        el('thead', {}, el('tr', {}, ...['Check', 'Field', 'Before', 'After'].map((t) => el('th', { scope: 'col', textContent: t })))),
+        el('tbody', {}, ...rows.map(([w, k, x, y]) => el('tr', {}, el('th', { scope: 'row', textContent: w }), el('td', { className: 'what', textContent: k }),
+          el('td', { textContent: show(x) }), el('td', { className: 'differs', textContent: show(y) }))))));
+      if (found.length) host.append(table(found));
+      if (clickRows.length) {
+        host.append(el('details', {}, el('summary', { textContent: `${clickRows.length} change${clickRows.length === 1 ? '' : 's'} a click brings: focus, activation, the pointer's path${clicked ? '' : ' (with no click: worth a look)'}` }), table(clickRows)));
       }
       document.getElementById('click-diff').hidden = false;
     }

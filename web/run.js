@@ -119,6 +119,10 @@
     frame.width = 300;
     frame.height = 65;
     frame.title = 'Browser checks, as on a challenge page';
+    // Off screen: it only times its handshake, and a second checkbox on the page would be confusing.
+    frame.className = 'offscreen';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
     await new Promise((resolve) => {
       const done = setTimeout(resolve, 3000);
       const on = (e) => {
@@ -137,6 +141,8 @@
       document.getElementById('widget').append(frame);
       t.render_end = at();
     });
+    // Its timings are taken; it has nothing to show.
+    frame.remove();
     return { orch, timeline: t };
   }
 
