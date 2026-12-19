@@ -198,6 +198,13 @@
       botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
     };
   }
+  // Brotector's runs in the widget frame (web/vendors/brotector/), which reports it when asked.
+  let onFrameVendors = () => {};
+  const frameVendors = () => new Promise((resolve) => {
+    const done = setTimeout(() => resolve({}), 2000);
+    onFrameVendors = (v) => { clearTimeout(done); resolve(v || {}); };
+    iframe.contentWindow.postMessage({ type: 'vendors' }, frameOrigin);
+  });
   async function beforeClick() {
     status.textContent = 'Running the last checks';
     before.focus = focusState();
@@ -211,8 +218,16 @@
   let click = null;
   let onClicked;
   const clicked = new Promise((resolve) => { onClicked = resolve; });
+  // The frame says when its checkbox is ready, with what its vendors saw by then.
+  let onArmed;
+  const armed = new Promise((resolve) => { onArmed = resolve; });
   function whenAllowed() {
-    if (auto) return Promise.resolve();
+    // With no click to wait for, wait for the frame to be ready, so its vendors have started.
+    if (auto) return Promise.race([armed, new Promise((r) => setTimeout(r, 5000))]);
+    // Ask for the click only once the frame has enabled the box: a click before that is lost.
+    return armed.then(askForClick);
+  }
+  function askForClick() {
     const note = document.createElement('small');
     note.className = 'auto-note';
     note.append('Add ', Object.assign(document.createElement('code'), { textContent: '?auto' }), ' to the URL to send results without this click.');
@@ -252,7 +267,7 @@
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
       partition: await partition,
       // Other sites' and products' checks, last as they run them: after load and settling.
-      vendors: await vendorChecks(),
+      vendors: { ...(await vendorChecks()), ...(await frameVendors()) },
       // The same checks before the checkbox was enabled, and what changed after (see beforeClick).
       before_click: before,
       after_click: { focus: focusState(), chrome_top: self.chromeChecks ? await self.chromeChecks() : null },
@@ -286,7 +301,8 @@
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
     if (m.type === 'done') beforeClick().then(() => { iframe.contentWindow.postMessage({ type: 'arm' }, frameOrigin); return whenAllowed(); }).then(() => finish(m.data));
-    if (m.type === 'armed') before.frame_focus = m.focus;
+    if (m.type === 'armed') { before.frame_focus = m.focus; before.vendors = { ...before.vendors, ...m.vendors }; onArmed(); }
+    if (m.type === 'vendors') onFrameVendors(m.vendors);
     if (m.type === 'clicked' && !click) { click = m.click; clickedAt = performance.now(); onClicked(); }
   });
 

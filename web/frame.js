@@ -118,6 +118,20 @@
     user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
   });
 
+  // Vendor replicas that watch the frame while a driver works in it (web/vendors/): loaded only now,
+  // after this frame's own checks, because they patch built-ins those checks read.
+  const loadScript = (src) => new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = s.onerror = resolve;
+    document.head.append(s);
+  });
+  async function startVendors() {
+    await loadScript('/static/vendors/brotector/run.js');
+    if (self.brotectorStart) await self.brotectorStart();
+  }
+  const frameVendors = () => ({ brotector: self.brotectorChecks ? self.brotectorChecks() : null });
+
   // Once the checks are done, the checkbox takes the click that sends the results. Only a trusted
   // click counts: a script calling click() or dispatching an event is recorded and ignored.
   function armCheckbox() {
@@ -157,13 +171,15 @@
       });
     });
     check.disabled = false;
-    send({ type: 'armed', focus: focusState() });
+    send({ type: 'armed', focus: focusState(), vendors: frameVendors() });
   }
 
   addEventListener('message', (e) => {
-    if (e.origin !== parentOrigin || !['params', 'arm'].includes(e.data.type)) return;
-    // The parent runs its before-click checks, then says when the box may take the click.
-    if (e.data.type === 'arm' && !handshakeOnly) { armCheckbox(); return; }
+    if (e.origin !== parentOrigin || !['params', 'arm', 'vendors'].includes(e.data.type)) return;
+    // The parent runs its before-click checks, then says when the box may take the click. Vendors
+    // that watch the frame start first (startVendors); the parent asks for their findings at the end.
+    if (e.data.type === 'arm' && !handshakeOnly) { startVendors().then(armCheckbox); return; }
+    if (e.data.type === 'vendors' && !handshakeOnly) { send({ type: 'vendors', vendors: frameVendors() }); return; }
     if (handshakeOnly) send({ type: 'handshake_done' });
     else run(e.data.page);
   });

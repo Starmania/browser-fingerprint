@@ -269,7 +269,8 @@ the session's `chrome` section:
 from this project's own. Each keeps its vendor's exact output (its fields, its flag names, its
 votes), so it can be refreshed from the vendor's script and compared with what the real one
 collects. Their results go to the session's `vendors` section, one key per vendor. They run on every
-engine, as the originals do. Sessions saved before 2026-12-19 have them at the top level instead
+engine, as the originals do. epsilon's and BotRefund's run on the top page; Brotector's in the
+widget frame. Sessions saved before 2026-12-19 have them at the top level instead
 (`epsilon`, `botrefund`); `tools/chromium_matrix.py vendor()` reads both.
 
 ### epsilonscan.to
@@ -334,6 +335,26 @@ that fire (`flags`):
 
 What needs the product's servers is left out: the beacons, the DNS-leak, network and geo probes, the
 ad-pixel guard and anything kept across visits.
+
+### Brotector
+
+`web/vendors/brotector/brotector.js` is [Brotector](https://github.com/ttlns/brotector) itself
+(commit `98b3309`, MIT, its license beside it), unchanged but for a header. Unlike the two replicas
+above it watches over time: it hooks `Function.prototype.apply`, `click`, `querySelector`,
+`CanvasRenderingContext2D.arc` and `Error.prototype.name`, listens to pointer events, and repeats its
+DevTools test every 50 ms. Because those hooks would show in this site's own checks, `web/frame.js`
+loads it only once the widget frame's checks are done, when the checkbox is about to be enabled, and
+it watches the frame from then on, while a driver looks for the box and clicks it. It runs with
+`crash=false`: this site only detects, so its popup crash and its throw on Selenium's injected
+scripts stay off, and both are recorded as detections. Its test PDF is served at
+`/c/<id>/assets/test.pdf`, where its relative path points from the frame.
+
+`vendors.brotector` holds its detections as its page's "copy as JSON" gives them, when the results
+are sent; `before_click.vendors.brotector`, the same when the box became ready. `names` and
+`avg_score` (the average its page shows) sum them up. In a first run, plain Chrome had none and
+nodriver none; Playwright and Puppeteer had `navigator.webdriver`, then `runtime.enabled` once they
+worked in the frame; Selenium had `navigator.webdriver` and `window.cdc`, then `runtime.enabled` and
+`SeleniumScriptInjection`.
 
 ## Decrypting a browser's ECH traffic
 

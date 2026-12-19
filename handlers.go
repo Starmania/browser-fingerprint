@@ -102,6 +102,8 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
 	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
 	mux.HandleFunc("/c/{sid}/{file}", a.capture)
+	// Brotector loads its test PDF relative to the page it runs in, the widget frame (web/vendors/brotector).
+	mux.HandleFunc("GET /c/{sid}/assets/test.pdf", a.brotectorPDF)
 	mux.HandleFunc("GET /ws/echo", a.websocketEcho)
 	sub, err := fs.Sub(webFS, "web")
 	if err != nil {
@@ -562,4 +564,16 @@ func writeFrame(w io.Writer, op byte, payload []byte) error {
 	}
 	_, err := w.Write(append(h, payload...))
 	return err
+}
+
+// brotectorPDF serves the PDF Brotector opens in a hidden frame to read the viewer's style
+// (web/vendors/brotector/brotector.js, test_pdfStyle).
+func (a *App) brotectorPDF(w http.ResponseWriter, _ *http.Request) {
+	b, err := webFS.ReadFile("web/vendors/brotector/test.pdf")
+	if err != nil {
+		http.Error(w, "missing", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/pdf")
+	_, _ = w.Write(b)
 }

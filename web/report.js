@@ -348,6 +348,10 @@
     ['vendors.botrefund.votes.tamper_axis', 'BotRefund: tamper axis', SAME, 'Strongest vote plus 8 per further one, at most 100.'],
     ['vendors.botrefund.votes.direct_automation', 'BotRefund: direct automation', SAME, 'A BOT verdict unless strong human evidence vetoes it.'],
     ['vendors.botrefund.votes.ai_agent_axis', 'BotRefund: AI agent axis', SAME],
+    // Brotector (web/vendors/brotector/), unchanged upstream code watching the widget frame.
+    ['vendors.brotector.names', 'Brotector: detections', SAME, 'Watched in the widget frame from when its checkbox became ready until the results were sent.'],
+    ['vendors.brotector.avg_score', 'Brotector: average score', SAME, 'As its own page shows it; 0 with no detection.'],
+    ['vendors.brotector.detections', 'Brotector: detections, in its own JSON', SAME],
   ];
   const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
   const stat = (arr) => {
@@ -446,7 +450,8 @@
       return out;
     };
     // Run times, and the engine timings BotRefund measures, move on every run.
-    const noisy = (where, k) => /(^|\.)elapsed_ms$/.test(k) || (where === 'BotRefund' && /^engine\./.test(k));
+    const noisy = (where, k) => /(^|\.)elapsed_ms$/.test(k) || (where === 'BotRefund' && /^engine\./.test(k))
+      || (where.startsWith('Brotector') && k === 'ms_watching');
     // What a person's click changes too. Verdicts on it (BotRefund's interaction flags and votes) stay.
     const byClick = (where, k) => (where === 'Focus on this page' && /^(active_element|has_focus|user_activation\.)/.test(k))
       || (where === 'BotRefund' && /^interaction\./.test(k) && !/^interaction\.flags$/.test(k))
@@ -456,6 +461,7 @@
       ['Focus on this page', b.focus, client.after_click?.focus],
       ['epsilonscan.to', b.vendors?.epsilon, client.vendors?.epsilon],
       ['BotRefund', b.vendors?.botrefund, client.vendors?.botrefund],
+      ['Brotector (widget frame)', b.vendors?.brotector, client.vendors?.brotector],
       ['Chrome checks (this page, at load and after)', client.chrome?.top, client.after_click?.chrome_top],
     ] : [];
     const found = [];

@@ -55,6 +55,10 @@ for (const [name, type] of Object.entries(browsers)) {
   check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
   check(typeof c.partition === 'object' && c.partition != null, 'all engines: partition');
   for (const v of ['epsilon', 'botrefund']) check(typeof c.vendors?.[v] === 'object' && c.vendors[v] != null, `all engines: vendors.${v}`);
+  // Brotector watches the widget frame from when the box is ready: read then, and at the end.
+  for (const [when, br] of [['before', c.before_click?.vendors?.brotector], ['after', c.vendors?.brotector]]) {
+    check(Array.isArray(br?.detections) && typeof br.avg_score === 'number', `brotector ${when}: ${JSON.stringify(br?.names ?? br)}`);
+  }
   for (const ctx of ['top', 'frame']) {
     const ch = c.chrome?.[ctx];
     check(engine === 'chromium' ? ch?.permissions != null && !ch.skipped : ch?.skipped === 'not chromium', `chrome checks (${ctx}) ${engine === 'chromium' ? 'ran' : 'skipped'}: ${JSON.stringify(ch)?.slice(0, 80)}`);
