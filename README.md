@@ -241,6 +241,11 @@ box's position when that can't reach a closed shadow root. `run.log` records whi
 DrissionPage, botasaurus and selenium-driverless still use `?auto` (`NO_CLICK` in
 `tools/automation/launch.py`).
 
+Chrome 159 and later have a bug that stops a driver's click by position before it reaches the
+widget's frame when the driver emulates a viewport at a scale the display doesn't have: see
+[docs/chrome-159-oopif-click.md](docs/chrome-159-oopif-click.md). The matrix runs Chrome 158 until
+it's fixed.
+
 ## Which engine runs the page
 
 `web/engine.js` tells the engine from what it does, not from the user agent: V8's stack format and
