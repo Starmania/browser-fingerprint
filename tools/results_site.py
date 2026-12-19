@@ -43,6 +43,19 @@ def page_values(base_path, path):
     return [{"key": re.sub(r"^probes\.", "", k), "chrome": short(a.get(k)), "client": short(b.get(k))} for k in keys]
 
 
+def clicked_by(run):
+    """How each driver clicked the widget's checkbox, from run.log's "OK <name> <sid> click=<how>"."""
+    log = os.path.join(run, "run.log")
+    if not os.path.exists(log):
+        return {}
+    out = {}
+    for line in open(log, errors="replace"):
+        m = re.match(r"OK\s+(\S+)\s+[0-9a-f]{32}\s+click=(.*)", line)
+        if m:
+            out[m[1]] = m[2].strip()
+    return out
+
+
 def failures(run):
     log = os.path.join(run, "run.log")
     if not os.path.exists(log):
@@ -64,6 +77,7 @@ def run_data(run):
     full = ((base["client"]["probes"].get("high_entropy_user_agent") or {}).get("high") or {}).get("fullVersionList") or []
     version = next((b["version"] for b in full if b["brand"] == "Chromium"), "?")
     clients = []
+    how = clicked_by(run)
     for i, r in enumerate(rm.rank(run, real), 1):
         path = os.path.join(run, f"{r['name']}-session.json")
         s = json.load(open(path))
@@ -81,6 +95,8 @@ def run_data(run):
                 "ai_agent_axis": v.get("ai_agent_axis") or 0, "scraper_infra": v.get("scraper_infra") or [],
             },
             "user_agent": (s["client"].get("probes", {}).get("environment") or {}).get("userAgent", ""),
+            # The widget click as the page saw it, and how the driver made it (None before 2026-12-19).
+            "click": s["client"].get("click"), "clicked_by": how.get(r["name"]),
         })
     return {
         "name": os.path.basename(run.rstrip("/")), "real": os.path.basename(real) if real else None,

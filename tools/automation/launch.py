@@ -1,9 +1,11 @@
 """Runs one client through the test page and prints its session id.
 
-Every target opens /?auto&run=<tag> and the page sends its results by itself; the server says which
-visit the tag opened (GET /api/run/<tag>). So this runner never looks inside the browser, and a
-browser can be collected with no automation attached at all: no WebDriver, no DevTools protocol, no
-debugging port.
+A bare browser opens /?auto&run=<tag> and the page sends its results by itself; the server says
+which visit the tag opened (GET /api/run/<tag>). So this runner never looks inside the browser, and
+a browser can be collected with no automation attached at all: no WebDriver, no DevTools protocol,
+no debugging port. A driver opens /?run=<tag> and clicks the widget's checkbox, as a script facing a
+challenge widget must, and launch.py prints how it clicked ("click <target>: <how>") on stderr.
+Targets in NO_CLICK, and every target with AUTO=1, get ?auto instead.
 
   launch.py <kind>:<name>[:headless] [--keep]
     raw:<browser>   the browser binary on a fresh temporary profile, started as a person would.
@@ -180,6 +182,12 @@ def raw(name, profile, url, headless, env):
     return [binary, "--profile", profile, "about:blank"], [binary, "--profile", profile, url]
 
 
+# Targets whose driver doesn't click the widget's checkbox (yet): they get ?auto, like a browser
+# launched with no driver. DOM runtimes can't click at all.
+NO_CLICK = {"jsdom", "happy-dom", "lightpanda-puppeteer", "pydoll-headed", "drissionpage-headed", "botasaurus-headed",
+            "selenium-driverless-headed"}
+
+
 def driver(kind, name, url):
     """The command for a target run through an automation framework or a JavaScript runtime."""
     mjs, py = os.path.join(HERE, "drive.mjs"), os.path.join(HERE, "drive.py")
@@ -255,7 +263,7 @@ def main():
     run = secrets.token_hex(16)
     if argv[:1] == ["manual"]:
         auto = "auto&" if "--auto" in argv else ""
-        print(f"open {BASE}/?{auto}run={run} and click Send results", file=sys.stderr)
+        print(f"open {BASE}/?{auto}run={run} and tick the widget's checkbox", file=sys.stderr)
         print(poll(run, time.time() + float(os.environ.get("TIMEOUT", "1800"))))
         return
     if not argv or argv[0].startswith("-"):
@@ -266,7 +274,9 @@ def main():
     kind, name, *flags = spec
     global SHOT_NAME
     SHOT_NAME = argv[0].replace(":", "-")
-    url = f"{BASE}/?auto&run={run}"
+    # Drivers click the widget's checkbox; a bare browser launch and the targets in NO_CLICK can't.
+    clicking = kind != "raw" and name not in NO_CLICK and os.environ.get("AUTO") != "1"
+    url = f"{BASE}/?run={run}" if clicking else f"{BASE}/?auto&run={run}"
     # A short, per-run temporary directory: Chromium's singleton socket path must fit in 108 bytes,
     # and every profile a framework creates lands here, so removing it cleans the run up.
     tmp = tempfile.mkdtemp(prefix="fpm-", dir="/tmp" if os.path.isdir("/tmp") else None)
@@ -304,6 +314,11 @@ def main():
             time.sleep(2)
             shot("opened")
         print(poll(run, time.time() + TIMEOUT, p))
+        if clicking:
+            # How the driver clicked (drive.mjs, drive.py): its own element click, or by position.
+            with open(log_path, errors="replace") as f:
+                how = [line.split("click: ", 1)[1] for line in f.read().splitlines() if line.startswith("click: ")]
+            print(f"click {argv[0]}: {how[-1] if how else 'not reported'}", file=sys.stderr)
     except (TimeoutError, RuntimeError) as e:
         shot("failed")
         with open(log_path, errors="replace") as f:

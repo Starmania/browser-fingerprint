@@ -109,8 +109,14 @@
         chrome: { frame: chromeFrame },
       },
     });
-    armCheckbox();
   }
+
+  // Focus, visibility and activation, which a click changes: read when the box is ready, before it.
+  const focusState = () => ({
+    has_focus: document.hasFocus(), visibility: document.visibilityState,
+    active_element: document.activeElement?.tagName ?? null,
+    user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
+  });
 
   // Once the checks are done, the checkbox takes the click that sends the results. Only a trusted
   // click counts: a script calling click() or dispatching an event is recorded and ignored.
@@ -151,11 +157,13 @@
       });
     });
     check.disabled = false;
-    send({ type: 'armed' });
+    send({ type: 'armed', focus: focusState() });
   }
 
   addEventListener('message', (e) => {
-    if (e.origin !== parentOrigin || e.data.type !== 'params') return;
+    if (e.origin !== parentOrigin || !['params', 'arm'].includes(e.data.type)) return;
+    // The parent runs its before-click checks, then says when the box may take the click.
+    if (e.data.type === 'arm' && !handshakeOnly) { armCheckbox(); return; }
     if (handshakeOnly) send({ type: 'handshake_done' });
     else run(e.data.page);
   });

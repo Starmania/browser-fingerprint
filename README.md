@@ -212,6 +212,28 @@ and test hosts, so the profile can be published.
 
 The "Against Chrome" table also has a column for each of the two check sets below.
 
+## The widget click
+
+The results leave the page only on a trusted click of the widget's checkbox, which sits in a closed
+shadow root inside the cross-site frame, as a challenge widget's does. A script calling `click()` or
+dispatching an event is counted and ignored. `?auto` in the URL sends the results with no click. The
+session's `click` section records how the click came: pointer or keyboard, pointer type, where on the
+box, how long the button was held, pointer moves in the widget before it, and the time after the box
+was ready. Under `?auto` it holds `{"mode": "auto"}`.
+
+The checks a driver's activity or the click can change run twice. Once the widget is done and before
+the checkbox is enabled, `before_click` gets epsilon's and BotRefund's checks, this page's focus,
+visibility and user activation, and the widget's own (`frame_focus`). After the click, `epsilon` and
+`botrefund` hold the second run, and `after_click` the focus and a second run of the Chrome checks.
+The report lists every field that changed between the two.
+
+In the matrix, each driver clicks the box its own way: its framework's element click first (a
+Playwright locator, Puppeteer's `pierce/`, Selenium's `shadow_root`, nodriver's `select`), then the
+box's position when that can't reach a closed shadow root. `run.log` records which one worked
+(`click=locator`, `click=position`, ...). Bare browser launches, DOM runtimes, and pydoll,
+DrissionPage, botasaurus and selenium-driverless still use `?auto` (`NO_CLICK` in
+`tools/automation/launch.py`).
+
 ## Which engine runs the page
 
 `web/engine.js` tells the engine from what it does, not from the user agent: V8's stack format and

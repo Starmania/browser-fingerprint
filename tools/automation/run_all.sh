@@ -53,8 +53,10 @@ for t in "${TARGETS[@]}"; do
     "${DISPLAY_WRAP[@]}" "$HERE/env.sh" python3 "$HERE/launch.py" "$t" 2>"$OUT/$name.err" | tail -1)
   if [[ "$sid" =~ ^[0-9a-f]{32}$ ]]; then
     curl -s --cacert "${SCRATCH:-.automation}/ca/ca.pem" "$BASE/api/session/$sid" -o "$OUT/$name-session.json"
+    # How a driver clicked the widget's checkbox (launch.py): its own element click, or by position.
+    how=$(sed -n 's/^click [^ ]* //p' "$OUT/$name.err" | tail -1)
     rm -f "$OUT/$name.err"
-    echo "OK   $name $sid"
+    echo "OK   $name $sid${how:+ click=$how}"
   else
     echo "FAIL $name: $(grep -vE '^\s*$' "$OUT/$name.err" | tail -2 | cut -c1-300 | tr '\n' ' ')"
   fi

@@ -173,6 +173,24 @@
     return null;
   }
 
+  // Focus, visibility and activation on this page, which a click changes.
+  const focusState = () => ({
+    has_focus: document.hasFocus(), visibility: document.visibilityState,
+    active_element: document.activeElement?.tagName ?? null,
+    user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
+  });
+
+  // The checks a driver's own activity or the click itself can change run twice: here, once the
+  // widget is done and before its checkbox is enabled, and again when the results are sent. What a
+  // driver injects while it looks for the box, and the focus a click brings, show in the difference.
+  const before = {};
+  async function beforeClick() {
+    status.textContent = 'Running the last checks';
+    before.focus = focusState();
+    before.epsilon = self.epsilonChecks ? await self.epsilonChecks() : null;
+    before.botrefund = self.botrefundChecks ? await self.botrefundChecks() : null;
+  }
+
   // Results leave the browser only with consent: a trusted click on the widget's checkbox, which the
   // frame reports (web/frame.js), or ?auto in the URL for unattended runs.
   const auto = new URLSearchParams(location.search).has('auto');
@@ -224,6 +242,9 @@
       epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
       // One bot-detection product's checks (web/botrefund.js), after epsilon's for the same reason.
       botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
+      // The same checks before the checkbox was enabled, and what changed after (see beforeClick).
+      before_click: before,
+      after_click: { focus: focusState(), chrome_top: self.chromeChecks ? await self.chromeChecks() : null },
       // How the results were allowed out: the widget's checkbox, or ?auto with no click.
       click: auto ? { mode: 'auto' } : { mode: 'click', ...click },
     };
@@ -253,7 +274,8 @@
       timeline.sent = since();
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
-    if (m.type === 'done') whenAllowed().then(() => finish(m.data));
+    if (m.type === 'done') beforeClick().then(() => { iframe.contentWindow.postMessage({ type: 'arm' }, frameOrigin); return whenAllowed(); }).then(() => finish(m.data));
+    if (m.type === 'armed') before.frame_focus = m.focus;
     if (m.type === 'clicked' && !click) { click = m.click; clickedAt = performance.now(); onClicked(); }
   });
 

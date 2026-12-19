@@ -14,6 +14,9 @@
   const figure = (term, value) => el('div', {}, el('dt', { text: term }), el('dd', { text: String(value) }));
   const kind = (n) => (/^(bun|node|deno)-/.test(n) ? 'JS driver' : /^pyu?-/.test(n) ? 'Python driver' : 'run by hand')
     + (/headless|shell/.test(n) ? ', headless' : /headed/.test(n) ? ', headed' : '');
+  // How the results left the page: the widget's checkbox (and how the driver reached it), or ?auto.
+  const clickNote = (c) => (!c.click ? '' : c.click.mode === 'auto' ? ' · no click (?auto)'
+    : ` · clicked${c.clicked_by ? ` by ${c.clicked_by}` : ''}, held ${c.click.held_ms ?? '?'} ms`);
   const checks = (r) => ['network', 'page', 'Chrome features', r.has_epsilon && 'epsilonscan.to', r.has_botrefund && 'BotRefund'].filter(Boolean).join(', ');
 
   fetch('/api/results').then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'No results.json yet: run tools/results_site.py.' : `HTTP ${r.status}`); return r.json(); })
@@ -105,7 +108,7 @@
           el('td', { class: 'num', text: String(c.rank) }),
           el('th', { scope: 'row' },
             el('a', { href: `/runs/${encodeURIComponent(r.name)}/${encodeURIComponent(c.name)}`, text: c.name }),
-            el('small', { text: kind(c.name) + (c.artifacts.length ? ` · ${c.artifacts.join(', ')}` : '') })),
+            el('small', { text: kind(c.name) + (c.artifacts.length ? ` · ${c.artifacts.join(', ')}` : '') + clickNote(c) })),
           el('td', { class: c.caught.length ? 'differs' : 'clean' }, c.caught.length ? el('ul', { class: 'caught' }, c.caught.map((x) => el('li', { text: x }))) : (t === 1 && c.name === 'chrome' ? 'the reference' : 'not caught')),
           el('td', { class: 'num' }, el('span', { class: 'meter', style: `--w:${Math.min(100, c.differences * 2)}%` }), String(c.differences)),
           el('td', {}, findings(c, r)),

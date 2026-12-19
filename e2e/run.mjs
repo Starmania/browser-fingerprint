@@ -74,6 +74,11 @@ for (const [name, type] of Object.entries(browsers)) {
   const rt = c.resource_timing;
   check(typeof rt?.navigation?.load_ms === 'number' && typeof rt?.request_lead_ms === 'number', `resource_timing load_ms ${rt?.navigation?.load_ms}, request_lead_ms ${rt?.request_lead_ms}`);
   check(c.click?.mode === 'auto', `?auto run records no click: ${JSON.stringify(c.click)}`);
+  // The checks a click can change run before it and again after (web/run.js).
+  check(typeof c.before_click?.epsilon === 'object' && typeof c.before_click?.botrefund === 'object' && typeof c.before_click?.focus?.has_focus === 'boolean'
+    && typeof c.before_click?.frame_focus?.has_focus === 'boolean', `before-click checks stored: ${Object.keys(c.before_click || {})}`);
+  check(typeof c.after_click?.focus?.has_focus === 'boolean' && c.after_click?.chrome_top != null, `after-click checks stored: ${Object.keys(c.after_click || {})}`);
+  check(await p.locator('#click-diff').isVisible(), 'report shows the before and after section');
 
   // Without ?auto, only a trusted click on the widget's checkbox sends the results. The checkbox is
   // in a closed shadow root, which Playwright's locators can't enter, so it clicks by position.

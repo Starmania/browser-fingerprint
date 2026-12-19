@@ -25,6 +25,11 @@
     <p class="lead">The differences the run's ranking counted for this client, with both values. The sections below compare with the published baseline instead, so they can show more, or less.</p>
     <div id="found-body"></div>
   </section>
+  <section id="click-diff" hidden>
+    <h2>Before and after the click</h2>
+    <p class="lead">Some checks run twice: once the widget is done and before its checkbox is enabled, and again when the results are sent, after the click. What a driver injects while it looks for the checkbox, and the focus a click brings, show here. Under <code>?auto</code> nothing is clicked in between, so this shows what time alone changes.</p>
+    <div id="click-diff-body"></div>
+  </section>
   <section id="order">
     <h2>Header order, by kind of request</h2>
     <p class="lead">Each column is one kind of request, top to bottom in the order your browser sent its headers. A line follows one header across columns. Lines that cross show where the browser reorders them.</p>

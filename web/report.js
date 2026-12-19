@@ -426,6 +426,49 @@
     probeHost.append(d);
   }
 
+  // The checks run before the click and again after it (web/run.js), side by side where they differ.
+  {
+    const flat = (v, p = '', out = {}) => {
+      if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
+        for (const [k, x] of Object.entries(v)) flat(x, p ? `${p}.${k}` : k, out);
+      } else out[p] = v;
+      return out;
+    };
+    // Run times, and the engine timings BotRefund measures, move on every run.
+    const noisy = (k) => /(^|\.)elapsed_ms$/.test(k) || /^botrefund\.engine\./.test(k);
+    const b = client.before_click;
+    const pairs = b ? [
+      ['Focus on this page', b.focus, client.after_click?.focus],
+      ['epsilonscan.to', b.epsilon, client.epsilon],
+      ['BotRefund', b.botrefund, client.botrefund],
+      ['Chrome checks (this page, at load and after)', client.chrome?.top, client.after_click?.chrome_top],
+    ] : [];
+    const rows = [];
+    for (const [where, x, y] of pairs) {
+      if (!x || !y) continue;
+      const fx = flat(x), fy = flat(y);
+      for (const k of [...new Set([...Object.keys(fx), ...Object.keys(fy)])].sort()) {
+        if (noisy(`${where === 'BotRefund' ? 'botrefund.' : ''}${k}`)) continue;
+        if (JSON.stringify(fx[k]) !== JSON.stringify(fy[k])) rows.push([where, k, fx[k], fy[k]]);
+      }
+    }
+    if (b) {
+      const host = document.getElementById('click-diff-body');
+      const ff = b.frame_focus;
+      host.append(el('p', { className: 'compare-summary' },
+        el('strong', { textContent: rows.length ? `${rows.length} field${rows.length === 1 ? '' : 's'} changed.` : 'Nothing changed.' }),
+        ff ? ` In the widget, when the checkbox became ready: ${ff.has_focus ? 'focused' : 'not focused'}, ${ff.visibility}${ff.user_activation ? `, ${ff.user_activation.has_been_active ? 'already activated' : 'never activated'}` : ''}.` : ''));
+      if (rows.length) {
+        const show = (v) => (v === undefined ? 'missing' : brief(v));
+        host.append(el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
+          el('thead', {}, el('tr', {}, ...['Check', 'Field', 'Before', 'After'].map((t) => el('th', { scope: 'col', textContent: t })))),
+          el('tbody', {}, ...rows.map(([w, k, x, y]) => el('tr', {}, el('th', { scope: 'row', textContent: w }), el('td', { className: 'what', textContent: k }),
+            el('td', { textContent: show(x) }), el('td', { className: 'differs', textContent: show(y) })))))));
+      }
+      document.getElementById('click-diff').hidden = false;
+    }
+  }
+
   // A saved client opened from its run: what the run's ranking found against that run's own plain
   // Chrome, with both values, each linked to where the page shows it.
   const { from, client: name } = document.body.dataset;

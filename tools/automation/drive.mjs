@@ -27,17 +27,61 @@ const main = async (name, dir) => {
   return m.default ?? m;
 };
 
+// The results go out on a click of the widget's checkbox, which sits in a closed shadow root inside
+// a cross-site frame (web/frame.js). Each tool first tries its own way to click an element there,
+// then clicks the box's position, as a script facing a challenge widget would. Which one worked is
+// a finding, written to the log as "click: <how>" for launch.py. ?auto in the URL skips the click.
+const WIDGET = 'iframe[title="Browser checks"]';
+// The box: 9 px from the frame's left, 20.5 px from its top, 24 px square (web/style.css).
+const BOX = { x: 9 + 12, y: 20.5 + 12 };
+const clicks = !new URL(url).searchParams.has('auto');
+const armed = (page) => page.waitForFunction(() => /Tick/.test(document.getElementById('status')?.textContent || ''), { timeout: 120000 });
+
+async function clickPlaywright(p) {
+  await p.waitForFunction(() => /Tick/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 120000 });
+  try {
+    await p.frameLocator(WIDGET).locator('#check').click({ timeout: 5000 });
+    return 'locator';
+  } catch {
+    const f = await p.locator(WIDGET).boundingBox();
+    await p.mouse.click(f.x + BOX.x, f.y + BOX.y);
+    return 'position';
+  }
+}
+
+async function clickPuppeteer(p) {
+  await armed(p);
+  const frame = p.frames().find((f) => f.url().includes('/iframe.html') && !f.url().includes('handshake'));
+  try {
+    const el = await frame.waitForSelector('pierce/#check', { timeout: 5000 });
+    await el.click();
+    return 'pierce';
+  } catch {
+    const f = await (await p.$(WIDGET)).boundingBox();
+    await p.mouse.click(f.x + BOX.x, f.y + BOX.y);
+    return 'position';
+  }
+}
+
+async function click(page, how) {
+  if (!clicks) return;
+  try { console.log(`click: ${await how(page)}`); } catch (e) { console.log(`click: failed ${String(e).split('\n')[0]}`); }
+}
+
 async function viaPlaywright(name, type, launch, context = {}) {
   const pw = await pkg(name);
   const b = await pw[type].launch(launch);
   const p = await (await b.newContext({ ignoreHTTPSErrors: true, ...context })).newPage();
   await p.goto(url);
+  await click(p, clickPlaywright);
 }
 
 async function viaPuppeteer(puppeteer, launch) {
   const b = await puppeteer.launch({ acceptInsecureCerts: true, ...launch });
-  const [p] = await b.pages();
-  await (p ?? (await b.newPage())).goto(url);
+  const [first] = await b.pages();
+  const p = first ?? (await b.newPage());
+  await p.goto(url);
+  await click(p, clickPuppeteer);
   return b;
 }
 
@@ -75,12 +119,15 @@ const targets = {
     // It starts its own Xvfb unless told not to; the runner already provides a display.
     const { page } = await connect({ headless: false, disableXvfb: true, customConfig: { chromePath: env.CHROME_BIN } });
     await page.goto(url);
+    await click(page, clickPuppeteer);
   },
   'undetected-browser-headed': async () => {
     const Undetectable = await main('undetected-browser', 'pup-undetected');
     const puppeteer = await main('puppeteer');
     const b = await new Undetectable(await puppeteer.launch({ executablePath: env.CHROME_BIN, headless: false, acceptInsecureCerts: true, args: noSandbox })).getBrowser();
-    await (await b.newPage()).goto(url);
+    const page = await b.newPage();
+    await page.goto(url);
+    await click(page, clickPuppeteer);
   },
 
   // Lightpanda: its own engine, driven over CDP like Chrome.

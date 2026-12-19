@@ -1,5 +1,7 @@
 """Python automation frameworks, run the way drive.mjs runs the JavaScript ones: open the page with the
-framework's defaults and keep it open, while launch.py waits for the results through the ?run= tag.
+framework's defaults, click the widget's checkbox, and keep it open, while launch.py waits for the
+results through the ?run= tag. pydoll, DrissionPage, botasaurus and selenium-driverless don't click
+yet: launch.py gives them ?auto.
 
 No target passes --ignore-certificate-errors: Chrome shows an "unsupported command-line flag" bar
 for it, which shortens the viewport. launch.py makes Chrome trust the test CA instead (see there);
@@ -26,6 +28,88 @@ def forever():
         time.sleep(3600)
 
 
+# The results go out on a click of the widget's checkbox, in a closed shadow root inside a cross-site
+# frame (web/frame.js). Each framework first tries its own way to click an element there, then
+# clicks the box's position. Which one worked is written to the log as "click: <how>" for launch.py.
+# ?auto in the URL skips the click.
+WIDGET = 'iframe[title="Browser checks"]'
+BOX = (9 + 12, 20.5 + 12)  # the box's centre in the frame: 9 px left, 20.5 px down, 24 px square
+ARMED = "return /Tick/.test(document.getElementById('status')?.textContent || '')"
+
+
+def clicks(url):
+    return "auto" not in url.split("?", 1)[-1].split("&")
+
+
+def report(how):
+    print(f"click: {how}", flush=True)
+
+
+def selenium_click(d, url):
+    """Selenium and the frameworks built on it: the element's shadow_root, else an offset click."""
+    if not clicks(url):
+        return
+    from selenium.webdriver.common.action_chains import ActionChains
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    try:
+        WebDriverWait(d, 120).until(lambda d: d.execute_script(ARMED))
+        frame = d.find_element(By.CSS_SELECTOR, WIDGET)
+        try:
+            d.switch_to.frame(frame)
+            d.find_element(By.ID, "widget-host").shadow_root.find_element(By.CSS_SELECTOR, "#check").click()
+            report("shadow_root")
+        except Exception:
+            d.switch_to.default_content()
+            # Offsets count from the element's centre; the frame is 300 by 65.
+            ActionChains(d).move_to_element_with_offset(frame, BOX[0] - 150, BOX[1] - 32.5).click().perform()
+            report("position")
+        finally:
+            d.switch_to.default_content()
+    except Exception as e:
+        report(f"failed {type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}")
+
+
+def playwright_click(page, url):
+    """Playwright for Python (camoufox, undetected-playwright): a locator, else the mouse."""
+    if not clicks(url):
+        return
+    try:
+        page.wait_for_function(ARMED.replace("return ", "() => "), timeout=120000)
+        try:
+            page.frame_locator(WIDGET).locator("#check").click(timeout=5000)
+            report("locator")
+        except Exception:
+            f = page.locator(WIDGET).bounding_box()
+            page.mouse.click(f["x"] + BOX[0], f["y"] + BOX[1])
+            report("position")
+    except Exception as e:
+        report(f"failed {type(e).__name__}: {e}")
+
+
+async def nodriver_click(tab, url):
+    """nodriver and zendriver: their own element search, else a click at the box's position."""
+    if not clicks(url):
+        return
+    try:
+        for _ in range(240):
+            if await tab.evaluate(ARMED.replace("return ", "")):
+                break
+            await asyncio.sleep(0.5)
+        try:
+            el = await tab.select("#check", timeout=5)
+            await el.click()
+            report("select")
+        except Exception:
+            pos = await tab.evaluate(f"(() => {{ const r = document.querySelector('{WIDGET}').getBoundingClientRect(); return r.x + ',' + r.y; }})()")
+            x, y = (float(v) for v in str(pos).split(","))
+            await tab.mouse_click(x + BOX[0], y + BOX[1])
+            report("position")
+    except Exception as e:
+        report(f"failed {type(e).__name__}: {e}")
+
+
 async def forever_async():
     await asyncio.Event().wait()
 
@@ -40,7 +124,9 @@ def selenium_chrome(url, headless):
         o.add_argument(a)
     if headless:
         o.add_argument("--headless=new")
-    webdriver.Chrome(options=o).get(url)
+    d = webdriver.Chrome(options=o)
+    d.get(url)
+    selenium_click(d, url)
     forever()
 
 
@@ -59,7 +145,9 @@ def selenium_firefox(url, headless):
     o.accept_insecure_certs = True
     if headless:
         o.add_argument("-headless")
-    webdriver.Firefox(options=o, service=gecko_service()).get(url)
+    d = webdriver.Firefox(options=o, service=gecko_service())
+    d.get(url)
+    selenium_click(d, url)
     forever()
 
 
@@ -67,7 +155,9 @@ def undetected_chromedriver(url):
     import undetected_chromedriver as uc
 
     o = uc.ChromeOptions()
-    uc.Chrome(options=o, browser_executable_path=CHROME, no_sandbox=bool(NO_SANDBOX), headless=False).get(url)
+    d = uc.Chrome(options=o, browser_executable_path=CHROME, no_sandbox=bool(NO_SANDBOX), headless=False)
+    d.get(url)
+    selenium_click(d, url)
     forever()
 
 
@@ -77,7 +167,8 @@ def nodriver_like(module, url):
 
     async def go():
         b = await nd.start(browser_executable_path=CHROME, sandbox=not NO_SANDBOX, headless=False)
-        await b.get(url)
+        tab = await b.get(url)
+        await nodriver_click(tab, url)
         await forever_async()
 
     asyncio.run(go())
@@ -88,6 +179,7 @@ def seleniumbase_uc(url):
 
     with SB(uc=True, binary_location=CHROME, headed=True) as sb:
         sb.uc_open_with_reconnect(url)
+        selenium_click(sb.driver, url)
         forever()
 
 
@@ -95,7 +187,9 @@ def camoufox(url, headless):
     from camoufox.sync_api import Camoufox
 
     with Camoufox(headless=headless) as b:
-        b.new_context(ignore_https_errors=True).new_page().goto(url)
+        page = b.new_context(ignore_https_errors=True).new_page()
+        page.goto(url)
+        playwright_click(page, url)
         forever()
 
 
@@ -141,7 +235,9 @@ def undetected_playwright(url):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME, headless=False)
         context = Tarnished.apply_stealth(b.new_context(ignore_https_errors=True))
-        context.new_page().goto(url)
+        page = context.new_page()
+        page.goto(url)
+        playwright_click(page, url)
         forever()
 
 
@@ -156,7 +252,9 @@ def undetected_geckodriver(url):
     # It patches a copy of a Firefox installation, by default /usr/lib/firefox, made once into
     # ~/.cache/undetected_firefox and reused after, whichever Firefox it came from. Copy it fresh.
     shutil.rmtree(os.path.expanduser("~/.cache/undetected_firefox"), ignore_errors=True)
-    Firefox(options=o, service=gecko_service(), lookup_path=os.path.dirname(FIREFOX)).get(url)
+    d = Firefox(options=o, service=gecko_service(), lookup_path=os.path.dirname(FIREFOX))
+    d.get(url)
+    selenium_click(d, url)
     forever()
 
 
