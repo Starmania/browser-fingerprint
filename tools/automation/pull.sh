@@ -15,7 +15,12 @@ VERSIONS=$SCRATCH/versions.txt
 
 ok() { echo "OK   $1${2:+ $2}"; echo "$1 ${2:-}" >>"$VERSIONS"; }
 fail() { echo "FAIL $1: $2"; }
-get() { curl -fsSL --retry 3 -o "$2" "$1"; }
+# A transfer cut midway (curl's --retry doesn't cover it) resumes where it stopped, up to five times.
+get() {
+  local i
+  for i in 1 2 3 4 5; do curl -fsSL --retry 3 -C - -o "$2" "$1" && return 0; done
+  return 1
+}
 
 # The newest package in an apt repository's Packages index, as "version filename".
 apt_latest() {
