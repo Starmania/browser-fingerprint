@@ -31,9 +31,10 @@ Open <https://localhost:8443/>. The certificates are self-signed, so accept the 
 `https://localhost:8443` and `https://127.0.0.1:8443`. The second one is the test's cross-site host,
 and the cross-site requests fail until it is accepted.
 
-The page runs its checks for a few seconds, then waits for a click on **Send results** before it
-saves anything and moves to a report at `/report/<id>`. Add `?auto` to the URL (`/?auto`) to send
-without the click, as the automation and e2e scripts do.
+The page runs its checks for a few seconds, then waits for a tick of the widget's **Verify you are
+human** checkbox before it saves anything and moves to a report at `/report/<id>` (see
+[The widget click](#the-widget-click)). Add `?auto` to the URL (`/?auto`) to send without the click,
+as the e2e scripts and bare browser launches do.
 
 ## API
 
