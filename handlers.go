@@ -61,7 +61,7 @@ var baselines = func() []Baseline {
 var clientSections = map[string]bool{
 	"engine": true, "transport": true, "browser": true, "timeline": true, "challenge_page_timeline": true,
 	"intervals": true, "orchestrator": true, "interaction": true, "resource_timing": true, "second": true,
-	"probes": true, "provenance": true, "gate": true, "chrome": true, "epsilon": true, "botrefund": true, "partition": true,
+	"probes": true, "provenance": true, "gate": true, "click": true, "chrome": true, "epsilon": true, "botrefund": true, "partition": true,
 }
 
 const maxClientBody = 2 << 20

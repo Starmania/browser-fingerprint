@@ -173,20 +173,20 @@
     return null;
   }
 
-  // Results leave the browser only with consent: a click on the button, or ?auto in the URL for
-  // unattended runs.
+  // Results leave the browser only with consent: a trusted click on the widget's checkbox, which the
+  // frame reports (web/frame.js), or ?auto in the URL for unattended runs.
   const auto = new URLSearchParams(location.search).has('auto');
   let clickedAt = -Infinity;
+  let click = null;
+  let onClicked;
+  const clicked = new Promise((resolve) => { onClicked = resolve; });
   function whenAllowed() {
     if (auto) return Promise.resolve();
-    const button = document.getElementById('send');
     const note = document.createElement('small');
     note.className = 'auto-note';
     note.append('Add ', Object.assign(document.createElement('code'), { textContent: '?auto' }), ' to the URL to send results without this click.');
-    status.replaceChildren('Checks finished. Nothing has been saved yet.', note);
-    button.hidden = false;
-    button.focus();
-    return new Promise((resolve) => button.addEventListener('click', () => { clickedAt = performance.now(); button.disabled = true; resolve(); }, { once: true }));
+    status.replaceChildren('Checks finished. Nothing has been saved yet. Tick “Verify you are human” to send them.', note);
+    return clicked;
   }
 
   // A navigation made while the click's transient activation lasts carries Sec-Fetch-User: ?1, which
@@ -224,6 +224,8 @@
       epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
       // One bot-detection product's checks (web/botrefund.js), after epsilon's for the same reason.
       botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
+      // How the results were allowed out: the widget's checkbox, or ?auto with no click.
+      click: auto ? { mode: 'auto' } : { mode: 'click', ...click },
     };
     delete body.navigation;
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -252,6 +254,7 @@
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
     if (m.type === 'done') whenAllowed().then(() => finish(m.data));
+    if (m.type === 'clicked' && !click) { click = m.click; clickedAt = performance.now(); onClicked(); }
   });
 
   timeline.render_start = since();

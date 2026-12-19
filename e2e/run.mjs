@@ -73,6 +73,28 @@ for (const [name, type] of Object.entries(browsers)) {
   check(challengeOk, `challenge_page_timeline ${JSON.stringify(c.challenge_page_timeline)}`);
   const rt = c.resource_timing;
   check(typeof rt?.navigation?.load_ms === 'number' && typeof rt?.request_lead_ms === 'number', `resource_timing load_ms ${rt?.navigation?.load_ms}, request_lead_ms ${rt?.request_lead_ms}`);
+  check(c.click?.mode === 'auto', `?auto run records no click: ${JSON.stringify(c.click)}`);
+
+  // Without ?auto, only a trusted click on the widget's checkbox sends the results. The checkbox is
+  // in a closed shadow root, which Playwright's locators can't enter, so it clicks by position.
+  {
+    const q = await ctx.newPage();
+    await q.goto(`${BASE}/`);
+    const widget = q.frameLocator('iframe[title="Browser checks"]');
+    await q.waitForFunction(() => /Tick/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    const reachable = await widget.locator('#check').count();
+    check(reachable === 0, `a locator can't reach the checkbox in its closed shadow root (found ${reachable})`);
+    const frame = await q.locator('iframe[title="Browser checks"]').boundingBox();
+    // The box sits 9 px from the frame's left and 20.5 px from its top (web/style.css), 24 px square.
+    await q.mouse.move(frame.x + 150, frame.y + 50);
+    await q.mouse.click(frame.x + 9 + 12, frame.y + 20.5 + 12);
+    await q.waitForURL('**/report/*', { timeout: 60000 });
+    const cs = await (await ctx.request.get(`${BASE}/api/session/${q.url().split('/').pop()}`)).json();
+    const k = cs.client.click;
+    check(k?.mode === 'click' && k.via === 'pointer' && k.pointer_type === 'mouse' && k.untrusted_before === 0, `clicked run records the click: ${JSON.stringify(k)}`);
+    check(k?.at?.[0] > 0 && k.at[0] < 24 && k.at[1] > 0 && k.at[1] < 24 && k.moves_before > 0, `click inside the box, after a move: at ${k?.at}, ${k?.moves_before} moves`);
+    await q.close();
+  }
   if (out) {
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(`${out}/${name}-session.json`, JSON.stringify(s, null, 1));

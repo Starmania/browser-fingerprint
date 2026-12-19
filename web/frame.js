@@ -9,6 +9,21 @@
   // The second widget, rendered the way a challenge page's orchestrator renders one, only plays the
   // handshake: its timestamps are all the run page measures from it.
   const handshakeOnly = new URLSearchParams(location.search).has('handshake');
+
+  // The checkbox lives in a closed shadow root, as a challenge widget's does: a page script can't
+  // reach it, so an automation tool has to find its own way in, or click by position.
+  const root = document.getElementById('widget-host').attachShadow({ mode: 'closed' });
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '/static/style.css';
+  const box = document.createElement('label');
+  box.id = 'box';
+  const check = document.createElement('input');
+  check.id = 'check';
+  check.type = 'checkbox';
+  check.disabled = true;
+  box.append(check, Object.assign(document.createElement('span'), { textContent: 'Verify you are human' }));
+  root.append(sheet, box);
   send({ type: 'init' });
 
   // The storage partitioning check: a frame back on the main site, nested in this one (web/partition.js).
@@ -64,7 +79,7 @@
     const pending_ms = Math.round(performance.now() - pendingBegan);
 
     const chromeFrame = self.chromeChecks ? await self.chromeChecks() : null;
-    const label = document.getElementById('box').getBoundingClientRect();
+    const label = box.getBoundingClientRect();
     // This frame's own document fetch, which is the navigation cfsolve's resource_timing describes.
     const nav = performance.getEntriesByType('navigation')[0];
     send({
@@ -94,6 +109,49 @@
         chrome: { frame: chromeFrame },
       },
     });
+    armCheckbox();
+  }
+
+  // Once the checks are done, the checkbox takes the click that sends the results. Only a trusted
+  // click counts: a script calling click() or dispatching an event is recorded and ignored.
+  function armCheckbox() {
+    const armedAt = performance.now();
+    let moves = 0;
+    let down = null;
+    let untrusted = 0;
+    const onMove = (e) => { if (e.isTrusted) moves++; };
+    addEventListener('pointermove', onMove, { passive: true });
+    check.addEventListener('pointerdown', (e) => { if (e.isTrusted) down = { at: performance.now(), x: e.clientX, y: e.clientY, type: e.pointerType }; });
+    check.addEventListener('click', (e) => {
+      if (!e.isTrusted) {
+        untrusted++;
+        e.preventDefault();
+        return;
+      }
+      const now = performance.now();
+      const r = check.getBoundingClientRect();
+      // A click with no pointer before it came from the keyboard (Space on the focused box).
+      const pointer = down && now - down.at < 2000;
+      check.disabled = true;
+      removeEventListener('pointermove', onMove);
+      send({
+        type: 'clicked',
+        click: {
+          via: pointer ? 'pointer' : 'keyboard',
+          pointer_type: pointer ? down.type : null,
+          // Where on the box, from its top left corner, in CSS pixels.
+          at: pointer ? [Math.round((e.clientX - r.x) * 10) / 10, Math.round((e.clientY - r.y) * 10) / 10] : null,
+          box: [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10],
+          held_ms: pointer ? Math.round(now - down.at) : null,
+          moves_before: moves,
+          untrusted_before: untrusted,
+          ms_after_armed: Math.round(now - armedAt),
+          ms_after_load: Math.round(now),
+        },
+      });
+    });
+    check.disabled = false;
+    send({ type: 'armed' });
   }
 
   addEventListener('message', (e) => {
