@@ -13,11 +13,12 @@
     return e;
   };
 
-  // The Chrome baseline to compare against: ?baseline=<name>, else the one for this platform, mobile
-  // or desktop. Every baseline is Chrome, whatever browser visits.
-  const closest = (list, ua) => {
+  // The baseline to compare against: ?baseline=<name>, else one of the same engine (as the page's own
+  // checks found it, not as the user agent says) and the same platform, mobile or desktop.
+  const closest = (list, ua, engine) => {
     const mobile = /Mobile|Android|iPhone|iPad/.test(ua);
-    return list.find((b) => b.mobile === mobile) ?? list[0];
+    return list.find((b) => b.engine === engine && b.mobile === mobile) ?? list.find((b) => b.engine === engine)
+      ?? list.find((b) => b.mobile === mobile) ?? list[0];
   };
   let data, reference, baselines, baseline;
   try {
@@ -26,7 +27,7 @@
       fetch('/api/references').then((r) => r.json()),
     ]);
     const asked = new URLSearchParams(location.search).get('baseline');
-    baseline = baselines.find((b) => b.name === asked) ?? closest(baselines, data.user_agent ?? '');
+    baseline = baselines.find((b) => b.name === asked) ?? closest(baselines, data.user_agent ?? '', data.client?.engine);
     reference = await fetch(`/api/reference/${encodeURIComponent(baseline.name)}`).then((r) => r.json());
   } catch {
     document.getElementById('ja4').textContent = 'This report could not be loaded';
@@ -227,6 +228,9 @@
   const SAME = 'Same measure', OURS = 'Our version', NONE = 'Not available';
   const FIELDS = [
     ['engine', 'Browser engine', SAME],
+    ['gate.claimed', 'Engine the user agent claims', SAME, 'From the user agent alone. Every browser on iOS is WebKit.'],
+    ['gate.agrees', 'Engine checks agree with the user agent', SAME, 'False means the user agent names another engine than the one running the page.'],
+    ['gate.marks', 'Engine marks', SAME, 'What the engine itself does: V8 stack and error wording, Gecko and WebKit properties. Chrome-only checks run only on Chromium.'],
     ['transport.profile', 'Closest emulation name', OURS],
     ['transport.platform', 'Platform', SAME],
     ['browser.inner_width', 'Window width', SAME],
@@ -355,7 +359,8 @@
   for (const [path, label, how, note] of FIELDS) {
     const yours = get(client, path);
     const theirs = get(reference, path);
-    const differs = how !== NONE && JSON.stringify(yours) !== JSON.stringify(theirs);
+    // A field the baseline never measured (an older capture, or a check of another engine) isn't a difference.
+    const differs = how !== NONE && theirs !== undefined && JSON.stringify(yours) !== JSON.stringify(theirs);
     const full = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v, null, 1) : null);
     const cell = (v) => {
       const pretty = full(v);

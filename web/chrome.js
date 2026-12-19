@@ -167,6 +167,9 @@
   }
 
   self.chromeChecks = async () => {
+    // These compare with Google Chrome, so they only mean something on Chromium.
+    const gate = self.fpEngine?.();
+    if (gate && gate.engine !== 'chromium') return { skipped: 'not chromium', engine: gate.engine };
     const started = performance.now();
     const out = {};
     const parts = { permissions, plugins, chrome_object: chromeObject, devtools, widevine, voices, apis };

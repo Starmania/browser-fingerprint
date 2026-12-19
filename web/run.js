@@ -140,7 +140,10 @@
     return { orch, timeline: t };
   }
 
+  // The engine from web/engine.js, which reads what the engine does. Without it, the older test.
   function engine() {
+    const gate = self.fpEngine?.();
+    if (gate && gate.engine !== 'unknown') return gate.engine;
     // V8 has its own wording for this error. A Gecko-only CSS property separates the other two.
     let message = '';
     try { String.fromCodePoint(-1); } catch (e) { message = e.message; }
@@ -206,6 +209,8 @@
     orch.callback_ms = Math.round(performance.now() - callbackBegan);
     const body = {
       engine: engine(),
+      // What the engine checks found, and what the user agent claims (web/engine.js).
+      gate: self.fpEngine ? self.fpEngine() : null,
       transport: { profile: emulationName(), platform: platformName() },
       browser: { inner_width: innerWidth, inner_height: innerHeight, challenge_page: null },
       timeline,

@@ -212,10 +212,24 @@ and test hosts, so the profile can be published.
 
 The "Against Chrome" table also has a column for each of the two check sets below.
 
+## Which engine runs the page
+
+`web/engine.js` tells the engine from what it does, not from the user agent: V8's stack format and
+error wording, and Gecko and WebKit properties. The session's `gate` section holds the engine it
+found, the engine the user agent claims, whether they agree, and the marks it saw. `engine` is that
+same engine. The report compares a visit with a baseline of its engine, and fields its baseline
+never measured aren't counted as differences.
+
+Checks written for Chrome run only when the engine is Chromium. Elsewhere `chrome.top` and
+`chrome.frame` hold `{"skipped": "not chromium"}`. The site and product replicas below always run,
+because the sites they copy decide from the user agent's claims, and a browser that claims to be
+Chrome on another engine is what they catch.
+
 ## Chrome-specific checks
 
 `web/chrome.js` runs on the top-level page and again in the cross-site frame, because a third-party
-context changes several answers. The results are stored in the session's `chrome` section:
+context changes several answers. It runs only on Chromium (see above). The results are stored in
+the session's `chrome` section:
 
 - **Permissions:** about 30 permission names queried, plus `Notification.permission`.
 - **PDF and plugins:** `pdfViewerEnabled`, `navigator.plugins` and `mimeTypes`, and whether their

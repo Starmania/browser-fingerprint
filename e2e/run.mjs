@@ -50,6 +50,14 @@ for (const [name, type] of Object.entries(browsers)) {
   }
   const c = s.client;
   for (const section of ['engine', 'browser', 'timeline', 'challenge_page_timeline', 'intervals', 'orchestrator', 'interaction', 'resource_timing', 'second']) check(c[section] != null, `client section ${section}`);
+  // The engine gate (web/engine.js): every engine runs the shared checks, only Chromium the Chrome ones.
+  const engine = { chromium: 'chromium', firefox: 'gecko', webkit: 'webkit' }[name];
+  check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
+  for (const section of ['partition', 'epsilon', 'botrefund']) check(c[section] != null && typeof c[section] === 'object', `all engines: ${section}`);
+  for (const ctx of ['top', 'frame']) {
+    const ch = c.chrome?.[ctx];
+    check(engine === 'chromium' ? ch?.permissions != null && !ch.skipped : ch?.skipped === 'not chromium', `chrome checks (${ctx}) ${engine === 'chromium' ? 'ran' : 'skipped'}: ${JSON.stringify(ch)?.slice(0, 80)}`);
+  }
   const missing = FAMILIES.filter((f) => !(f in (c.second?.durations || {})));
   check(missing.length === 0, `all ${FAMILIES.length} duration families present ${missing}`);
   const failed = Object.entries(c.probes || {}).filter(([, v]) => v?.failed);
