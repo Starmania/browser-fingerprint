@@ -49,7 +49,7 @@ func TestSavedRunsOpenAsReports(t *testing.T) {
 	}
 
 	w := get("/runs/2026-01-01-test/chrome")
-	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/report/0123456789abcdef0123456789abcdef?from=2026-01-01-test" {
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/report/0123456789abcdef0123456789abcdef?from=2026-01-01-test&client=chrome" {
 		t.Fatalf("open a client: %d %q", w.Code, w.Header().Get("Location"))
 	}
 	if w := get(w.Header().Get("Location")); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `href="/runs/2026-01-01-test"`) {

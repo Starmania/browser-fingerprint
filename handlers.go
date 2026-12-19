@@ -280,12 +280,15 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	// Reports hold visitor-supplied values and may be shared by link, so nothing but this site's own
 	// files may run. The page only ever writes those values with textContent.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-	// A saved capture opened from /runs links back to its run.
-	from := r.URL.Query().Get("from")
+	// A saved capture opened from /runs links back to its run, and shows what the run found.
+	from, client := r.URL.Query().Get("from"), r.URL.Query().Get("client")
 	if !captureName.MatchString(from) {
 		from = ""
 	}
-	a.render(w, "report.html", map[string]any{"SID": sid, "From": from})
+	if from == "" || !captureName.MatchString(client) {
+		client = ""
+	}
+	a.render(w, "report.html", map[string]any{"SID": sid, "From": from, "Client": client})
 }
 
 func (a *App) docs(w http.ResponseWriter, _ *http.Request) {

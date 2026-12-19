@@ -76,7 +76,7 @@ func (a *App) captureReport(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unreadable session: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/report/"+v.ID+"?from="+run, http.StatusSeeOther)
+	http.Redirect(w, r, "/report/"+v.ID+"?from="+run+"&client="+client, http.StatusSeeOther)
 }
 
 // Load puts a saved session (what /api/session served) back in the store under its own id, or

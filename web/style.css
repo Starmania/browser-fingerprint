@@ -104,7 +104,15 @@ table.facts { border-collapse: collapse; width: 100%; min-width: 46rem; font-siz
 .facts tbody th code { display: block; color: var(--soft); font-size: .78rem; overflow-wrap: anywhere; }
 .facts tbody th small { display: block; max-width: 24rem; color: var(--soft); }
 .facts td { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; max-width: 24rem; }
-.facts td.differs { color: var(--mark); }
+.facts td.differs { color: var(--mark); font-weight: 600; }
+.facts tr.diff > th { box-shadow: inset 3px 0 var(--mark); padding-left: .6rem; }
+.facts.only-diff tbody tr:not(.diff) { display: none; }
+.check { white-space: nowrap; font-size: .92rem; }
+#found { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+#found ul.caught { margin: 0 0 .75rem; padding-left: 1.2rem; color: var(--mark); font-weight: 600; }
+table.facts.found { min-width: 36rem; }
+.facts.found td.what { font-family: var(--sans); font-size: .9rem; }
+.facts.found td:empty::before { content: "—"; color: var(--soft); }
 .facts td pre { max-height: 16rem; color: var(--ink); }
 .how { font-family: var(--sans); white-space: nowrap; }
 .how.same { font-weight: 600; }
@@ -168,8 +176,9 @@ footer p { max-width: 44rem; margin: 0; }
 .runs .facts td summary { color: var(--soft); }
 .runs .findings { margin-top: .5rem; min-width: 30rem; font-size: .85rem; }
 .runs .findings ul { margin: 0; padding-left: 1rem; }
-.runs .findings dd.differs, .runs .verdict.differs { color: var(--mark); }
-.runs .verdict { margin: 0 0 .25rem; font-weight: 600; }
+.runs .findings dd.differs { padding-left: .5rem; box-shadow: inset 2px 0 var(--mark); }
+.runs .findings dd.differs li { color: var(--ink); }
+.runs .facts td details > .meta { margin: .35rem 0; }
 .runs .runs-table th code { display: inline; margin-left: .5rem; }
 .check-grid th.cell, .check-grid td.cell { text-align: center; font-family: var(--sans); white-space: nowrap; padding-left: .5rem; padding-right: .5rem; }
 .check-grid td.cell.ok { color: var(--f4); }

@@ -6,7 +6,7 @@
 <title>Browser fingerprint report</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="report" data-sid="{{.SID}}">
+<body class="report" data-sid="{{.SID}}" data-from="{{.From}}" data-client="{{.Client}}">
 <header class="hero">
   <p class="said">{{if .From}}This saved client opened its connection with{{else}}Your browser opened this connection with{{end}}</p>
   <h1 id="ja4" class="ja4" aria-live="polite">Loading</h1>
@@ -20,6 +20,11 @@
   </nav>
 </header>
 <main>
+  <section id="found" hidden>
+    <h2>What differs from this run's plain Chrome</h2>
+    <p class="lead">The differences the run's ranking counted for this client, with both values. The sections below compare with the published baseline instead, so they can show more, or less.</p>
+    <div id="found-body"></div>
+  </section>
   <section id="order">
     <h2>Header order, by kind of request</h2>
     <p class="lead">Each column is one kind of request, top to bottom in the order your browser sent its headers. A line follows one header across columns. Lines that cross show where the browser reorders them.</p>

@@ -342,6 +342,7 @@
   const table = el('table', { className: 'facts' });
   table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', baseline.label, 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
   const tbody = el('tbody');
+  let differing = 0;
   for (const [path, label, how, note] of FIELDS) {
     const yours = get(client, path);
     const theirs = get(reference, path);
@@ -353,14 +354,21 @@
       return el('td', { textContent: brief(v) });
     };
     const yoursCell = cell(yours);
-    if (differs) yoursCell.classList.add('differs');
-    tbody.append(el('tr', {},
+    if (differs) { yoursCell.classList.add('differs'); differing++; }
+    tbody.append(el('tr', { className: differs ? 'diff' : '' },
       el('th', { scope: 'row' }, el('span', { textContent: label }), el('code', { textContent: path }), note ? el('small', { textContent: note }) : null),
       yoursCell, cell(theirs),
       el('td', {}, el('span', { className: `how ${how === SAME ? 'same' : how === OURS ? 'ours' : 'none'}`, textContent: how }))));
   }
   table.append(tbody);
-  document.getElementById('facts-body').append(el('div', { className: 'scroll' }, table));
+  const only = el('input', { type: 'checkbox', checked: differing > 0 });
+  const filter = () => table.classList.toggle('only-diff', only.checked);
+  only.onchange = filter;
+  filter();
+  document.getElementById('facts-body').append(
+    el('p', { className: 'compare-summary' }, el('strong', { textContent: `${differing} of ${FIELDS.length} fields differ from ${baseline.label}.` }),
+      ' ', el('label', { className: 'check' }, only, ' Show only those')),
+    el('div', { className: 'scroll' }, table));
 
   const kv = (rows) => el('dl', { className: 'kv' }, ...rows.filter(([, v]) => v !== undefined && v !== null && v !== '').flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', {}, el('code', { textContent: String(v) }))]));
   const detail = (t, v) => el('details', {}, el('summary', { textContent: t }), el('pre', { textContent: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }));
@@ -391,6 +399,59 @@
   const durations = client.second?.durations || {};
   if (!Object.keys(values).length) probeHost.append(el('p', { textContent: 'The checks did not finish. Run the test again and keep this page open until the report appears.' }));
   for (const name of Object.keys(values).sort()) {
-    probeHost.append(detail(`${name.replaceAll('_', ' ')}: ${durations[name] ?? '?'} ms`, values[name] ?? null));
+    const d = detail(`${name.replaceAll('_', ' ')}: ${durations[name] ?? '?'} ms`, values[name] ?? null);
+    d.id = `probe-${name}`;
+    probeHost.append(d);
+  }
+
+  // A saved client opened from its run: what the run's ranking found against that run's own plain
+  // Chrome, with both values, each linked to where the page shows it.
+  const { from, client: name } = document.body.dataset;
+  if (from && name) {
+    let run, c;
+    try {
+      const results = await fetch('/api/results').then((r) => r.json());
+      run = results.runs.find((x) => x.name === from);
+      c = run?.clients.find((x) => x.name === name);
+    } catch { /* the panel stays hidden */ }
+    if (c) showFound(run, c);
+  }
+
+  function showFound(run, c) {
+    const rows = [];
+    const add = (where, href, what, mine, theirs) => rows.push({ where, href, what, mine, theirs });
+    if (c.nav.ja4 !== run.base_nav.ja4) add('TLS', '#tls', 'JA4', c.nav.ja4, run.base_nav.ja4);
+    if (c.nav.akamai !== run.base_nav.akamai) add('HTTP/2', '#http2', 'Akamai fingerprint', c.nav.akamai, run.base_nav.akamai);
+    for (const h of c.headers || []) {
+      const [kinds, ...rest] = h.split(': ');
+      add('Header order', '#order', kinds, rest.join(': ').replaceAll('`', ''), '');
+    }
+    if (c.page_values) {
+      for (const v of c.page_values) add('Page measurement', `#probe-${v.key.split('.')[0]}`, v.key, v.client, v.chrome);
+    } else for (const p of c.page || []) add('Page measurement', '#probes', p, '', '');
+    for (const t of c.chrome_all || []) add('Chrome features', '#facts', t, '', '');
+    for (const t of c.botrefund || []) add('BotRefund flag', '#facts', t, '', '');
+    for (const t of c.identity || []) add('Claims disagree', '#order', t, '', '');
+    for (const t of c.epsilon || []) add('epsilonscan.to', '#facts', t, '', '');
+
+    const host = document.getElementById('found-body');
+    host.append(el('p', { className: 'compare-summary' },
+      el('strong', { textContent: c.caught.length ? `Caught by ${c.caught.length === 1 ? 'one check' : `${c.caught.length} checks`}.` : 'Not caught by any site check.' }),
+      ` ${c.differences} difference${c.differences === 1 ? '' : 's'} from plain Chrome ${run.chromium}.`));
+    if (c.caught.length) host.append(el('ul', { className: 'caught' }, ...c.caught.map((t) => el('li', { textContent: t }))));
+    if (rows.length) {
+      const body = el('tbody');
+      for (const r of rows) {
+        const where = el('th', { scope: 'row' }, el('a', { href: r.href, textContent: r.where }));
+        body.append(r.mine || r.theirs
+          ? el('tr', {}, where, el('td', { className: 'what', textContent: r.what }),
+            el('td', { className: 'differs', textContent: r.mine }), el('td', { textContent: r.theirs }))
+          : el('tr', {}, where, el('td', { className: 'what differs', colSpan: 3, textContent: r.what })));
+      }
+      host.append(el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
+        el('thead', {}, el('tr', {}, ...['Where', 'What', 'This client', 'Plain Chrome'].map((t) => el('th', { scope: 'col', textContent: t })))), body)));
+    } else host.append(el('p', { textContent: 'Nothing: the same as plain Chrome on every check the run made.' }));
+    if (c.artifacts.length) host.append(el('p', { className: 'meta', textContent: `Not counted: ${c.artifacts.join(', ')} (harness artifacts).` }));
+    document.getElementById('found').hidden = false;
   }
 })();

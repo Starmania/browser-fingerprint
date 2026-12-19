@@ -65,23 +65,32 @@
   const list = (items) => (items == null ? el('p', { class: 'meta', text: 'Not measured in this run' })
     : items.length ? el('ul', {}, items.map((t) => el('li', { text: t }))) : el('p', { class: 'meta', text: 'Nothing' }));
 
+  // What sets the client apart first, marked; the checks that found nothing folded into one line.
   function findings(c, r) {
     const v = c.votes;
-    const same = (k) => (c.nav[k] === r.base_nav[k] ? ' (as Chrome)' : ' (differs)');
-    return el('details', {}, el('summary', { text: 'Findings' }), el('dl', { class: 'kv findings' },
-      el('dt', { text: 'Claims' }), el('dd', {}, el('span', { text: c.claim || '—' }), c.identity.length ? list(c.identity) : null),
-      el('dt', { text: 'JA4' }), el('dd', { class: c.nav.ja4 === r.base_nav.ja4 ? '' : 'differs' }, el('code', { text: c.nav.ja4 + same('ja4') })),
-      el('dt', { text: 'HTTP/2' }), el('dd', { class: c.nav.akamai === r.base_nav.akamai ? '' : 'differs' }, el('code', { text: c.nav.akamai + same('akamai') })),
-      el('dt', { text: 'Header order' }), el('dd', {}, list(c.headers)),
-      el('dt', { text: 'Page measurements' }), el('dd', {}, list(c.page)),
-      el('dt', { text: 'Chrome features' }), el('dd', {}, list(c.chrome_all)),
-      el('dt', { text: 'epsilonscan.to' }), el('dd', {}, list(c.epsilon)),
-      el('dt', { text: 'BotRefund' }), el('dd', {}, v
-        ? el('div', {}, el('p', { class: v.direct || v.tamper_axis >= 60 ? 'verdict differs' : 'verdict', text: v.direct ? 'BOT: direct automation' : v.tamper_axis >= 60 ? `Execution tamper ${v.tamper_axis}` : `Nothing that counts (tamper ${v.tamper_axis}, AI agent ${v.ai_agent_axis})` }),
-          v.tamper.length ? list(v.tamper.map((t) => `vote: ${t}`)) : null, list(c.botrefund_all))
-        : list(null)),
-      c.artifacts.length ? [el('dt', { text: 'Not counted' }), el('dd', {}, list(c.artifacts.map((a) => `${a} (a harness artifact)`)))] : null,
-    ));
+    const page = c.page_values ? c.page_values.map((x) => `${x.key}: ${x.client} (Chrome: ${x.chrome})`) : c.page;
+    const verdict = v && (v.direct ? 'BOT: direct automation' : v.tamper_axis >= 60 ? `Execution tamper ${v.tamper_axis}` : null);
+    const botrefund = v ? [...(verdict ? [verdict] : []), ...v.tamper.map((t) => `vote: ${t}`), ...(c.botrefund || [])] : null;
+    const sections = [
+      ['Claims', c.identity],
+      ['TLS (JA4)', c.nav.ja4 === r.base_nav.ja4 ? [] : [`${c.nav.ja4} (Chrome: ${r.base_nav.ja4})`]],
+      ['HTTP/2', c.nav.akamai === r.base_nav.akamai ? [] : [`${c.nav.akamai} (Chrome: ${r.base_nav.akamai})`]],
+      ['Header order', c.headers],
+      ['Page measurements', page],
+      ['Chrome features', c.chrome_all],
+      ['epsilonscan.to', c.epsilon],
+      ['BotRefund', botrefund],
+    ];
+    const found = sections.filter(([, xs]) => xs?.length);
+    const same = sections.filter(([, xs]) => xs && !xs.length).map(([t]) => t);
+    const unmeasured = sections.filter(([, xs]) => xs == null).map(([t]) => t);
+    return el('details', {}, el('summary', { text: found.length ? `Findings (${found.map(([t]) => t).join(', ')})` : 'Findings (none)' }),
+      el('p', { class: 'meta', text: `Claims ${c.claim || '—'}` }),
+      found.length ? el('dl', { class: 'kv findings' }, found.flatMap(([t, xs]) => [el('dt', { text: t }), el('dd', { class: 'differs' }, list(xs))])) : null,
+      same.length ? el('p', { class: 'meta', text: `Same as Chrome: ${same.join(', ')}${v ? ` (BotRefund: tamper ${v.tamper_axis}, AI agent ${v.ai_agent_axis})` : ''}.` }) : null,
+      unmeasured.length ? el('p', { class: 'meta', text: `Not measured: ${unmeasured.join(', ')}.` }) : null,
+      c.artifacts.length ? el('p', { class: 'meta', text: `Not counted: ${c.artifacts.join(', ')} (harness artifacts).` }) : null,
+    );
   }
 
   function ranking(r, tiers, shown) {
