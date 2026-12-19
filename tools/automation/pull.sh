@@ -186,17 +186,24 @@ step_ca() {
   #      -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/ip.key
   local dir=$SCRATCH/ca
   mkdir -p "$dir" && cd "$dir" || return
+  # Name constraints limit the CA to the test hosts, so trusting it system-wide (trust_ca.sh) can't
+  # let its key impersonate any other site.
   if [ ! -f ca.pem ]; then
-    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA" \
-      -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout ca.key -out ca.pem 2>/dev/null ||
-      { fail ca openssl; return; }
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA (localhost only)" \
+      -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
+      -addext "nameConstraints=critical,permitted;DNS:localhost,permitted;IP:127.0.0.1/255.255.255.255,permitted;IP:::1/ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" \
+      -keyout ca.key -out ca.pem 2>/dev/null || { fail ca openssl; return; }
   fi
   local name san
   for pair in localhost:DNS:localhost ip:IP:127.0.0.1; do
     name=${pair%%:*} san=${pair#*:}
     [ -f "$name.chain.pem" ] && continue
-    openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=${san#*:}" -keyout "$name.key" -out "$name.csr" 2>/dev/null &&
-      printf 'subjectAltName=%s\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' "$san" >"$name.cnf" &&
+    # The IP certificate has no common name: with no DNS name in its SAN, verifiers check a CN
+    # against the CA's DNS constraint, and "127.0.0.1" isn't localhost.
+    local subj="/CN=${san#*:}"
+    [ "${san%%:*}" = IP ] && subj="/O=browser-fingerprint test server"
+    openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "$subj" -keyout "$name.key" -out "$name.csr" 2>/dev/null &&
+      printf 'subjectAltName=%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature\nbasicConstraints=CA:FALSE\n' "$san" >"$name.cnf" &&
       openssl x509 -req -in "$name.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 825 -extfile "$name.cnf" -out "$name.pem" 2>/dev/null &&
       cat "$name.pem" ca.pem >"$name.chain.pem" && rm "$name.csr" "$name.cnf" || { fail ca "openssl ($name)"; return; }
   done

@@ -31,6 +31,16 @@ Open <https://localhost:8443/>. The certificates are self-signed, so accept the 
 `https://localhost:8443` and `https://127.0.0.1:8443`. The second one is the test's cross-site host,
 and the cross-site requests fail until it is accepted.
 
+To skip the warnings, make a local CA limited to these hosts and trust it on the machine (the system
+store, Chrome's NSS database and a Firefox policy; sudo asks through zenity):
+
+```sh
+SCRATCH=.automation tools/automation/pull.sh ca
+SCRATCH=.automation tools/automation/trust_ca.sh      # --remove undoes it
+go run . -cert .automation/ca/localhost.chain.pem,.automation/ca/ip.chain.pem \
+  -key .automation/ca/localhost.key,.automation/ca/ip.key
+```
+
 The page runs its checks for a few seconds, then waits for a tick of the widget's **Verify you are
 human** checkbox before it saves anything and moves to a report at `/report/<id>` (see
 [The widget click](#the-widget-click)). Add `?auto` to the URL (`/?auto`) to send without the click,
