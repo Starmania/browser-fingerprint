@@ -11,12 +11,22 @@
   const handshakeOnly = new URLSearchParams(location.search).has('handshake');
   send({ type: 'init' });
 
+  // The storage partitioning check: a frame back on the main site, nested in this one (web/partition.js).
+  const nested = document.createElement('iframe');
+  nested.src = `${parentOrigin}/static/partition.html`;
+  nested.setAttribute('aria-hidden', 'true');
+  nested.tabIndex = -1;
+  nested.className = 'offscreen';
+  nested.width = 1;
+  nested.height = 1;
+  document.body.append(nested);
+
   function xhr(url, body) {
     return new Promise((resolve) => {
       const x = new XMLHttpRequest();
       x.open('POST', url);
-      x.setRequestHeader('cf-chl', 'c' + sid.slice(0, 8));
-      x.setRequestHeader('cf-chl-ra', '0');
+      x.setRequestHeader('x-fp-token', 'c' + sid.slice(0, 8));
+      x.setRequestHeader('x-fp-attempt', '0');
       x.onloadend = () => resolve(x.status);
       x.send(body);
     });
@@ -53,6 +63,7 @@
     await Promise.allSettled([websocket, result.pending]);
     const pending_ms = Math.round(performance.now() - pendingBegan);
 
+    const chromeFrame = self.chromeChecks ? await self.chromeChecks() : null;
     const label = document.getElementById('box').getBoundingClientRect();
     // This frame's own document fetch, which is the navigation cfsolve's resource_timing describes.
     const nav = performance.getEntriesByType('navigation')[0];
@@ -80,6 +91,7 @@
           startTime: nav.startTime, requestStart: nav.requestStart, responseStart: nav.responseStart,
           responseEnd: nav.responseEnd, loadEventEnd: nav.loadEventEnd, duration: nav.duration,
         } : null,
+        chrome: { frame: chromeFrame },
       },
     });
   }

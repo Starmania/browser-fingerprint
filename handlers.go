@@ -14,15 +14,13 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
 
 //go:embed web
 var webFS embed.FS
-
-//go:embed reference/safari-26-ios.json
-var referenceProfile []byte
 
 // baselineFS holds every published baseline profile and reference/index.json, which lists them.
 //
@@ -63,7 +61,7 @@ var baselines = func() []Baseline {
 var clientSections = map[string]bool{
 	"engine": true, "transport": true, "browser": true, "timeline": true, "challenge_page_timeline": true,
 	"intervals": true, "orchestrator": true, "interaction": true, "resource_timing": true, "second": true,
-	"probes": true, "provenance": true,
+	"probes": true, "provenance": true, "chrome": true, "epsilon": true, "botrefund": true, "partition": true,
 }
 
 const maxClientBody = 2 << 20
@@ -75,26 +73,32 @@ type App struct {
 	cross   string
 	pages   *template.Template
 	stun    string
+	// captures is the directory -captures names: saved runs to browse at /runs. Empty turns that off.
+	captures string
 }
 
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
+	mux.HandleFunc("GET /runs", a.runs)
+	mux.HandleFunc("GET /runs/{run}", a.runs)
+	mux.HandleFunc("GET /runs/{run}/{client}", a.captureReport)
+	mux.HandleFunc("GET /api/results", a.apiResults)
 	mux.HandleFunc("GET /api/docs", a.docs)
 	mux.HandleFunc("GET /api/all", a.apiAll)
 	mux.HandleFunc("GET /api/clean", a.apiClean)
 	mux.HandleFunc("GET /api/tls", a.apiPart("tls"))
 	mux.HandleFunc("GET /api/http2", a.apiPart("http2"))
 	mux.HandleFunc("GET /api/tcpip", a.apiPart("tcpip"))
-	mux.HandleFunc("GET /api/reference", a.apiReference)
 	mux.HandleFunc("GET /api/references", a.apiBaselines)
 	mux.HandleFunc("GET /api/reference/{name}", a.apiBaseline)
 	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
 	mux.HandleFunc("GET /api/profile/{sid}", a.apiProfile)
+	mux.HandleFunc("GET /api/run/{run}", a.apiRun)
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
 	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
 	mux.HandleFunc("/c/{sid}/{file}", a.capture)
@@ -201,11 +205,6 @@ func (a *App) apiClean(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, out)
 }
 
-func (a *App) apiReference(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(referenceProfile)
-}
-
 func (a *App) apiBaselines(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, baselines)
 }
@@ -264,6 +263,9 @@ func (a *App) index(w http.ResponseWriter, r *http.Request) {
 	fp, wire := fingerprint(r)
 	s := a.store.New(fp)
 	s.Record(captureOf("navigation", r, wire, connOf(r)))
+	if run := r.URL.Query().Get("run"); runTag.MatchString(run) {
+		s.Tag(run)
+	}
 	a.render(w, "run.html", map[string]any{"SID": s.ID, "Primary": a.primary, "Cross": a.cross, "STUN": a.stun})
 }
 
@@ -278,7 +280,15 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	// Reports hold visitor-supplied values and may be shared by link, so nothing but this site's own
 	// files may run. The page only ever writes those values with textContent.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-	a.render(w, "report.html", map[string]any{"SID": sid})
+	// A saved capture opened from /runs links back to its run, and shows what the run found.
+	from, client := r.URL.Query().Get("from"), r.URL.Query().Get("client")
+	if !captureName.MatchString(from) {
+		from = ""
+	}
+	if from == "" || !captureName.MatchString(client) {
+		client = ""
+	}
+	a.render(w, "report.html", map[string]any{"SID": sid, "From": from, "Client": client})
 }
 
 func (a *App) docs(w http.ResponseWriter, _ *http.Request) {
@@ -300,6 +310,23 @@ func (a *App) apiSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, s.View())
+}
+
+// runTag is what a launcher may pass as ?run=: long and random enough that only it can guess it.
+var runTag = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
+// apiRun tells a launcher which visit its ?run= tag opened, whether the page has sent its results,
+// and whether its last request, the form POST that leads to the report, has arrived: a launcher
+// that stops the browser at "sent" can lose it. It lets a plain browser launch, with no automation
+// attached, be collected.
+func (a *App) apiRun(w http.ResponseWriter, r *http.Request) {
+	run := r.PathValue("run")
+	s := a.store.ByRun(run)
+	if !runTag.MatchString(run) || s == nil {
+		http.Error(w, "no visit with this run tag", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, map[string]any{"id": s.ID, "sent": s.Sent(), "done": s.Has("form")})
 }
 
 func (a *App) apiProfile(w http.ResponseWriter, r *http.Request) {

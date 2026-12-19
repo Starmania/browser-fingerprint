@@ -1,0 +1,2633 @@
+{
+  "client": {
+    "browser": {
+      "inner_width": 945,
+      "inner_height": 973,
+      "challenge_page": null
+    },
+    "chrome": {
+      "top": {
+        "permissions": {
+          "states": {
+            "accelerometer": "granted",
+            "ambient-light-sensor": "threw TypeError",
+            "background-fetch": "granted",
+            "background-sync": "granted",
+            "camera": "prompt",
+            "captured-surface-control": "prompt",
+            "clipboard-read": "prompt",
+            "clipboard-write": "granted",
+            "display-capture": "prompt",
+            "geolocation": "prompt",
+            "gyroscope": "granted",
+            "idle-detection": "prompt",
+            "keyboard-lock": "granted",
+            "local-fonts": "prompt",
+            "magnetometer": "granted",
+            "microphone": "prompt",
+            "midi": "prompt",
+            "nfc": "threw TypeError",
+            "notifications": "denied",
+            "payment-handler": "granted",
+            "periodic-background-sync": "denied",
+            "persistent-storage": "prompt",
+            "pointer-lock": "granted",
+            "push": "denied",
+            "screen-wake-lock": "granted",
+            "speaker-selection": "threw TypeError",
+            "storage-access": "granted",
+            "system-wake-lock": "threw TypeError",
+            "top-level-storage-access": "threw TypeError",
+            "window-management": "prompt"
+          },
+          "notification": "denied",
+          "query_native": true
+        },
+        "plugins": {
+          "pdf_viewer": true,
+          "plugins": [
+            {
+              "name": "PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Chrome PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Chromium PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Microsoft Edge PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "WebKit built-in PDF",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            }
+          ],
+          "mime_types": [
+            "application/pdf",
+            "text/pdf"
+          ],
+          "pdf_plugin": "PDF Viewer",
+          "shapes": {
+            "array": "[object PluginArray]",
+            "first": "[object Plugin]",
+            "is_plugin": true,
+            "item_native": true,
+            "getter_native": true,
+            "own_property": false
+          }
+        },
+        "chrome_object": {
+          "type": "object",
+          "keys": [
+            "app",
+            "csi",
+            "loadTimes"
+          ],
+          "descriptor": {
+            "writable": true,
+            "enumerable": true,
+            "configurable": true,
+            "getter": false
+          },
+          "app": {
+            "keys": [
+              "InstallState",
+              "RunningState",
+              "getDetails",
+              "getIsInstalled",
+              "installState",
+              "isInstalled",
+              "runningState"
+            ],
+            "is_installed": false,
+            "install_state": [
+              "disabled",
+              "installed",
+              "not_installed"
+            ],
+            "running_state": [
+              "cannot_run",
+              "ready_to_run",
+              "running"
+            ],
+            "get_details": null,
+            "running": "cannot_run",
+            "native": [
+              [
+                "getDetails",
+                true
+              ],
+              [
+                "getIsInstalled",
+                true
+              ],
+              [
+                "installState",
+                true
+              ],
+              [
+                "runningState",
+                true
+              ]
+            ]
+          },
+          "csi": {
+            "keys": [
+              "onloadT",
+              "pageT",
+              "startE",
+              "tran"
+            ],
+            "native": true
+          },
+          "load_times": {
+            "keys": [
+              "commitLoadTime",
+              "connectionInfo",
+              "finishDocumentLoadTime",
+              "finishLoadTime",
+              "firstPaintAfterLoadTime",
+              "firstPaintTime",
+              "navigationType",
+              "npnNegotiatedProtocol",
+              "requestTime",
+              "startLoadTime",
+              "wasAlternateProtocolAvailable",
+              "wasFetchedViaSpdy",
+              "wasNpnNegotiated"
+            ],
+            "native": true,
+            "npn": "h2",
+            "connection": "h2",
+            "spdy": true
+          },
+          "runtime": null,
+          "to_string": "[object Object]"
+        },
+        "devtools": {
+          "stack_read": false,
+          "console_not_native": [],
+          "console_context": "function",
+          "size_gap": [
+            0,
+            87
+          ]
+        },
+        "widevine": {
+          "com.widevine.alpha": "supported",
+          "org.w3.clearkey": "supported"
+        },
+        "voices": {
+          "count": 19,
+          "google": [
+            "Google Bahasa Indonesia",
+            "Google Deutsch",
+            "Google Nederlands",
+            "Google UK English Female",
+            "Google UK English Male",
+            "Google US English",
+            "Google español",
+            "Google español de Estados Unidos",
+            "Google français",
+            "Google italiano",
+            "Google polski",
+            "Google português do Brasil",
+            "Google русский",
+            "Google हिन्दी",
+            "Google 國語（臺灣）",
+            "Google 日本語",
+            "Google 한국의"
+          ],
+          "local": 0,
+          "default": "Google Deutsch"
+        },
+        "apis": {
+          "missing": [
+            "navigator.bluetooth",
+            "navigator.contacts",
+            "navigator.share",
+            "navigator.protectedAudience",
+            "navigator.joinAdInterestGroup"
+          ],
+          "checked": 38,
+          "heap_limit": 4395630592,
+          "allowed_features": [
+            "accelerometer",
+            "aria-notify",
+            "autoplay",
+            "browsing-topics",
+            "camera",
+            "captured-surface-control",
+            "ch-device-memory",
+            "ch-downlink",
+            "ch-dpr",
+            "ch-ect",
+            "ch-prefers-color-scheme",
+            "ch-prefers-reduced-motion",
+            "ch-prefers-reduced-transparency",
+            "ch-rtt",
+            "ch-save-data",
+            "ch-ua",
+            "ch-ua-arch",
+            "ch-ua-bitness",
+            "ch-ua-form-factors",
+            "ch-ua-full-version",
+            "ch-ua-full-version-list",
+            "ch-ua-high-entropy-values",
+            "ch-ua-mobile",
+            "ch-ua-model",
+            "ch-ua-platform",
+            "ch-ua-platform-version",
+            "ch-ua-wow64",
+            "ch-viewport-height",
+            "ch-viewport-width",
+            "ch-width",
+            "clipboard-read",
+            "clipboard-write",
+            "compute-pressure",
+            "cross-origin-isolated",
+            "deferred-fetch",
+            "deferred-fetch-minimal",
+            "digital-credentials-create",
+            "digital-credentials-get",
+            "display-capture",
+            "encrypted-media",
+            "focus-without-user-activation",
+            "fullscreen",
+            "gamepad",
+            "geolocation",
+            "gyroscope",
+            "hid",
+            "identity-credentials-get",
+            "idle-detection",
+            "interest-cohort",
+            "keyboard-map",
+            "language-detector",
+            "language-model",
+            "local-fonts",
+            "local-network",
+            "local-network-access",
+            "loopback-network",
+            "magnetometer",
+            "media-playback-while-not-visible",
+            "microphone",
+            "midi",
+            "on-device-speech-recognition",
+            "otp-credentials",
+            "payment",
+            "picture-in-picture",
+            "private-state-token-issuance",
+            "private-state-token-redemption",
+            "publickey-credentials-create",
+            "publickey-credentials-get",
+            "screen-wake-lock",
+            "serial",
+            "speaker-selection",
+            "storage-access",
+            "summarizer",
+            "sync-xhr",
+            "translator",
+            "usb",
+            "web-app-installation",
+            "window-management",
+            "xr-spatial-tracking"
+          ],
+          "client_information": true
+        },
+        "elapsed_ms": 138
+      },
+      "frame": {
+        "permissions": {
+          "states": {
+            "accelerometer": "granted",
+            "ambient-light-sensor": "threw TypeError",
+            "background-fetch": "prompt",
+            "background-sync": "granted",
+            "camera": "denied",
+            "captured-surface-control": "denied",
+            "clipboard-read": "denied",
+            "clipboard-write": "denied",
+            "display-capture": "denied",
+            "geolocation": "denied",
+            "gyroscope": "granted",
+            "idle-detection": "denied",
+            "keyboard-lock": "granted",
+            "local-fonts": "denied",
+            "magnetometer": "granted",
+            "microphone": "denied",
+            "midi": "denied",
+            "nfc": "threw TypeError",
+            "notifications": "denied",
+            "payment-handler": "granted",
+            "periodic-background-sync": "denied",
+            "persistent-storage": "prompt",
+            "pointer-lock": "granted",
+            "push": "denied",
+            "screen-wake-lock": "denied",
+            "speaker-selection": "threw TypeError",
+            "storage-access": "prompt",
+            "system-wake-lock": "threw TypeError",
+            "top-level-storage-access": "threw TypeError",
+            "window-management": "denied"
+          },
+          "notification": "denied",
+          "query_native": true
+        },
+        "plugins": {
+          "pdf_viewer": true,
+          "plugins": [
+            {
+              "name": "PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Chrome PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Chromium PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "Microsoft Edge PDF Viewer",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            },
+            {
+              "name": "WebKit built-in PDF",
+              "filename": "internal-pdf-viewer",
+              "description": "Portable Document Format",
+              "mimes": [
+                "application/pdf",
+                "text/pdf"
+              ]
+            }
+          ],
+          "mime_types": [
+            "application/pdf",
+            "text/pdf"
+          ],
+          "pdf_plugin": "PDF Viewer",
+          "shapes": {
+            "array": "[object PluginArray]",
+            "first": "[object Plugin]",
+            "is_plugin": true,
+            "item_native": true,
+            "getter_native": true,
+            "own_property": false
+          }
+        },
+        "chrome_object": {
+          "type": "object",
+          "keys": [
+            "app",
+            "csi",
+            "loadTimes"
+          ],
+          "descriptor": {
+            "writable": true,
+            "enumerable": true,
+            "configurable": true,
+            "getter": false
+          },
+          "app": {
+            "keys": [
+              "InstallState",
+              "RunningState",
+              "getDetails",
+              "getIsInstalled",
+              "installState",
+              "isInstalled",
+              "runningState"
+            ],
+            "is_installed": false,
+            "install_state": [
+              "disabled",
+              "installed",
+              "not_installed"
+            ],
+            "running_state": [
+              "cannot_run",
+              "ready_to_run",
+              "running"
+            ],
+            "get_details": null,
+            "running": "cannot_run",
+            "native": [
+              [
+                "getDetails",
+                true
+              ],
+              [
+                "getIsInstalled",
+                true
+              ],
+              [
+                "installState",
+                true
+              ],
+              [
+                "runningState",
+                true
+              ]
+            ]
+          },
+          "csi": {
+            "keys": [
+              "onloadT",
+              "pageT",
+              "startE",
+              "tran"
+            ],
+            "native": true
+          },
+          "load_times": {
+            "keys": [
+              "commitLoadTime",
+              "connectionInfo",
+              "finishDocumentLoadTime",
+              "finishLoadTime",
+              "firstPaintAfterLoadTime",
+              "firstPaintTime",
+              "navigationType",
+              "npnNegotiatedProtocol",
+              "requestTime",
+              "startLoadTime",
+              "wasAlternateProtocolAvailable",
+              "wasFetchedViaSpdy",
+              "wasNpnNegotiated"
+            ],
+            "native": true,
+            "npn": "h2",
+            "connection": "h2",
+            "spdy": true
+          },
+          "runtime": null,
+          "to_string": "[object Object]"
+        },
+        "devtools": {
+          "stack_read": false,
+          "console_not_native": [],
+          "console_context": "function",
+          "size_gap": [
+            645,
+            995
+          ]
+        },
+        "widevine": {
+          "com.widevine.alpha": "threw SecurityError",
+          "org.w3.clearkey": "threw SecurityError"
+        },
+        "voices": {
+          "count": 19,
+          "google": [
+            "Google Bahasa Indonesia",
+            "Google Deutsch",
+            "Google Nederlands",
+            "Google UK English Female",
+            "Google UK English Male",
+            "Google US English",
+            "Google español",
+            "Google español de Estados Unidos",
+            "Google français",
+            "Google italiano",
+            "Google polski",
+            "Google português do Brasil",
+            "Google русский",
+            "Google हिन्दी",
+            "Google 國語（臺灣）",
+            "Google 日本語",
+            "Google 한국의"
+          ],
+          "local": 0,
+          "default": "Google Deutsch"
+        },
+        "apis": {
+          "missing": [
+            "navigator.bluetooth",
+            "navigator.contacts",
+            "navigator.share",
+            "navigator.protectedAudience",
+            "navigator.joinAdInterestGroup"
+          ],
+          "checked": 38,
+          "heap_limit": 4395630592,
+          "allowed_features": [
+            "aria-notify",
+            "browsing-topics",
+            "ch-save-data",
+            "ch-ua",
+            "ch-ua-high-entropy-values",
+            "ch-ua-mobile",
+            "ch-ua-platform",
+            "deferred-fetch-minimal",
+            "focus-without-user-activation",
+            "gamepad",
+            "interest-cohort",
+            "media-playback-while-not-visible",
+            "picture-in-picture",
+            "private-state-token-issuance",
+            "private-state-token-redemption",
+            "storage-access",
+            "sync-xhr"
+          ],
+          "client_information": true
+        },
+        "elapsed_ms": 16
+      }
+    },
+    "engine": "chromium",
+    "epsilon": {
+      "automation": {
+        "cdp_formatted_stack": false,
+        "prepare_stack_trace_preset": false,
+        "globals": [],
+        "injected_markers": [],
+        "symbol_keys": [],
+        "native_stashes": []
+      },
+      "integrity": {
+        "to_string_native": true,
+        "patched": [],
+        "patched_here_not_in_clean_realm": [],
+        "worker_native": true,
+        "pollution": {
+          "object_prototype": [],
+          "array_prototype_enumerable": [],
+          "function_prototype_enumerable": []
+        }
+      },
+      "engine": {
+        "realm": "clean iframe",
+        "marks": [
+          "v8"
+        ]
+      },
+      "engine_page": {
+        "realm": "page",
+        "marks": [
+          "v8"
+        ]
+      },
+      "chrome": {
+        "brands": [
+          "Chromium",
+          "Not.A/Brand",
+          "Google Chrome"
+        ],
+        "google_chrome_desktop": true,
+        "voices": 19,
+        "google_voices": 17,
+        "no_google_voices": false,
+        "focus_mismatch": false,
+        "frame": [
+          0,
+          87
+        ],
+        "frame_in_bar_range": false,
+        "h264": "probably",
+        "no_h264_on_desktop_os": false
+      },
+      "consistency": {
+        "css_calc": {
+          "got": 25,
+          "want": 25,
+          "ok": true
+        },
+        "svg_length": {
+          "got": 166,
+          "want": 166,
+          "ok": true
+        },
+        "dom_matrix": {
+          "got": [
+            13,
+            38
+          ],
+          "want": [
+            13,
+            38
+          ],
+          "ok": true
+        }
+      },
+      "webgpu": {
+        "state": "no adapter"
+      },
+      "elapsed_ms": 51
+    },
+    "interaction": {
+      "width": 300,
+      "height": 65,
+      "checkbox": {
+        "x": 9,
+        "y": 20.5,
+        "width": 176.703125,
+        "height": 24
+      },
+      "ready_delay_ms": 49,
+      "device_pixel_ratio": 1,
+      "touch": false
+    },
+    "intervals": {
+      "initialise": 1,
+      "handoff": 0,
+      "collect": 0,
+      "send": 7
+    },
+    "orchestrator": {
+      "intervals": {
+        "initialise": 0,
+        "handoff": 0,
+        "collect": 0,
+        "send": 5
+      },
+      "program_startup_ms": 0,
+      "callback_ms": 0
+    },
+    "probes": {
+      "audio": {
+        "sum": 172.67164876164316,
+        "sampleRate": 44100,
+        "maxChannels": 1
+      },
+      "behavior": {
+        "visible": "visible",
+        "focused": false,
+        "touch_points": 0,
+        "pointer": "fine",
+        "hover": true
+      },
+      "clock_resolution": {
+        "smallest_step_ms": 0.1,
+        "steps": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "computed_style_hash": {
+        "properties": 496,
+        "hash": "55f83eadb06e3541"
+      },
+      "console": {
+        "methods": [
+          "assert",
+          "clear",
+          "context",
+          "count",
+          "countReset",
+          "createTask",
+          "debug",
+          "dir",
+          "dirxml",
+          "error",
+          "group",
+          "groupCollapsed",
+          "groupEnd",
+          "info",
+          "log",
+          "memory",
+          "profile",
+          "profileEnd",
+          "table",
+          "time",
+          "timeEnd",
+          "timeLog",
+          "timeStamp",
+          "trace",
+          "warn"
+        ],
+        "log": "function log() { [native code] }",
+        "own": "data"
+      },
+      "date_parsing_offsets": {
+        "offset": -60,
+        "summer": -120,
+        "parsed": [
+          1767225600000,
+          1767222000000,
+          1767308400000,
+          1767340800000,
+          null
+        ],
+        "text": "01:00:00 GMT+0100 (heure normale d’Europe centrale)",
+        "locale": "01/01/1970 01:00:00"
+      },
+      "document_structure": {
+        "tags": "html head meta meta title link body label input span img script script script",
+        "doctype": "html",
+        "mode": "CSS1Compat"
+      },
+      "document_summary": {
+        "title": "Browser checks",
+        "charset": "UTF-8",
+        "referrer_origin": "https://localhost:8443",
+        "ready": "complete",
+        "hidden": false,
+        "has_focus": false
+      },
+      "dom_mutation": [
+        "childList:1:0:",
+        "attributes:0:0:title",
+        "childList:0:1:"
+      ],
+      "emoji_color": {
+        "colored_pixels": 278,
+        "has_color_emoji": true
+      },
+      "empty": null,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "platform": "Linux x86_64",
+        "vendor": "Google Inc.",
+        "language": "fr-FR",
+        "languages": [
+          "fr-FR",
+          "fr",
+          "en-US",
+          "en"
+        ],
+        "hardwareConcurrency": 12,
+        "deviceMemory": 16,
+        "maxTouchPoints": 0,
+        "cookieEnabled": true,
+        "pdfViewerEnabled": true,
+        "webdriver": false,
+        "screen": [
+          1920,
+          1080,
+          1920,
+          1080,
+          24,
+          1
+        ],
+        "window": [
+          300,
+          65,
+          945,
+          1060
+        ],
+        "orientation": "landscape-primary"
+      },
+      "environment_audit": {
+        "window_properties": 1234,
+        "hash": "ef62ee57943ec90b",
+        "automation": [],
+        "webdriver_descriptor": "prototype",
+        "chrome_object": "object"
+      },
+      "error_message_length": 21,
+      "font_enumeration": [
+        "Arial",
+        "Times New Roman",
+        "Courier New",
+        "Roboto",
+        "Noto Sans",
+        "Ubuntu",
+        "DejaVu Sans",
+        "Liberation Sans",
+        "Noto Color Emoji"
+      ],
+      "graphics": {
+        "canvas": "a3998e31ce334811",
+        "webgl": null,
+        "webgpu": true
+      },
+      "high_entropy_user_agent": {
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "mobile": false,
+        "platform": "Linux",
+        "high": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Chromium",
+              "version": "158"
+            },
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Google Chrome",
+              "version": "158"
+            }
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            },
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Google Chrome",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Linux",
+          "platformVersion": "",
+          "uaFullVersion": "158.0.8127.88",
+          "wow64": false
+        }
+      },
+      "image": {
+        "width": 1,
+        "height": 1,
+        "decoded": true,
+        "effective_type": "4g",
+        "online": true
+      },
+      "intl": {
+        "locale": "fr",
+        "calendar": "gregory",
+        "numbering": "latn",
+        "time_zone": "Europe/Paris",
+        "number": "1 234 567,891",
+        "date": "1 janvier 1970",
+        "plural": [
+          "one",
+          "many",
+          "other"
+        ],
+        "list": "function",
+        "segmenter": "function"
+      },
+      "isolation": {
+        "secure_context": true,
+        "cross_origin_isolated": false,
+        "shared_array_buffer": "undefined",
+        "framed": true,
+        "ancestor_origins": [
+          "https://localhost:8443"
+        ]
+      },
+      "keyboard_layout": {
+        "outcome": "rejected",
+        "error": "SecurityError"
+      },
+      "math": {
+        "acos": 1.0471975511965979,
+        "acosh": 0.9624236501192069,
+        "asin": 0.5235987755982989,
+        "asinh": 0.48121182505960347,
+        "atan": 0.4636476090008061,
+        "atanh": 0.5493061443340549,
+        "cbrt": 0.7937005259840998,
+        "cos": 0.8775825618903728,
+        "cosh": 1.1276259652063807,
+        "exp": 1.6487212707001282,
+        "expm1": 0.6487212707001282,
+        "log1p": 0.4054651081081644,
+        "sin": 0.479425538604203,
+        "sinh": 0.5210953054937474,
+        "tan": 0.5463024898437905,
+        "tanh": 0.46211715726000974
+      },
+      "media": {
+        "canPlay": [
+          "probably",
+          "",
+          "",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          ""
+        ],
+        "message_length": 21
+      },
+      "native_inspection": {
+        "toString_text": "function attachShadow() { [native code] }",
+        "not_native": [],
+        "checked": 8
+      },
+      "network_information": {
+        "effectiveType": "4g",
+        "rtt": 100,
+        "downlink": 1.7,
+        "saveData": false,
+        "type": null
+      },
+      "parent_info": {
+        "url": "https://localhost:8443",
+        "width": 945,
+        "height": 973,
+        "visible": "visible",
+        "referrer": ""
+      },
+      "performance_entries": [
+        {
+          "type": "navigation",
+          "name": "https://127.0.0.1:8443/c/:sid/iframe.html",
+          "protocol": "h2",
+          "duration": 53
+        },
+        {
+          "type": "visibility-state",
+          "name": "visible",
+          "protocol": null,
+          "duration": 0
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/static/style.css",
+          "protocol": "h2",
+          "duration": 10
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/c/:sid/image.png",
+          "protocol": "h2",
+          "duration": 11
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/static/probes.js",
+          "protocol": "h2",
+          "duration": 12
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/static/chrome.js",
+          "protocol": "h2",
+          "duration": 11
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/static/frame.js",
+          "protocol": "h2",
+          "duration": 13
+        },
+        {
+          "type": "paint",
+          "name": "first-paint",
+          "protocol": null,
+          "duration": 0
+        },
+        {
+          "type": "paint",
+          "name": "first-contentful-paint",
+          "protocol": null,
+          "duration": 0
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/c/:sid/challenge_post",
+          "protocol": "h2",
+          "duration": 4
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/static/worker.js",
+          "protocol": "h2",
+          "duration": -11
+        },
+        {
+          "type": "long-animation-frame",
+          "name": "long-animation-frame",
+          "protocol": null,
+          "duration": 213
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8443/c/:sid/image_second.png",
+          "protocol": "h2",
+          "duration": 3
+        }
+      ],
+      "private_token": {
+        "outcome": "resolved",
+        "value": false
+      },
+      "rects": {
+        "w": 67.66748046875,
+        "h": 19.480491638183594,
+        "x": -999.372802734375,
+        "y": -1.7402464151382446,
+        "client_rects": 1
+      },
+      "stack": {
+        "lines": 4,
+        "first": [
+          "Error: probe",
+          "    at stack (https://127.0.0.1:8443/static/probes.js:282:23)"
+        ],
+        "limit": 10
+      },
+      "storage": {
+        "cookie_enabled": true,
+        "local": true,
+        "session": true,
+        "indexed_db": true,
+        "quota": 8589934592,
+        "persisted": false
+      },
+      "stylesheets": {
+        "sheets": 1,
+        "supports": [
+          "display:grid",
+          "container-type:inline-size",
+          "text-wrap:balance",
+          "view-transition-name:a",
+          "field-sizing:content",
+          "anchor-name:--a",
+          "corner-shape:squircle"
+        ],
+        "media": [
+          "(prefers-color-scheme: dark)"
+        ]
+      },
+      "summarizer_availability": "unavailable",
+      "svg_geometry": {
+        "length": 73.53125,
+        "w": 73.53125,
+        "h": 19,
+        "chars": 11
+      },
+      "websocket_echo": {
+        "status": "complete",
+        "sent": "6",
+        "received": "6",
+        "opened": "8",
+        "round_trips": "[0.699999988079071,0.6000000238418579,0.5999999642372131,0.6000000238418579,0.5,0.5]",
+        "elapsed": "12"
+      },
+      "worker_fetch": {
+        "with_credentials": {
+          "outcome": "resolved",
+          "status": 204
+        },
+        "without_credentials": {
+          "outcome": "resolved",
+          "status": 204
+        }
+      },
+      "worker_navigator": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "platform": "Linux x86_64",
+        "language": "fr-FR",
+        "languages": [
+          "fr-FR",
+          "fr",
+          "en-US",
+          "en"
+        ],
+        "hardwareConcurrency": 12,
+        "deviceMemory": 16,
+        "onLine": true,
+        "webdriver": null,
+        "gpu": true,
+        "storage": true,
+        "locks": true,
+        "timeZone": "Europe/Paris"
+      }
+    },
+    "resource_timing": {
+      "phases": {
+        "request": 0.11,
+        "response": 0.05
+      },
+      "navigation": {
+        "request": 0.02,
+        "response": 0
+      },
+      "sizes_exposed": true
+    },
+    "second": {
+      "facts": {
+        "media": {
+          "outcome": "observed",
+          "preparation": {
+            "receiver": {
+              "outcome": "observed",
+              "calls": [
+                {
+                  "outcome": "returned",
+                  "value": {
+                    "codecs": [
+                      {
+                        "mimeType": "audio/opus",
+                        "clockRate": 48000,
+                        "sdpFmtpLine": "minptime=10;useinbandfec=1"
+                      },
+                      {
+                        "mimeType": "audio/red",
+                        "clockRate": 48000
+                      },
+                      {
+                        "mimeType": "audio/G722",
+                        "clockRate": 8000
+                      },
+                      {
+                        "mimeType": "audio/PCMU",
+                        "clockRate": 8000
+                      },
+                      {
+                        "mimeType": "audio/PCMA",
+                        "clockRate": 8000
+                      },
+                      {
+                        "mimeType": "audio/CN",
+                        "clockRate": 8000
+                      },
+                      {
+                        "mimeType": "audio/telephone-event",
+                        "clockRate": 48000
+                      },
+                      {
+                        "mimeType": "audio/telephone-event",
+                        "clockRate": 8000
+                      }
+                    ]
+                  }
+                },
+                {
+                  "outcome": "returned",
+                  "value": {
+                    "codecs": [
+                      {
+                        "mimeType": "video/VP8",
+                        "clockRate": 90000
+                      },
+                      {
+                        "mimeType": "video/rtx",
+                        "clockRate": 90000
+                      },
+                      {
+                        "mimeType": "video/VP9",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "profile-id=0"
+                      },
+                      {
+                        "mimeType": "video/VP9",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "profile-id=2"
+                      },
+                      {
+                        "mimeType": "video/VP9",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "profile-id=1"
+                      },
+                      {
+                        "mimeType": "video/VP9",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "profile-id=3"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=f4001f"
+                      },
+                      {
+                        "mimeType": "video/H264",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=f4001f"
+                      },
+                      {
+                        "mimeType": "video/AV1",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-idx=5;profile=0;tier=0"
+                      },
+                      {
+                        "mimeType": "video/AV1",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "level-idx=5;profile=1;tier=0"
+                      },
+                      {
+                        "mimeType": "video/red",
+                        "clockRate": 90000
+                      },
+                      {
+                        "mimeType": "video/ulpfec",
+                        "clockRate": 90000
+                      },
+                      {
+                        "mimeType": "video/flexfec-03",
+                        "clockRate": 90000,
+                        "sdpFmtpLine": "repair-window=10000000"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "type_support": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "audio_decoding": [
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": true
+                }
+              },
+              {
+                "outcome": "skipped"
+              },
+              {
+                "outcome": "skipped"
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": true
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": false,
+                  "smooth": false,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": false,
+                  "smooth": false,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": true
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": true
+                }
+              }
+            ],
+            "video_decoding": [
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": false,
+                  "smooth": false,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "resolved",
+                "properties": {
+                  "supported": true,
+                  "smooth": true,
+                  "powerEfficient": false
+                }
+              },
+              {
+                "outcome": "skipped"
+              }
+            ],
+            "message_length": 21
+          },
+          "snapshot": {
+            "connection": {
+              "pub_candidates": [
+                {
+                  "candidate": "candidate:922399805 1 udp 2113937151 185295ae-7233-45fc-8b68-a7b70bc8b3a1.local 52675 typ host generation 0 ufrag y5tg network-cost 999",
+                  "observed_ms": 1797463453041
+                },
+                {
+                  "candidate": "candidate:1090293877 1 udp 2113939711 a03a58cb-280b-48f4-bf72-a8125b798613.local 47360 typ host generation 0 ufrag y5tg network-cost 999",
+                  "observed_ms": 1797463453042
+                }
+              ],
+              "data_channel": true,
+              "sdp": "v=0\r\no=- 3248968471941153811 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:y5tg\r\na=ice-pwd:pdVmnLBarbkxz1m5XpNCIBzM\r\na=ice-options:trickle\r\na=fingerprint:sha-256 63:27:E1:C3:7F:1F:0F:62:EA:E0:39:23:47:0E:56:53:9A:3B:F1:F1:04:23:8F:04:41:4C:AE:AD:8D:BF:AD:D2\r\na=setup:actpass\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n"
+            },
+            "started_ms": 1797463453031,
+            "finished_ms": 1797463453161,
+            "ice_state": "complete"
+          }
+        },
+        "worker_fetch_rejected": false,
+        "navigator": {
+          "hardwareConcurrency": 12
+        },
+        "proof_worker": {
+          "digest_us": [
+            40.1,
+            30.2,
+            42,
+            31.7,
+            41.4,
+            28.3,
+            40.2,
+            43.4,
+            26.2
+          ],
+          "startup_ms": [
+            43.4,
+            47.6,
+            45.5,
+            48.3,
+            49.8,
+            51.4,
+            52.4,
+            54.1,
+            54.7
+          ]
+        },
+        "benchmark_worker": {
+          "compile_ms": [
+            1.4000000357627869,
+            0.5999999642372131,
+            0.40000003576278687,
+            0.5,
+            0.3999999761581421,
+            0.5
+          ],
+          "kernel_ms_per_million": [
+            [
+              8.7,
+              3.1,
+              3.2,
+              3.1,
+              3.15,
+              3.1,
+              3.05,
+              3.1,
+              3.15,
+              3.05,
+              3.1,
+              3.15,
+              3.1,
+              3.05,
+              3.1,
+              3.05,
+              3.1,
+              3.05
+            ],
+            [
+              5.1,
+              3.1,
+              3,
+              3.1,
+              3,
+              3.1,
+              3.2,
+              3.1,
+              3.1,
+              3.2,
+              3.1,
+              3,
+              3.2,
+              3.2,
+              3.1,
+              3.1,
+              3.1,
+              3.1
+            ],
+            [
+              9.65,
+              5.45,
+              5.4,
+              5.5,
+              5.45,
+              5.45,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.4,
+              5.45,
+              5.4,
+              5.4
+            ],
+            [
+              31,
+              27,
+              27,
+              27.2,
+              27,
+              27.2,
+              27.2,
+              27,
+              27.2,
+              27.2,
+              27,
+              27,
+              27.2,
+              27.2,
+              27.4,
+              27.2,
+              27.4,
+              27.4
+            ]
+          ]
+        }
+      },
+      "document": {
+        "shadow_root": "[null,\"closed\",\"<body></body>\",\"\",null,null,null,\"function attachShadow() { [native code] }\"]"
+      },
+      "image": {
+        "effective_type": "4g",
+        "online": true
+      },
+      "durations": {
+        "audio": 12,
+        "behavior": 1,
+        "clock_resolution": 19,
+        "computed_style_hash": 8,
+        "console": 0,
+        "date_parsing_offsets": 25,
+        "document_structure": 1,
+        "document_summary": 0,
+        "dom_mutation": 0,
+        "emoji_color": 34,
+        "empty": 0,
+        "environment": 2,
+        "environment_audit": 2,
+        "error_message_length": 0,
+        "font_enumeration": 108,
+        "graphics": 30,
+        "high_entropy_user_agent": 2,
+        "image": 5,
+        "intl": 7,
+        "isolation": 0,
+        "keyboard_layout": 1,
+        "math": 0,
+        "media": 144,
+        "native_inspection": 1,
+        "network_information": 0,
+        "parent_info": 0,
+        "performance_entries": 1,
+        "private_token": 2,
+        "rects": 5,
+        "stack": 3,
+        "storage": 5,
+        "stylesheets": 1,
+        "summarizer_availability": 0,
+        "svg_geometry": 2,
+        "websocket_echo": 12,
+        "worker_fetch": 11,
+        "worker_navigator": 1
+      },
+      "startup_ms": 5,
+      "pending_ms": 791
+    },
+    "timeline": {
+      "implicit_render": 1,
+      "script_fetch": 45.80000001192093,
+      "render_start": 4,
+      "render_end": 10,
+      "init_start": 77,
+      "params_start": 77,
+      "collect_start": 77,
+      "sent": 77
+    },
+    "transport": {
+      "profile": "chrome_158",
+      "platform": "linux"
+    }
+  },
+  "http2": {
+    "akamai_fingerprint": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "akamai_fingerprint_hash": "52d84b11737d980aef856699f885ca86",
+    "sent_frames": [
+      {
+        "frame_type": "SETTINGS",
+        "length": 24,
+        "settings": [
+          "HEADER_TABLE_SIZE = 65536",
+          "ENABLE_PUSH = 0",
+          "INITIAL_WINDOW_SIZE = 6291456",
+          "MAX_HEADER_LIST_SIZE = 262144"
+        ]
+      },
+      {
+        "frame_type": "WINDOW_UPDATE",
+        "length": 4,
+        "increment": 15663105
+      },
+      {
+        "frame_type": "HEADERS",
+        "stream_id": 1,
+        "length": 503,
+        "headers": [
+          ":method: GET",
+          ":authority: localhost:8443",
+          ":scheme: https",
+          ":path: /?auto&run=16bbd6f94152712b78aaa658f267e76a",
+          "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile: ?0",
+          "sec-ch-ua-platform: \"Linux\"",
+          "upgrade-insecure-requests: 1",
+          "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site: none",
+          "sec-fetch-mode: navigate",
+          "sec-fetch-user: ?1",
+          "sec-fetch-dest: document",
+          "accept-encoding: gzip, deflate, br, zstd",
+          "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority: u=0, i"
+        ],
+        "flags": [
+          "EndStream (0x1)",
+          "EndHeaders (0x4)",
+          "Priority (0x20)"
+        ],
+        "priority": {
+          "weight": 256,
+          "depends_on": 0,
+          "exclusive": 1
+        }
+      }
+    ]
+  },
+  "http_version": "h2",
+  "id": "394bf45807230c320cbfdbe7bf2e1e80",
+  "ip": "[::1]:56992",
+  "kinds": [
+    "navigation",
+    "iframe",
+    "script",
+    "cors_script",
+    "script_redirect",
+    "orchestrator",
+    "page_image",
+    "orchestrator_post",
+    "challenge_post",
+    "image",
+    "worker_fetch",
+    "worker_fetch_without_credentials",
+    "form",
+    "websocket"
+  ],
+  "method": "GET",
+  "path": "/?auto&run=16bbd6f94152712b78aaa658f267e76a",
+  "requests": {
+    "challenge_post": {
+      "kind": "challenge_post",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/challenge_post",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "content-length",
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "x-fp-attempt: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "x-fp-token",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "origin",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "headers": [
+        ":method: POST",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/challenge_post",
+        "content-length: 233",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "x-fp-attempt: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "x-fp-token: c394bf458",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "origin: https://127.0.0.1:8443",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://127.0.0.1:8443/c/394bf45807230c320cbfdbe7bf2e1e80/iframe.html",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "priority": {
+        "weight": 220,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2699,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "cors_script": {
+      "kind": "cors_script",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/cors_script.js",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "origin",
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: script",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/cors_script.js",
+        "origin: https://localhost:8443",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: script",
+        "referer: https://localhost:8443/",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "priority": {
+        "weight": 183,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2696,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "form": {
+      "kind": "form",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/form",
+      "host": "localhost:8443",
+      "order": [
+        "content-length",
+        "cache-control: max-age=0",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests: 1",
+        "content-type: application/x-www-form-urlencoded",
+        "user-agent",
+        "origin",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: document",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "headers": [
+        ":method: POST",
+        ":authority: localhost:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/form",
+        "content-length: 6",
+        "cache-control: max-age=0",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "upgrade-insecure-requests: 1",
+        "content-type: application/x-www-form-urlencoded",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "origin: https://localhost:8443",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: document",
+        "referer: https://localhost:8443/?auto&run=16bbd6f94152712b78aaa658f267e76a",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "priority": {
+        "weight": 256,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2693,
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "iframe": {
+      "kind": "iframe",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/iframe.html",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests: 1",
+        "user-agent",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: iframe",
+        "sec-fetch-storage-access: active",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/iframe.html",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "upgrade-insecure-requests: 1",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: iframe",
+        "sec-fetch-storage-access: active",
+        "referer: https://localhost:8443/",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "priority": {
+        "weight": 256,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2699,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "image": {
+      "kind": "image",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/image.png",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image",
+        "sec-fetch-storage-access: active",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/image.png",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image",
+        "sec-fetch-storage-access: active",
+        "referer: https://127.0.0.1:8443/c/394bf45807230c320cbfdbe7bf2e1e80/iframe.html",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: i"
+      ],
+      "priority": {
+        "weight": 147,
+        "depends_on": 7,
+        "exclusive": 1
+      },
+      "conn": 2699,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "navigation": {
+      "kind": "navigation",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/",
+      "host": "localhost:8443",
+      "order": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests: 1",
+        "user-agent",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site: none",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-user: ?1",
+        "sec-fetch-dest: document",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: localhost:8443",
+        ":scheme: https",
+        ":path: /?auto&run=16bbd6f94152712b78aaa658f267e76a",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "upgrade-insecure-requests: 1",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site: none",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-user: ?1",
+        "sec-fetch-dest: document",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=0, i"
+      ],
+      "priority": {
+        "weight": 256,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2693,
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "orchestrator": {
+      "kind": "orchestrator",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/orchestrator.js",
+      "host": "localhost:8443",
+      "order": [
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: localhost:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/orchestrator.js",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "referer: https://localhost:8443/?auto&run=16bbd6f94152712b78aaa658f267e76a",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "priority": {
+        "weight": 183,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2693,
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "orchestrator_post": {
+      "kind": "orchestrator_post",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/orchestrator_post",
+      "host": "localhost:8443",
+      "order": [
+        "content-length",
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "x-fp-attempt: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "x-fp-token",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "origin",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "headers": [
+        ":method: POST",
+        ":authority: localhost:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/orchestrator_post",
+        "content-length: 43",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "x-fp-attempt: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "x-fp-token: p394bf458",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "origin: https://localhost:8443",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://localhost:8443/?auto&run=16bbd6f94152712b78aaa658f267e76a",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "priority": {
+        "weight": 220,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2693,
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "page_image": {
+      "kind": "page_image",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/page_image.png",
+      "host": "localhost:8443",
+      "order": [
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: localhost:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/page_image.png",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image",
+        "referer: https://localhost:8443/?auto&run=16bbd6f94152712b78aaa658f267e76a",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: i"
+      ],
+      "priority": {
+        "weight": 147,
+        "depends_on": 3,
+        "exclusive": 1
+      },
+      "conn": 2693,
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "script": {
+      "kind": "script",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/script.js",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "sec-fetch-storage-access: active",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/script.js",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "sec-fetch-storage-access: active",
+        "referer: https://localhost:8443/",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1"
+      ],
+      "priority": {
+        "weight": 220,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2695,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "script_redirect": {
+      "kind": "script_redirect",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/script_redirect.js",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "sec-ch-ua-platform",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "sec-fetch-storage-access: active",
+        "referer",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/script_redirect.js",
+        "sec-ch-ua-platform: \"Linux\"",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile: ?0",
+        "accept: */*",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script",
+        "sec-fetch-storage-access: active",
+        "referer: https://localhost:8443/",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=2"
+      ],
+      "priority": {
+        "weight": 183,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2695,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "websocket": {
+      "kind": "websocket",
+      "http_version": "HTTP/1.1",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/websocket",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "connection: Upgrade",
+        "pragma: no-cache",
+        "cache-control: no-cache",
+        "user-agent",
+        "upgrade: websocket",
+        "origin",
+        "sec-websocket-version: 13",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "sec-websocket-key",
+        "sec-websocket-extensions: permessage-deflate; client_max_window_bits"
+      ],
+      "headers": [
+        "Host: 127.0.0.1:8443",
+        "Connection: Upgrade",
+        "Pragma: no-cache",
+        "Cache-Control: no-cache",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "Upgrade: websocket",
+        "Origin: https://127.0.0.1:8443",
+        "Sec-WebSocket-Version: 13",
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Sec-WebSocket-Key: qGxQ1IScMaLxBybL1SgdFQ==",
+        "Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits"
+      ],
+      "conn": 2700,
+      "ja4": "t13i1515h1_8daaf6152771_5b37b36a67c0"
+    },
+    "worker_fetch": {
+      "kind": "worker_fetch",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/worker_fetch",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "cache-control: max-age=0",
+        "user-agent",
+        "accept: */*",
+        "sec-fetch-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://127.0.0.1:8443/static/worker.js",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/worker_fetch",
+        "cache-control: max-age=0",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept: */*",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://127.0.0.1:8443/static/worker.js",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "priority": {
+        "weight": 220,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2699,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    },
+    "worker_fetch_without_credentials": {
+      "kind": "worker_fetch_without_credentials",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/394bf45807230c320cbfdbe7bf2e1e80/worker_fetch_without_credentials",
+      "host": "127.0.0.1:8443",
+      "order": [
+        "pragma: no-cache",
+        "cache-control: no-cache",
+        "user-agent",
+        "accept: */*",
+        "sec-fetch-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://127.0.0.1:8443/static/worker.js",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "headers": [
+        ":method: GET",
+        ":authority: 127.0.0.1:8443",
+        ":scheme: https",
+        ":path: /c/394bf45807230c320cbfdbe7bf2e1e80/worker_fetch_without_credentials",
+        "pragma: no-cache",
+        "cache-control: no-cache",
+        "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept: */*",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "referer: https://127.0.0.1:8443/static/worker.js",
+        "accept-encoding: gzip, deflate, br, zstd",
+        "accept-language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "priority: u=1, i"
+      ],
+      "priority": {
+        "weight": 220,
+        "depends_on": 0,
+        "exclusive": 1
+      },
+      "conn": 2703,
+      "ja4": "t13i1516h2_8daaf6152771_cb7bf5808d99",
+      "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"
+    }
+  },
+  "tcpip": {
+    "p0f": "6:64+?:0:65476:65476,10:mss,sok,ts,nop,ws::0",
+    "tcp_syn": {
+      "ip_version": 6,
+      "src_ip": "::1",
+      "dst_ip": "::1",
+      "src_port": 56992,
+      "dst_port": 8443,
+      "ttl": 64,
+      "ip_id": 0,
+      "df": false,
+      "ecn": false,
+      "window": 65476,
+      "mss": 65476,
+      "window_scale": 10,
+      "sack_permitted": true,
+      "timestamps": true,
+      "options": [
+        "mss",
+        "sackOK",
+        "timestamp",
+        "nop",
+        "wscale"
+      ],
+      "options_raw": "0204ffc40402080a10cf7849000000000103030a",
+      "option_order": "mss,sackOK,timestamp,nop,wscale",
+      "packet_len": 80
+    }
+  },
+  "tls": {
+    "ciphers": [
+      "TLS_GREASE (0x2A2A)",
+      "TLS_AES_128_GCM_SHA256",
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+      "TLS_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ],
+    "extensions": [
+      {
+        "name": "TLS_GREASE (0xfafa)"
+      },
+      {
+        "name": "application_layer_protocol_negotiation (16)",
+        "protocols": [
+          "h2",
+          "http/1.1"
+        ]
+      },
+      {
+        "name": "signature_algorithms (13)",
+        "signature_algorithms": [
+          "0xeaea",
+          "mldsa44",
+          "mldsa65",
+          "mldsa87",
+          "ecdsa_secp256r1_sha256",
+          "rsa_pss_rsae_sha256",
+          "rsa_pkcs1_sha256",
+          "ecdsa_secp384r1_sha384",
+          "rsa_pss_rsae_sha384",
+          "rsa_pkcs1_sha384",
+          "rsa_pss_rsae_sha512",
+          "rsa_pkcs1_sha512"
+        ]
+      },
+      {
+        "name": "supported_versions (43)",
+        "versions": [
+          "TLS_GREASE (0x8a8a)",
+          "TLS 1.3",
+          "TLS 1.2"
+        ]
+      },
+      {
+        "extended_master_secret_data": "",
+        "master_secret_data": "",
+        "name": "extended_master_secret (23)"
+      },
+      {
+        "name": "status_request (5)",
+        "status_request": {
+          "certificate_status_type": "OSCP (1)",
+          "request_extensions_length": 0,
+          "responder_id_list_length": 0
+        }
+      },
+      {
+        "algorithms": [
+          "brotli (2)"
+        ],
+        "name": "compress_certificate (27)"
+      },
+      {
+        "data": "00",
+        "name": "extensionRenegotiationInfo (boringssl) (65281)"
+      },
+      {
+        "data": "00b80582df1302010582df1302060582df13020d0582df13020e0582df13020f0582df1302120582df1302130582df13021408839a648c9b2d010708839a648c9b2d010808839a648c9b2d010908839a648c9b2d010a08839a648c9b2d010b08839a648c9b2d010c08839a648c9b2d010d08839a648c9b2d011208839a648c9b2d011304d679090104d679090404d679090504d679090604d679090704d679090804d679090a04d679090b04d679090c04d679090d04d679090f",
+        "name": "unknown (51764)"
+      },
+      {
+        "name": "server_name (0)",
+        "server_name": "localhost"
+      },
+      {
+        "data": "0000010001d800202e874ee8a99fd4d922a21f842c96ba7020671233244051038b7a4591ade03a5d00907dc37341b7c890c3eb1c3e19f917874cdc4ab75a5831faab74ea749153e368e1a4ed7c45f0cf22919baf6da8fa140d5d02cf72d83bd6b3558cb43c9c999e10dc1758968e699f2c3f37461950ad7e1667ad5760b9f4428687625f6694924628380d3074554f77b117ec37e5ec3fb68e2e197ab0906914ab7297e0d60672bb8b93f389e34f4259a3160d329df93bf1a060",
+        "name": "extensionEncryptedClientHello (boringssl) (65037)"
+      },
+      {
+        "name": "key_share (51)",
+        "shared_keys": [
+          {
+            "TLS_GREASE (0x9a9a)": "00"
+          },
+          {
+            "X25519MLKEM768 (4588)": "be7882a3086e57161bc3a01e6c2a725eb5394f05a469b2431c551ae27b666ccb68797542f9d14437493ddd969b01a9cdb74b5a6952cdf1f1139c0c5cbc72c99f96a14da75899586ffba0c7955577d7740c54a858b841618b9770cc00b224c786c5db9602336347905c07e3789d044caf3b53e344ca36b0a02303b6034a23ef807824fc3b6fd2b9420956c33c8d0f592a57d7587bfa8be8ca0e44220d843571c8e1ca37541ddd15571a0a06d15bb8d7088a043b84646b3996d9a0145cb3e5f4b51fc851fce5b4f81966f6541e113403be5c951544aed6cb954c834fa4e1a37bf08c7a77cbfaf268abc84543111ede2873c15b7fceda9a0d790a2f30c0e9a0804f4b42c8d56b16fa80cb36aeb426408ef9207d318899f58f3cb79185122d6a98707399a26cd052d2d04621db8dc4038ff47699d625b4967b8fa77c0a37dc4207610b0640370cca9f612b858c5782f2ea9f95475e3cf164936071ab404141c6a56da086d744578c97ba2d69b12f16c521949a61d8403eaa13adabc6e97b65e14229f57a63a32928084a5e67662bbe05274b2004b61c8542d8b6a2e5402c8a5029136f992b682c8886d0944e79e5450885696c2222887a7e17ec46cda40388a593f7f42b0ec0772d92c25bc873c77a43aad50c94222c78d2448a7270fa66286a0c3cf646bdc8a7934196aaad33237ae79027e8b86e494dd4766c84d4cab4aa5aec043dd8484c1e82658fa21bbd366f86b6529832b164056be88411d5979654e1afa8846f24a017f733b6a637043b359603a2277a0801aec92655788aacea2eec3b5ae703386c5b56f4f92a37321e5e38c2d7a48dbb0924f6b91e736221c08795b62c9053e05c230230584c466e301f111581f4b1c78d333786c38fccf798f194ab12a77b5031447468210af5424d68a3861b0d48fb9ee0e84a2d9ac5bdbb96d24a3d755233205407ce88b97218c0f1d39a6c36816136898ba0ae41fc839d5668e7511faf8295ce247911b835296036201b7cf786ac41c97bc117ac39e575cff48646a9258dd53b9d180251a465e0b7acec13b56b903d52999d2b642ef0e778a08596cd43a898b78a3cc19712f41a3d4022ca4283da86260541a7570a8399c47bb943cf6eb15377c2a14c948ca12bcded27a0946b2444830a5d00115a74c99f85417fe91d9c1803205469778122544109d424b3dac623efe35d02ea753d08ac57677c2eb902037ab302c97fd8288c6cf6a1c148a45aac5ac9b0c8fa259fa823b4cd1773d3a3c29eca93b1b1489a0a9b535b1a3a91057f768663e355237729e36a92d747c7325b59bc4c0fb2c28016a78800b5c16a33064de938406539276726dcc86c7b3b863c7b6151816600546e56879d379848edf398b51972bdf4096b773d9cc6335ba9ac10a842d01b8cef737424ca78d1d03383fc02f3e1b295075856a454d6f58f29a57ea500cb2fa0658306c3ebf7a055f42c82a7752c2550e2e870468b169dea17c57915588a2a9826c4802b08463cb9ecc8b27ee78122ba548e3a01d4da39b744b7a3748485e48f39369c13d35742ac80d928a49793111eda8ed17094fcab857b73a0f1f22e343724b894ba2f760c7eb0420e3970fa2b69a491af15514ea7a80f6b90a29b2bb505f88fd91480d486ed18075caf2babde6822ca91e5efe00243e49eb950b664216e2aba0df29dae5f912f3a1e0757edcc9fefc3e69ca93b"
+          },
+          {
+            "X25519 (29)": "376a6215abee64c9e8a0bf82b0ec1ea9e997fb8b784c97f6823a24f541d2aa45"
+          }
+        ]
+      },
+      {
+        "name": "application_settings (17613)",
+        "protocols": [
+          "h2"
+        ]
+      },
+      {
+        "PSK_Key_Exchange_Mode": "PSK with (EC)DHE key establishment (psk_dhe_ke) (1)",
+        "name": "psk_key_exchange_modes (45)"
+      },
+      {
+        "name": "signed_certificate_timestamp (18)"
+      },
+      {
+        "name": "supported_groups (10)",
+        "supported_groups": [
+          "TLS_GREASE (0x9a9a)",
+          "X25519MLKEM768 (4588)",
+          "X25519 (29)",
+          "P-256 (23)",
+          "P-384 (24)"
+        ]
+      },
+      {
+        "data": "",
+        "name": "session_ticket (35)"
+      },
+      {
+        "elliptic_curves_point_formats": [
+          "0x00"
+        ],
+        "name": "ec_point_formats (11)"
+      },
+      {
+        "name": "TLS_GREASE (0x7a7a)"
+      }
+    ],
+    "tls_version_record": "769",
+    "tls_version_negotiated": "772",
+    "ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,16-13-43-23-5-27-65281-51764-0-65037-51-17613-45-18-10-35-11,4588-29-23-24,0",
+    "ja3_hash": "b32bd18bb02401e2bf858a9ed045d97c",
+    "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+    "ja4_r": "t13d1517h2_002f,0035,009c,009d,1301,1302,1303,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_0005,000a,000b,000d,0012,0017,001b,0023,002b,002d,0033,44cd,ca34,fe0d,ff01_0904,0905,0906,0403,0804,0401,0503,0805,0501,0806,0601",
+    "peetprint": "GREASE-772-771|2-1.1|GREASE-4588-29-23-24|GREASE-2308-2309-2310-1027-2052-1025-1283-2053-1281-2054-1537|1|2|GREASE-4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53|0-10-11-13-16-17613-18-23-27-35-43-45-5-51-51764-65037-65281-GREASE-GREASE",
+    "peetprint_hash": "fc97c1cdfb1409c9a9326c1b726d1dee",
+    "client_random": "3658de140e5aecf29ea5d5d44ca4563ebba5b88b01cb177bf3fafb1787383149",
+    "session_id": "f00954c612e8c503691d1bba9d20848f219879f7930fee5250642b23a8020d32"
+  },
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

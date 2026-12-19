@@ -1,0 +1,1401 @@
+{
+  "client": {
+    "browser": {
+      "inner_width": 800,
+      "inner_height": 600,
+      "challenge_page": null
+    },
+    "engine": "chromium",
+    "interaction": {
+      "width": 300,
+      "height": 65,
+      "checkbox": {
+        "x": 9,
+        "y": 20.5,
+        "width": 215.04000000000002,
+        "height": 24
+      },
+      "ready_delay_ms": 21,
+      "device_pixel_ratio": 1,
+      "touch": false
+    },
+    "intervals": {
+      "initialise": 0,
+      "handoff": 0,
+      "collect": 3,
+      "send": 7
+    },
+    "orchestrator": {
+      "intervals": {
+        "initialise": 0,
+        "handoff": 0,
+        "collect": 0,
+        "send": 2
+      },
+      "program_startup_ms": 0,
+      "callback_ms": 0
+    },
+    "probes": {
+      "audio": {
+        "sum": 172.67165629052033,
+        "sampleRate": 44100,
+        "maxChannels": 1
+      },
+      "behavior": {
+        "visible": "visible",
+        "focused": false,
+        "touch_points": 0,
+        "pointer": "none",
+        "hover": false
+      },
+      "clock_resolution": {
+        "smallest_step_ms": 0.005,
+        "steps": [
+          0.005,
+          0.005,
+          0.005,
+          0.005,
+          0.005,
+          0.005,
+          0.01,
+          0.005
+        ]
+      },
+      "computed_style_hash": {
+        "properties": 0,
+        "hash": "e3b0c44298fc1c14"
+      },
+      "console": {
+        "methods": [
+          "assert",
+          "clear",
+          "count",
+          "countReset",
+          "createTask",
+          "debug",
+          "dir",
+          "dirxml",
+          "error",
+          "exception",
+          "group",
+          "groupCollapsed",
+          "groupEnd",
+          "info",
+          "log",
+          "table",
+          "time",
+          "timeEnd",
+          "timeLog",
+          "trace",
+          "warn"
+        ],
+        "log": "function log() { [native code] }",
+        "own": "data"
+      },
+      "date_parsing_offsets": {
+        "offset": -60,
+        "summer": -120,
+        "parsed": [
+          1767225600000,
+          1767222000000,
+          1767308400000,
+          1767340800000,
+          null
+        ],
+        "text": "01:00:00 GMT+0100 (Central European Standard Time)",
+        "locale": "1/1/1970, 1:00:00 AM"
+      },
+      "document_structure": {
+        "tags": "html head meta meta title link body label input span img script script",
+        "doctype": "html",
+        "mode": "CSS1Compat"
+      },
+      "document_summary": {
+        "title": "Browser checks",
+        "charset": "UTF-8",
+        "referrer_origin": "https://localhost:8444",
+        "ready": "complete",
+        "hidden": false,
+        "has_focus": false
+      },
+      "dom_mutation": [
+        "childList:1:0:",
+        "attributes:0:0:title",
+        "childList:0:1:"
+      ],
+      "emoji_color": {
+        "colored_pixels": 0,
+        "has_color_emoji": false
+      },
+      "empty": null,
+      "environment": {
+        "userAgent": "Lightpanda/1.0",
+        "platform": "Linux x86_64",
+        "vendor": "",
+        "language": "en-US",
+        "languages": [
+          "en-US",
+          "en"
+        ],
+        "hardwareConcurrency": 4,
+        "deviceMemory": 8,
+        "maxTouchPoints": 0,
+        "cookieEnabled": true,
+        "pdfViewerEnabled": null,
+        "webdriver": false,
+        "screen": [
+          800,
+          600,
+          800,
+          1040,
+          24,
+          1
+        ],
+        "window": [
+          300,
+          65,
+          800,
+          600
+        ],
+        "orientation": "landscape-primary"
+      },
+      "environment_audit": {
+        "window_properties": 642,
+        "hash": "51e02198c4f7039e",
+        "automation": [],
+        "webdriver_descriptor": "prototype",
+        "chrome_object": "undefined"
+      },
+      "error_message_length": 21,
+      "font_enumeration": [],
+      "graphics": {
+        "canvas": "5f725fc5592dfa02",
+        "webgl": null,
+        "webgpu": false
+      },
+      "high_entropy_user_agent": {
+        "brands": [
+          {
+            "brand": "Lightpanda",
+            "version": "1.1.0-nightly.12528+a796ede68"
+          }
+        ],
+        "mobile": false,
+        "platform": "Linux",
+        "high": {
+          "brands": [
+            {
+              "brand": "Lightpanda",
+              "version": "1.1.0-nightly.12528+a796ede68"
+            }
+          ],
+          "mobile": false,
+          "platform": "Linux",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "platformVersion": "",
+          "uaFullVersion": "1.1.0-nightly.12528+a796ede68",
+          "fullVersionList": [
+            {
+              "brand": "Lightpanda",
+              "version": "1.1.0-nightly.12528+a796ede68"
+            }
+          ],
+          "wow64": false,
+          "formFactors": [
+            "Desktop"
+          ]
+        }
+      },
+      "image": {
+        "width": 1,
+        "height": 1,
+        "decoded": true,
+        "effective_type": "",
+        "online": true
+      },
+      "intl": {
+        "locale": "en-US",
+        "calendar": "gregory",
+        "numbering": "latn",
+        "time_zone": "Europe/Paris",
+        "number": "1,234,567.891",
+        "date": "January 1, 1970",
+        "plural": [
+          "one",
+          "other"
+        ],
+        "list": "function",
+        "segmenter": "function"
+      },
+      "isolation": {
+        "failed": "ReferenceError: crossOriginIsolated is not defined"
+      },
+      "keyboard_layout": "unavailable",
+      "math": {
+        "acos": 1.0471975511965979,
+        "acosh": 0.9624236501192069,
+        "asin": 0.5235987755982989,
+        "asinh": 0.48121182505960347,
+        "atan": 0.4636476090008061,
+        "atanh": 0.5493061443340549,
+        "cbrt": 0.7937005259840998,
+        "cos": 0.8775825618903728,
+        "cosh": 1.1276259652063807,
+        "exp": 1.6487212707001282,
+        "expm1": 0.6487212707001282,
+        "log1p": 0.4054651081081644,
+        "sin": 0.479425538604203,
+        "sinh": 0.5210953054937474,
+        "tan": 0.5463024898437905,
+        "tanh": 0.46211715726000974
+      },
+      "media": {
+        "canPlay": [
+          "probably",
+          "",
+          "",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          "probably",
+          ""
+        ],
+        "message_length": 21
+      },
+      "native_inspection": {
+        "toString_text": "function attachShadow() { [native code] }",
+        "not_native": [],
+        "checked": 8
+      },
+      "network_information": "unavailable",
+      "parent_info": {
+        "url": "https://localhost:8444",
+        "width": 800,
+        "height": 600,
+        "visible": "visible",
+        "referrer": ""
+      },
+      "performance_entries": [
+        {
+          "type": "navigation",
+          "name": "https://127.0.0.1:8444/c/:sid/iframe.html",
+          "protocol": "h2",
+          "duration": 31
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/static/style.css",
+          "protocol": "h2",
+          "duration": 2
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/static/probes.js",
+          "protocol": "h2",
+          "duration": 1
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/static/frame.js",
+          "protocol": "h2",
+          "duration": 1
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/c/:sid/image.png",
+          "protocol": "h2",
+          "duration": 14
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/c/:sid/challenge_post",
+          "protocol": "h2",
+          "duration": 1
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/static/worker.js",
+          "protocol": "h2",
+          "duration": 12
+        },
+        {
+          "type": "resource",
+          "name": "https://127.0.0.1:8444/c/:sid/image_second.png",
+          "protocol": "h2",
+          "duration": 1
+        }
+      ],
+      "private_token": {
+        "outcome": "unavailable"
+      },
+      "rects": {
+        "w": 105.59999999999998,
+        "h": 20,
+        "x": -999,
+        "y": 0,
+        "client_rects": 1
+      },
+      "stack": {
+        "lines": 4,
+        "first": [
+          "Error: probe",
+          "    at stack (https://127.0.0.1:8444/static/probes.js:282:23)"
+        ],
+        "limit": 10
+      },
+      "storage": {
+        "cookie_enabled": true,
+        "local": true,
+        "session": true,
+        "indexed_db": true,
+        "quota": 1073741824,
+        "persisted": null
+      },
+      "stylesheets": {
+        "sheets": 1,
+        "supports": [
+          "display:grid",
+          "container-type:inline-size",
+          "text-wrap:balance",
+          "view-transition-name:a",
+          "field-sizing:content",
+          "anchor-name:--a",
+          "corner-shape:squircle"
+        ],
+        "media": []
+      },
+      "summarizer_availability": "unavailable",
+      "svg_geometry": {
+        "length": 105.59999999999998,
+        "w": 105.59999999999998,
+        "h": 16,
+        "chars": 11
+      },
+      "websocket_echo": {
+        "status": "complete",
+        "sent": "6",
+        "received": "6",
+        "opened": "4",
+        "round_trips": "[1.3500000000000227,0.4300000000000068,0.2949999999999875,0.30999999999997385,0.17499999999998295,0.3050000000000068]",
+        "elapsed": "8"
+      },
+      "worker_fetch": {
+        "with_credentials": {
+          "outcome": "resolved",
+          "status": 204
+        },
+        "without_credentials": {
+          "outcome": "resolved",
+          "status": 204
+        }
+      },
+      "worker_navigator": {
+        "userAgent": "Lightpanda/1.0",
+        "platform": "Linux x86_64",
+        "language": "en-US",
+        "languages": [
+          "en-US",
+          "en"
+        ],
+        "hardwareConcurrency": 4,
+        "deviceMemory": 8,
+        "onLine": true,
+        "webdriver": null,
+        "gpu": false,
+        "storage": true,
+        "locks": true,
+        "timeZone": "Europe/Paris"
+      }
+    },
+    "resource_timing": {
+      "phases": {
+        "request": 0.68,
+        "response": 0.03
+      },
+      "navigation": {
+        "request": 0.01,
+        "response": 0
+      },
+      "sizes_exposed": true
+    },
+    "second": {
+      "facts": {
+        "media": {
+          "outcome": "observed",
+          "preparation": {
+            "receiver": {
+              "outcome": "unavailable"
+            },
+            "type_support": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "audio_decoding": null,
+            "video_decoding": null,
+            "message_length": 21
+          },
+          "snapshot": {
+            "connection": null,
+            "outcome": "unavailable"
+          }
+        },
+        "worker_fetch_rejected": false,
+        "navigator": {
+          "hardwareConcurrency": 4
+        },
+        "proof_worker": {
+          "digest_us": [
+            9.8,
+            9.3,
+            9.9
+          ],
+          "startup_ms": [
+            23.8,
+            119.1,
+            214.4
+          ]
+        },
+        "benchmark_worker": {
+          "compile_ms": [
+            3.4499999999999886,
+            0.45999999999997954,
+            0.4350000000000023,
+            0.1349999999999909,
+            0.11499999999995225,
+            0.2950000000000159
+          ],
+          "kernel_ms_per_million": [
+            [
+              3.145,
+              3.098,
+              3.097,
+              4.512,
+              3.103,
+              3.1,
+              3.11,
+              3.105,
+              3.095,
+              3.348,
+              3.107,
+              3.105,
+              3.105,
+              3.1,
+              3.108,
+              3.105,
+              3.113,
+              3.097
+            ],
+            [
+              3.39,
+              3.095,
+              3.115,
+              4.495,
+              3.105,
+              3.1,
+              3.11,
+              3.1,
+              3.1,
+              3.35,
+              3.105,
+              3.105,
+              3.1,
+              3.105,
+              3.1,
+              3.105,
+              3.105,
+              3.1
+            ],
+            [
+              9.427,
+              5.43,
+              5.425,
+              6.33,
+              5.423,
+              5.43,
+              5.43,
+              5.438,
+              5.425,
+              6.855,
+              5.43,
+              5.43,
+              5.428,
+              5.433,
+              5.438,
+              5.458,
+              5.44,
+              5.428
+            ],
+            [
+              31.08,
+              28.47,
+              29.35,
+              28.65,
+              28.43,
+              28.5,
+              28.44,
+              28.44,
+              28.46,
+              28.52,
+              28.56,
+              28.48,
+              28.49,
+              28.51,
+              28.5,
+              28.6,
+              28.55,
+              28.47
+            ]
+          ]
+        }
+      },
+      "document": {
+        "shadow_root": "[null,\"closed\",\"<body></body>\",\"\",null,null,null,\"function attachShadow() { [native code] }\"]"
+      },
+      "image": {
+        "effective_type": "",
+        "online": true
+      },
+      "durations": {
+        "audio": 9,
+        "behavior": 0,
+        "clock_resolution": 4,
+        "computed_style_hash": 2,
+        "console": 0,
+        "date_parsing_offsets": 47,
+        "document_structure": 1,
+        "document_summary": 0,
+        "dom_mutation": 1,
+        "emoji_color": 2,
+        "empty": 0,
+        "environment": 0,
+        "environment_audit": 2,
+        "error_message_length": 1,
+        "font_enumeration": 0,
+        "graphics": 0,
+        "high_entropy_user_agent": 0,
+        "image": 3,
+        "intl": 7,
+        "isolation": 0,
+        "keyboard_layout": 0,
+        "math": 0,
+        "media": 2,
+        "native_inspection": 1,
+        "network_information": 0,
+        "parent_info": 0,
+        "performance_entries": 0,
+        "private_token": 0,
+        "rects": 2,
+        "stack": 2,
+        "storage": 1,
+        "stylesheets": 0,
+        "summarizer_availability": 0,
+        "svg_geometry": 1,
+        "websocket_echo": 8,
+        "worker_fetch": 3,
+        "worker_navigator": 1
+      },
+      "startup_ms": 11,
+      "pending_ms": 956
+    },
+    "timeline": {
+      "implicit_render": 1,
+      "script_fetch": 81.91,
+      "render_start": 5,
+      "render_end": 14,
+      "init_start": 31,
+      "params_start": 31,
+      "collect_start": 31,
+      "sent": 31
+    },
+    "transport": {
+      "profile": null,
+      "platform": null
+    }
+  },
+  "http2": {
+    "akamai_fingerprint": "3:100;4:65536;2:0|1048510465|0|m,s,a,p",
+    "akamai_fingerprint_hash": "55cb2bd667724e6d46cc3c8dd15d50de",
+    "sent_frames": [
+      {
+        "frame_type": "SETTINGS",
+        "length": 18,
+        "settings": [
+          "MAX_CONCURRENT_STREAMS = 100",
+          "INITIAL_WINDOW_SIZE = 65536",
+          "ENABLE_PUSH = 0"
+        ]
+      },
+      {
+        "frame_type": "WINDOW_UPDATE",
+        "length": 4,
+        "increment": 1048510465
+      },
+      {
+        "frame_type": "HEADERS",
+        "stream_id": 1,
+        "length": 296,
+        "headers": [
+          ":method: GET",
+          ":scheme: https",
+          ":authority: localhost:8444",
+          ":path: /?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+          "accept-encoding: deflate, gzip, br, zstd",
+          "user-agent: Lightpanda/1.0",
+          "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+          "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+          "accept-language: en-US,en;q=0.9",
+          "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "sec-fetch-site: none",
+          "sec-fetch-mode: navigate",
+          "sec-fetch-user: ?1",
+          "sec-fetch-dest: document"
+        ],
+        "flags": [
+          "EndStream (0x1)",
+          "EndHeaders (0x4)"
+        ]
+      }
+    ]
+  },
+  "http_version": "h2",
+  "id": "372013afd8473a5f73a5763ca284433d",
+  "ip": "127.0.0.1:36078",
+  "kinds": [
+    "navigation",
+    "iframe",
+    "script",
+    "cors_script",
+    "script_redirect",
+    "orchestrator",
+    "page_image",
+    "orchestrator_post",
+    "challenge_post",
+    "image",
+    "worker_fetch",
+    "worker_fetch_without_credentials",
+    "form",
+    "websocket"
+  ],
+  "method": "GET",
+  "path": "/?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+  "requests": {
+    "challenge_post": {
+      "kind": "challenge_post",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/challenge_post",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "cf-chl",
+        "cf-chl-ra: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "referer",
+        "origin",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "content-length"
+      ],
+      "headers": [
+        ":method: POST",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/challenge_post",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "cf-chl: c372013af",
+        "cf-chl-ra: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "referer: https://127.0.0.1:8444/c/372013afd8473a5f73a5763ca284433d/iframe.html",
+        "origin: https://127.0.0.1:8444",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "content-length: 146"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "cors_script": {
+      "kind": "cors_script",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/cors_script.js",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/cors_script.js",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://localhost:8444/",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "form": {
+      "kind": "form",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/form",
+      "host": "localhost:8444",
+      "order": [
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "content-type: application/x-www-form-urlencoded",
+        "referer",
+        "origin",
+        "sec-fetch-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: document",
+        "content-length"
+      ],
+      "headers": [
+        ":method: POST",
+        ":scheme: https",
+        ":authority: localhost:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/form",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "content-type: application/x-www-form-urlencoded",
+        "referer: https://localhost:8444/?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+        "origin: https://localhost:8444",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: document",
+        "content-length: 6"
+      ],
+      "conn": 1570,
+      "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "iframe": {
+      "kind": "iframe",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/iframe.html",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "referer",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: iframe"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/iframe.html",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "referer: https://localhost:8444/",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-dest: iframe"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "image": {
+      "kind": "image",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/image.png",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "referer",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/image.png",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "referer: https://127.0.0.1:8444/c/372013afd8473a5f73a5763ca284433d/iframe.html",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "navigation": {
+      "kind": "navigation",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/",
+      "host": "localhost:8444",
+      "order": [
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "sec-fetch-site: none",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-user: ?1",
+        "sec-fetch-dest: document"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: localhost:8444",
+        ":path: /?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "sec-fetch-site: none",
+        "sec-fetch-mode: navigate",
+        "sec-fetch-user: ?1",
+        "sec-fetch-dest: document"
+      ],
+      "conn": 1570,
+      "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "orchestrator": {
+      "kind": "orchestrator",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/orchestrator.js",
+      "host": "localhost:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: localhost:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/orchestrator.js",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://localhost:8444/?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "conn": 1570,
+      "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "orchestrator_post": {
+      "kind": "orchestrator_post",
+      "http_version": "h2",
+      "method": "POST",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/orchestrator_post",
+      "host": "localhost:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "cf-chl",
+        "cf-chl-ra: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "referer",
+        "origin",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "content-length"
+      ],
+      "headers": [
+        ":method: POST",
+        ":scheme: https",
+        ":authority: localhost:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/orchestrator_post",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "cf-chl: p372013af",
+        "cf-chl-ra: 0",
+        "content-type: text/plain;charset=UTF-8",
+        "referer: https://localhost:8444/?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+        "origin: https://localhost:8444",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty",
+        "content-length: 43"
+      ],
+      "conn": 1570,
+      "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "page_image": {
+      "kind": "page_image",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/page_image.png",
+      "host": "localhost:8444",
+      "order": [
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "referer",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: localhost:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/page_image.png",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "referer: https://localhost:8444/?auto&run=36ef19c680eeb8128700b5ba64f46af3",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: image"
+      ],
+      "conn": 1570,
+      "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "script": {
+      "kind": "script",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/script.js",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/script.js",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://localhost:8444/",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "script_redirect": {
+      "kind": "script_redirect",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/script_redirect.js",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/script_redirect.js",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://localhost:8444/",
+        "sec-fetch-site: cross-site",
+        "sec-fetch-mode: no-cors",
+        "sec-fetch-dest: script"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "websocket": {
+      "kind": "websocket",
+      "http_version": "HTTP/1.1",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/websocket",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "upgrade: websocket",
+        "sec-websocket-version: 13",
+        "sec-websocket-key",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "origin",
+        "connection: Upgrade"
+      ],
+      "headers": [
+        "Host: 127.0.0.1:8444",
+        "Accept: */*",
+        "Accept-Encoding: deflate, gzip, br, zstd",
+        "Upgrade: websocket",
+        "Sec-WebSocket-Version: 13",
+        "Sec-WebSocket-Key: MRBOKG5yxkwkVRpf+rr5hw==",
+        "User-Agent: Lightpanda/1.0",
+        "Sec-Ch-Ua: \"Lightpanda\";v=\"1\"",
+        "Sec-Ch-Ua-Full-Version-List: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "Accept-Language: en-US,en;q=0.9",
+        "Origin: https://127.0.0.1:8444",
+        "Connection: Upgrade"
+      ],
+      "conn": 1572,
+      "ja4": "t13i170800_5b57614c22b0_95ca0cbbc74b"
+    },
+    "worker_fetch": {
+      "kind": "worker_fetch",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/worker_fetch",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://127.0.0.1:8444/static/worker.js",
+        "sec-fetch-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/worker_fetch",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://127.0.0.1:8444/static/worker.js",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    },
+    "worker_fetch_without_credentials": {
+      "kind": "worker_fetch_without_credentials",
+      "http_version": "h2",
+      "method": "GET",
+      "path": "/c/372013afd8473a5f73a5763ca284433d/worker_fetch_without_credentials",
+      "host": "127.0.0.1:8444",
+      "order": [
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent",
+        "sec-ch-ua",
+        "sec-ch-ua-full-version-list",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://127.0.0.1:8444/static/worker.js",
+        "sec-fetch-site",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty"
+      ],
+      "headers": [
+        ":method: GET",
+        ":scheme: https",
+        ":authority: 127.0.0.1:8444",
+        ":path: /c/372013afd8473a5f73a5763ca284433d/worker_fetch_without_credentials",
+        "accept: */*",
+        "accept-encoding: deflate, gzip, br, zstd",
+        "user-agent: Lightpanda/1.0",
+        "sec-ch-ua: \"Lightpanda\";v=\"1\"",
+        "sec-ch-ua-full-version-list: \"Lightpanda\";v=\"1.1.0-nightly.12528+a796ede68\"",
+        "accept-language: en-US,en;q=0.9",
+        "referer: https://127.0.0.1:8444/static/worker.js",
+        "sec-fetch-site: same-origin",
+        "sec-fetch-mode: cors",
+        "sec-fetch-dest: empty"
+      ],
+      "conn": 1571,
+      "ja4": "t13i1709h2_5b57614c22b0_95ca0cbbc74b",
+      "akamai": "3:100;4:65536;2:0|1048510465|0|m,s,a,p"
+    }
+  },
+  "tcpip": {
+    "p0f": "4:64+?:0:65495:65495,10:mss,sok,ts,nop,ws:df,id+:0",
+    "tcp_syn": {
+      "ip_version": 4,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1",
+      "src_port": 36078,
+      "dst_port": 8444,
+      "ttl": 64,
+      "ip_id": 30346,
+      "df": true,
+      "ecn": false,
+      "window": 65495,
+      "mss": 65495,
+      "window_scale": 10,
+      "sack_permitted": true,
+      "timestamps": true,
+      "options": [
+        "mss",
+        "sackOK",
+        "timestamp",
+        "nop",
+        "wscale"
+      ],
+      "options_raw": "0204ffd70402080a44bb4e5a000000000103030a",
+      "option_order": "mss,sackOK,timestamp,nop,wscale",
+      "packet_len": 60
+    }
+  },
+  "tls": {
+    "ciphers": [
+      "TLS_AES_128_GCM_SHA256",
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+      "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+      "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+      "TLS_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ],
+    "extensions": [
+      {
+        "name": "server_name (0)",
+        "server_name": "localhost"
+      },
+      {
+        "extended_master_secret_data": "",
+        "master_secret_data": "",
+        "name": "extended_master_secret (23)"
+      },
+      {
+        "data": "00",
+        "name": "extensionRenegotiationInfo (boringssl) (65281)"
+      },
+      {
+        "name": "supported_groups (10)",
+        "supported_groups": [
+          "X25519MLKEM768 (4588)",
+          "X25519 (29)",
+          "P-256 (23)",
+          "P-384 (24)"
+        ]
+      },
+      {
+        "elliptic_curves_point_formats": [
+          "0x00"
+        ],
+        "name": "ec_point_formats (11)"
+      },
+      {
+        "name": "application_layer_protocol_negotiation (16)",
+        "protocols": [
+          "h2",
+          "http/1.1"
+        ]
+      },
+      {
+        "name": "signature_algorithms (13)",
+        "signature_algorithms": [
+          "ecdsa_secp256r1_sha256",
+          "rsa_pss_rsae_sha256",
+          "rsa_pkcs1_sha256",
+          "ecdsa_secp384r1_sha384",
+          "rsa_pss_rsae_sha384",
+          "rsa_pkcs1_sha384",
+          "rsa_pss_rsae_sha512",
+          "rsa_pkcs1_sha512",
+          "rsa_pkcs1_sha1"
+        ]
+      },
+      {
+        "name": "key_share (51)",
+        "shared_keys": [
+          {
+            "X25519MLKEM768 (4588)": "87d541aee910c4b857dbc179d124c241031bc15667a3652569cb333835b42301b9629156a3c85c5fe82041086b37082e8eb39330393bf0c7c393f91e878a77b9d39abfe6385bd4725e7219bb73c086d0c16d394bb9facdf028475d03694a8b04bfd72437433915f65486a382f5d33cab32712e667358b5c4fda4b7301522aa87aef2b84275891aaf576f42c628301630b75a029ee647b07ac409d64043a83dc4eac75666a78ff1aaff882dcf755de7bb3eeea4885fbcae87b26a7c65bdea042a700a5889f4b7d384528341b8255c4f09125d96e9021a7867cc7710ae836a54a17afbac3e7fea376d9969404a951da304aac601e1f09899e6739a058abe1b9d72b13fb10b3150b036498699dacb7484e097509868cda01495e2863f172b8309494432ad72f33ca0f65cd2eb4005874e98b7bbdd0b1857b65ed4e81d01624d186a98d4052a83a95d4fec2e105a48d0e9425490a4d402cb73f46dc0ab823b5910abec96ae713a6959a86b348f5b480ec3745c8de1aa769aa487897d9a6a6ea9088eba0b3970025bf7b368e6586cb7b1ab42954433e97b34e69cce722ca0a1752bb2399a75a534b5b23526bd9583aa7dc066efc72ea856c1b0a557170259643a0136278fed050b71cba1a98a998a222a2ddc21f8f10a2ac637bee56a2d85c3e9f64183c797e61b297f6181ae51c5346129b1bac0dc98016cf08f888b2650d6b276baacc3772bf764480c00458e31a6463a29ba8960fa2544621635fc91221f989f5eb1c03d657b9c488559442c4e9320878c4df3211476a312a1a802d9b547f124b39a2c02000d3fea24399bb4a004e4390aab65f2ab65150bba049663f654c808c53f5a5bc03cc11bc478a969e73d0cc83aa53438b454698a6267d3619785210aca8cae7a183655147f8511c75a2b8eba795112547666e13a21eb376f3b0b97400fe6ab105bb399a22cafcc04b791d85b38eac96a1c67ab1a7f84f99ed643a4f909b62d54ca6cdb098ea6ba7e10c96800ae73695ebe686f898342d548841a15903cc7baed290674b292e84cc5b7eca303529c7e8c4f4413389d00adf3b9c200551d4fc41c4a123e18d6ac6b49cb7b54ba8c71a98895c621fa8553799588e5cbe55629e2a672b3040c74330f46e93d47c79e5a8b00270426c0d4a75c8876a491027d102d6498b95527b5bfc4a910740fb96216be2c5816654abe5a3c64f01ce3ec46d6ba78a1937cc7b8b077ec128828924acc8220d9208585607e5110a7ea1fef299ff08b7a98514f2b957acc038d477196ca860e6bb896eb70b3e6d0a5e4319e8941ceb4088e19d64bf983800735cb4585753032603b5ba3c72c2396ec7de51bb421c0c8aea62dd24a5a2cc4af0b50748fa56f9e1597f8f5c4f0eb9f3c967a3b9c2b74da15f31b4221c8b0c23063b7f0aee67902f1a68039d564e4664523907643a6b7a6e57eee03cccef7351810030f3b44c91a97551c87ffa03293fbb3cd107d84715f1e23a6af45b2e046b8813a836440ce36547d81db8d86bbb83df6b9bc565c50f97771a78f27756672004d5f1cc4d028793867b02b18a7db356ef6a60e0d174be173a804f74291a5224b052386945bde87313f941018306baa045acca53ed13b4233cba2c22700894ae4d6bc616cd6d542104919d320ca11a99efff6d570f3e7e4fbbf1397a74162fad67ed3b51a63837a1820c7e1a469546048399d9420"
+          },
+          {
+            "X25519 (29)": "03c3c1e0d76e0302e854604d6cefe0b23a66b59d9006539c3ef7abca3b651870"
+          }
+        ]
+      },
+      {
+        "PSK_Key_Exchange_Mode": "PSK with (EC)DHE key establishment (psk_dhe_ke) (1)",
+        "name": "psk_key_exchange_modes (45)"
+      },
+      {
+        "name": "supported_versions (43)",
+        "versions": [
+          "TLS 1.3",
+          "TLS 1.2"
+        ]
+      }
+    ],
+    "tls_version_record": "769",
+    "tls_version_negotiated": "772",
+    "ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49161-49171-49162-49172-156-157-47-53,0-23-65281-10-11-16-13-51-45-43,4588-29-23-24,0",
+    "ja3_hash": "8fce7c5fff9b8998a57125134d43aff4",
+    "ja4": "t13d1710h2_5b57614c22b0_95ca0cbbc74b",
+    "ja4_r": "t13d1710h2_002f,0035,009c,009d,1301,1302,1303,c009,c00a,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_000a,000b,000d,0017,002b,002d,0033,ff01_0403,0804,0401,0503,0805,0501,0806,0601,0201",
+    "peetprint": "772-771|2-1.1|4588-29-23-24|1027-2052-1025-1283-2053-1281-2054-1537-513|1||4865-4866-4867-49195-49199-49196-49200-52393-52392-49161-49171-49162-49172-156-157-47-53|0-10-11-13-16-23-43-45-51-65281",
+    "peetprint_hash": "4765333c18b5d782063e795a8490cc95",
+    "client_random": "b13d6310c4488b5f149adc23b941b0624ceeb3fef8bc727ec9287e613f61ee73",
+    "session_id": "1f3b4231f33430087962453bf84f856a38a60c2f1a99649f1b779f3a076d97f5"
+  },
+  "user_agent": "Lightpanda/1.0"
+}

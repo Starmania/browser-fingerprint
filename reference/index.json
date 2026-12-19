@@ -1,5 +1,34 @@
 [
   {
+    "name": "chrome-158-linux",
+    "label": "Chrome 158 on Linux",
+    "browser": "chrome",
+    "engine": "chromium",
+    "mobile": false,
+    "source": "client matrix, 2026-12-17-laptop-realdisplay-baseline/chrome (maximized, text scaling 1.25)",
+    "captured": "2026-12-17",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "version": "158.0.8127.88",
+    "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+    "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "p0f": "6:64+?:0:65476:65476,10:mss,sok,ts,nop,ws::0"
+  },
+  {
+    "name": "chrome-158-android",
+    "label": "Chrome 158 on Android 16",
+    "browser": "chrome",
+    "engine": "chromium",
+    "mobile": true,
+    "source": "client matrix, 2026-11-29-phone-android/android-chrome158-typed",
+    "captured": "2026-11-29",
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "device": "2412DPC0AG",
+    "version": "158.0.8127.42",
+    "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+    "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "p0f": "4:63+?:0:1240:65535,9:mss,sok,ts,nop,ws:df,id+:0"
+  },
+  {
     "name": "safari-26-ios",
     "label": "Safari 26 on iOS",
     "browser": "safari",
@@ -8,20 +37,5 @@
     "source": "cfsolve 044267b",
     "captured": "2026-12-02",
     "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.3 Mobile/15E148 Safari/604.1"
-  },
-  {
-    "name": "chrome-157-android",
-    "label": "Chrome 157 on Android 16",
-    "browser": "chrome",
-    "engine": "chromium",
-    "mobile": true,
-    "source": "browser-fingerprint report",
-    "captured": "2026-11-13",
-    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
-    "device": "2412DPC0AG",
-    "version": "157.0.8103.50",
-    "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
-    "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
-    "p0f": "6:241+?:0:1440:65535,9:mss,sok,ts,nop,ws::0"
   }
 ]

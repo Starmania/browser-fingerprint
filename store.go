@@ -22,8 +22,8 @@ var requestKinds = []string{
 var supplied = map[string][]string{
 	"iframe": {"referer"}, "script": {"referer"}, "script_redirect": {"referer"}, "orchestrator": {"referer"},
 	"page_image": {"referer"}, "image": {"referer"}, "cors_script": {"origin", "referer"},
-	"orchestrator_post": {"content-length", "cf-chl", "origin", "referer"},
-	"challenge_post":    {"content-length", "cf-chl", "origin", "referer"},
+	"orchestrator_post": {"content-length", "x-fp-token", "origin", "referer"},
+	"challenge_post":    {"content-length", "x-fp-token", "origin", "referer"},
 	"worker_fetch":      {"sec-fetch-site"}, "worker_fetch_without_credentials": {"sec-fetch-site"},
 	"form":      {"content-length", "origin", "sec-fetch-site", "referer"},
 	"websocket": {"origin", "sec-websocket-key"},
@@ -62,6 +62,7 @@ type Session struct {
 	ID      string
 	Created time.Time
 	mu      sync.Mutex
+	run     string
 	base    map[string]any
 	reqs    map[string]*Capture
 	client  map[string]json.RawMessage
@@ -103,18 +104,7 @@ func (s *Store) New(base map[string]any) *Session {
 		panic(err)
 	}
 	v := &Session{ID: hex.EncodeToString(b), Created: time.Now(), base: base, reqs: map[string]*Capture{}, client: map[string]json.RawMessage{}}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if len(s.sessions) >= s.max {
-		var oldest *Session
-		for _, o := range s.sessions {
-			if oldest == nil || o.Created.Before(oldest.Created) {
-				oldest = o
-			}
-		}
-		delete(s.sessions, oldest.ID)
-	}
-	s.sessions[v.ID] = v
+	s.put(v)
 	return v
 }
 
@@ -132,6 +122,50 @@ func (v *Session) Record(c *Capture) {
 	if _, dup := v.reqs[c.Kind]; !dup {
 		v.reqs[c.Kind] = c
 	}
+}
+
+// Tag names the launch that opened this visit, so a runner that started a browser without
+// automation can find the visit afterwards.
+func (v *Session) Tag(run string) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.run = run
+}
+
+// Sent reports whether the page has stored its measurements.
+func (v *Session) Sent() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return len(v.client) > 0
+}
+
+// Has reports whether a request of this kind was captured.
+func (v *Session) Has(kind string) bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.reqs[kind] != nil
+}
+
+// ByRun finds the visit a launch opened. If the page was loaded more than once, the first visit
+// that sent its measurements wins, then the first visit.
+func (s *Store) ByRun(run string) *Session {
+	s.mu.Lock()
+	var found []*Session
+	for _, v := range s.sessions {
+		v.mu.Lock()
+		if v.run == run {
+			found = append(found, v)
+		}
+		v.mu.Unlock()
+	}
+	s.mu.Unlock()
+	var best *Session
+	for _, v := range found {
+		if best == nil || v.Sent() && !best.Sent() || v.Sent() == best.Sent() && v.Created.Before(best.Created) {
+			best = v
+		}
+	}
+	return best
 }
 
 // SetClient stores what the page measured, under the profile's own section names.

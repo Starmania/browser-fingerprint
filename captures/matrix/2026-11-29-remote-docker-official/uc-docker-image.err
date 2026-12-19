@@ -1,0 +1,46 @@
+running: python3 /fp/open.py
+running keepUpScreen()
+Traceback (most recent call last):
+  File "/fp/open.py", line 10, in <module>
+    driver = uc.Chrome(options=o)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/undetected_chromedriver/__init__.py", line 431, in __init__
+    super(Chrome, self).__init__(
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/chrome/webdriver.py", line 81, in __init__
+    super().__init__(
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/chromium/webdriver.py", line 106, in __init__
+    super().__init__(
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/remote/webdriver.py", line 288, in __init__
+    self.start_session(capabilities, browser_profile)
+  File "/usr/local/lib/python3.11/site-packages/undetected_chromedriver/__init__.py", line 693, in start_session
+    super(selenium.webdriver.chrome.webdriver.WebDriver, self).start_session(
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/remote/webdriver.py", line 381, in start_session
+    response = self.execute(Command.NEW_SESSION, parameters)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/remote/webdriver.py", line 444, in execute
+    self.error_handler.check_response(response)
+  File "/usr/local/lib/python3.11/site-packages/selenium/webdriver/remote/errorhandler.py", line 249, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.WebDriverException: Message: unknown error: cannot connect to chrome at 127.0.0.1:39097
+from chrome not reachable
+Stacktrace:
+#0 0x5a1964a582a3 <unknown>
+#1 0x5a1964816dfd <unknown>
+#2 0x5a196480514b <unknown>
+#3 0x5a1964843843 <unknown>
+#4 0x5a196483af89 <unknown>
+#5 0x5a196487c0b7 <unknown>
+#6 0x5a196487ba5f <unknown>
+#7 0x5a1964873903 <unknown>
+#8 0x5a1964846ece <unknown>
+#9 0x5a1964847fde <unknown>
+#10 0x5a1964aa863e <unknown>
+#11 0x5a1964aabb79 <unknown>
+#12 0x5a1964a8e89e <unknown>
+#13 0x5a1964aaca83 <unknown>
+#14 0x5a1964a81505 <unknown>
+#15 0x5a1964acdca8 <unknown>
+#16 0x5a1964acde36 <unknown>
+#17 0x5a1964ae9333 <unknown>
+#18 0x70099b1a6ea7 start_thread
+

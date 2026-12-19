@@ -9,10 +9,10 @@
 //   value  a shared header has another value.
 //   note   differences any two users or two runs of the same browser show: the locale in
 //          accept-language, the load-dependent urgency in priority.
-// Headers this site's own page sets (cf-chl, cf-chl-ra) are checked for presence only: where they
+// Headers this site's own page sets (x-fp-token, x-fp-attempt) are checked for presence only: where they
 // land reflects the page's code more than the browser.
 (() => {
-  const PAGE_SET = new Set(['cf-chl', 'cf-chl-ra']);
+  const PAGE_SET = new Set(['x-fp-token', 'x-fp-attempt']);
   const NOTE = { 'accept-language': 'locale', priority: 'load timing' };
 
   const split = (slot) => {

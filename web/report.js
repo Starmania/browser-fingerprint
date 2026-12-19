@@ -13,14 +13,11 @@
     return e;
   };
 
-  // The baseline to compare against: ?baseline=<name>, else the published one closest to this browser.
+  // The Chrome baseline to compare against: ?baseline=<name>, else the one for this platform, mobile
+  // or desktop. Every baseline is Chrome, whatever browser visits.
   const closest = (list, ua) => {
-    const ios = /iPhone|iPad|iPod/.test(ua);
-    const browser = /Edg\//.test(ua) ? 'edge' : /Firefox\/|FxiOS/.test(ua) ? 'firefox' : /Chrome\/|CriOS/.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : '';
-    const engine = ios || browser === 'safari' ? 'webkit' : browser === 'firefox' ? 'gecko' : 'chromium';
     const mobile = /Mobile|Android|iPhone|iPad/.test(ua);
-    const score = (b) => (b.browser === browser ? 4 : 0) + (b.engine === engine ? 2 : 0) + (b.mobile === mobile ? 1 : 0);
-    return list.reduce((best, b) => (score(b) > score(best) ? b : best), list[0]);
+    return list.find((b) => b.mobile === mobile) ?? list[0];
   };
   let data, reference, baselines, baseline;
   try {
@@ -67,7 +64,7 @@
     ['Fetch metadata', /^sec-fetch-/, 'f1'],
     ['Identity', /^(user-agent|sec-ch-)/, 'f2'],
     ['Accept', /^accept/, 'f3'],
-    ['Request context', /^(referer|origin|upgrade-insecure-requests|content-|cf-chl)/, 'f4'],
+    ['Request context', /^(referer|origin|upgrade-insecure-requests|content-|x-fp-token)/, 'f4'],
     ['Priority and cache', /^(priority|cache-control|pragma|te)$/, 'f5'],
     ['Connection', /^(upgrade|connection|sec-websocket)/, 'f6'],
   ];
@@ -143,7 +140,19 @@
   const mine = {};
   for (const k of data.kinds) if (data.requests[k]) mine[k] = data.requests[k].order;
   Object.defineProperty(mine, '__versions', { value: Object.fromEntries(data.kinds.filter((k) => data.requests[k]).map((k) => [k, data.requests[k].http_version])) });
-  const refOrders = reference.transport.requests.headers;
+  // A published baseline names the test sites fp.example (the main one) and fp-check.example (the
+  // cross-site frame's), and the report id :sid (tools/session2profile.py). Put it back in this
+  // session's terms, so a referer or origin that only differs by host doesn't count as a difference.
+  const mainHost = data.requests.navigation?.host;
+  const frameHost = data.requests.iframe?.host;
+  const localize = (slot) => {
+    let out = slot.replaceAll(':sid', sid);
+    if (frameHost) out = out.replaceAll('fp-check.example', frameHost);
+    if (mainHost) out = out.replaceAll('fp.example', mainHost);
+    return out;
+  };
+  const refOrders = Object.fromEntries(Object.entries(reference.transport.requests.headers)
+    .map(([k, slots]) => [k, Array.isArray(slots) ? slots.map(localize) : slots]));
   const showMine = document.getElementById('show-mine');
   const showRef = document.getElementById('show-ref');
   const pick = (ref) => {
@@ -277,6 +286,53 @@
     ['second.durations', 'Time per check family (ms)', OURS, 'Each family is this site’s own check.'],
     ['second.startup_ms', 'Program arrival to first check', OURS],
     ['second.pending_ms', 'Waiting for outstanding work', OURS],
+    // Chrome-specific checks (web/chrome.js), on the top-level page and in the cross-site frame.
+    ['chrome.top.chrome_object.keys', 'window.chrome members', SAME],
+    ['chrome.top.chrome_object.app', 'chrome.app', SAME],
+    ['chrome.top.chrome_object.csi', 'chrome.csi()', SAME],
+    ['chrome.top.chrome_object.load_times', 'chrome.loadTimes()', SAME],
+    ['chrome.top.chrome_object.runtime', 'chrome.runtime', SAME, 'Only extensions or automation put it on an ordinary page.'],
+    ['chrome.top.plugins.pdf_viewer', 'PDF viewer enabled', SAME],
+    ['chrome.top.plugins.plugins', 'navigator.plugins', SAME],
+    ['chrome.top.plugins.shapes', 'Plugin objects and accessors', SAME, 'Real PluginArray and Plugin objects, with native accessors.'],
+    ['chrome.top.permissions.notification', 'Notification.permission', SAME],
+    ['chrome.top.permissions.states', 'Permission states, top-level page', SAME],
+    ['chrome.frame.permissions.states', 'Permission states, cross-site frame', SAME],
+    ['chrome.top.permissions.query_native', 'permissions.query is native', SAME],
+    ['chrome.top.devtools.stack_read', 'A DevTools client read a logged error', SAME, 'Chrome 158 no longer reads it for an attached client; older versions did.'],
+    ['chrome.top.devtools.console_not_native', 'Console methods replaced', SAME],
+    ['chrome.top.voices', 'Speech synthesis voices', SAME, 'Google’s network voices come with Google Chrome’s component extensions.'],
+    ['chrome.top.widevine', 'Widevine and Clear Key', SAME],
+    ['chrome.top.apis.missing', 'Chrome APIs missing', SAME],
+    ['chrome.top.apis.heap_limit', 'performance.memory heap limit', SAME],
+    ['partition.partitioned', 'Storage partitioned for a nested frame', SAME, 'A main-site frame inside the cross-site frame. Chrome gives it its own storage; with ThirdPartyStoragePartitioning disabled it shares the top page’s.'],
+    ['partition.local_shared', 'Nested frame sees the top page’s localStorage', SAME],
+    ['partition.session_shared', 'Nested frame sees the top page’s sessionStorage', SAME],
+    ['partition.broadcast_shared', 'Nested frame reaches the top page’s BroadcastChannel', SAME],
+    // One site's own checks (web/epsilon.js), as epsilonscan.to runs them.
+    ['epsilon.automation.cdp_formatted_stack', 'Site check: DevTools protocol attached', SAME, 'A logged error’s stack got formatted, which only an attached DevTools client does.'],
+    ['epsilon.automation.globals', 'Site check: automation globals', SAME],
+    ['epsilon.automation.native_stashes', 'Site check: plain objects holding natives', SAME],
+    ['epsilon.integrity.patched', 'Site check: watched functions replaced', SAME],
+    ['epsilon.integrity.pollution', 'Site check: prototype additions', SAME],
+    ['epsilon.engine.marks', 'Site check: engine in a clean realm', SAME, 'Blink gives exactly “v8”.'],
+    ['epsilon.chrome.no_google_voices', 'Site check: Chrome without Google voices', SAME],
+    ['epsilon.chrome.focus_mismatch', 'Site check: visible but not focused', SAME],
+    ['epsilon.chrome.frame_in_bar_range', 'Site check: infobar-sized frame', SAME],
+    ['epsilon.chrome.no_h264_on_desktop_os', 'Site check: no H.264 on Windows or macOS', SAME],
+    ['epsilon.consistency', 'Site check: CSS, SVG and DOMMatrix arithmetic', SAME],
+    // One bot-detection product's checks (web/botrefund.js), as Seatext's BotRefund runs them.
+    ['botrefund.automation.flags', 'BotRefund: automation tells', SAME],
+    ['botrefund.chrome_for_testing.flags', 'BotRefund: Chrome for Testing brand', SAME],
+    ['botrefund.integrity.flags', 'BotRefund: native-function lies', SAME],
+    ['botrefund.chrome.flags', 'BotRefund: Chrome consistency', SAME],
+    ['botrefund.engine.flags', 'BotRefund: engine arithmetic and timings', SAME],
+    ['botrefund.agents.found', 'BotRefund: AI agents and extensions', SAME],
+    ['botrefund.interaction.flags', 'BotRefund: pointer and form behaviour', SAME],
+    ['botrefund.votes.tamper', 'BotRefund: tamper votes (weight)', SAME, 'As its WASM verdict module weighs them.'],
+    ['botrefund.votes.tamper_axis', 'BotRefund: tamper axis', SAME, 'Strongest vote plus 8 per further one, at most 100.'],
+    ['botrefund.votes.direct_automation', 'BotRefund: direct automation', SAME, 'A BOT verdict unless strong human evidence vetoes it.'],
+    ['botrefund.votes.ai_agent_axis', 'BotRefund: AI agent axis', SAME],
   ];
   const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
   const stat = (arr) => {
@@ -295,6 +351,7 @@
   const table = el('table', { className: 'facts' });
   table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', baseline.label, 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
   const tbody = el('tbody');
+  let differing = 0;
   for (const [path, label, how, note] of FIELDS) {
     const yours = get(client, path);
     const theirs = get(reference, path);
@@ -306,14 +363,21 @@
       return el('td', { textContent: brief(v) });
     };
     const yoursCell = cell(yours);
-    if (differs) yoursCell.classList.add('differs');
-    tbody.append(el('tr', {},
+    if (differs) { yoursCell.classList.add('differs'); differing++; }
+    tbody.append(el('tr', { className: differs ? 'diff' : '' },
       el('th', { scope: 'row' }, el('span', { textContent: label }), el('code', { textContent: path }), note ? el('small', { textContent: note }) : null),
       yoursCell, cell(theirs),
       el('td', {}, el('span', { className: `how ${how === SAME ? 'same' : how === OURS ? 'ours' : 'none'}`, textContent: how }))));
   }
   table.append(tbody);
-  document.getElementById('facts-body').append(el('div', { className: 'scroll' }, table));
+  const only = el('input', { type: 'checkbox', checked: differing > 0 });
+  const filter = () => table.classList.toggle('only-diff', only.checked);
+  only.onchange = filter;
+  filter();
+  document.getElementById('facts-body').append(
+    el('p', { className: 'compare-summary' }, el('strong', { textContent: `${differing} of ${FIELDS.length} fields differ from ${baseline.label}.` }),
+      ' ', el('label', { className: 'check' }, only, ' Show only those')),
+    el('div', { className: 'scroll' }, table));
 
   const kv = (rows) => el('dl', { className: 'kv' }, ...rows.filter(([, v]) => v !== undefined && v !== null && v !== '').flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', {}, el('code', { textContent: String(v) }))]));
   const detail = (t, v) => el('details', {}, el('summary', { textContent: t }), el('pre', { textContent: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }));
@@ -344,6 +408,59 @@
   const durations = client.second?.durations || {};
   if (!Object.keys(values).length) probeHost.append(el('p', { textContent: 'The checks did not finish. Run the test again and keep this page open until the report appears.' }));
   for (const name of Object.keys(values).sort()) {
-    probeHost.append(detail(`${name.replaceAll('_', ' ')}: ${durations[name] ?? '?'} ms`, values[name] ?? null));
+    const d = detail(`${name.replaceAll('_', ' ')}: ${durations[name] ?? '?'} ms`, values[name] ?? null);
+    d.id = `probe-${name}`;
+    probeHost.append(d);
+  }
+
+  // A saved client opened from its run: what the run's ranking found against that run's own plain
+  // Chrome, with both values, each linked to where the page shows it.
+  const { from, client: name } = document.body.dataset;
+  if (from && name) {
+    let run, c;
+    try {
+      const results = await fetch('/api/results').then((r) => r.json());
+      run = results.runs.find((x) => x.name === from);
+      c = run?.clients.find((x) => x.name === name);
+    } catch { /* the panel stays hidden */ }
+    if (c) showFound(run, c);
+  }
+
+  function showFound(run, c) {
+    const rows = [];
+    const add = (where, href, what, mine, theirs) => rows.push({ where, href, what, mine, theirs });
+    if (c.nav.ja4 !== run.base_nav.ja4) add('TLS', '#tls', 'JA4', c.nav.ja4, run.base_nav.ja4);
+    if (c.nav.akamai !== run.base_nav.akamai) add('HTTP/2', '#http2', 'Akamai fingerprint', c.nav.akamai, run.base_nav.akamai);
+    for (const h of c.headers || []) {
+      const [kinds, ...rest] = h.split(': ');
+      add('Header order', '#order', kinds, rest.join(': ').replaceAll('`', ''), '');
+    }
+    if (c.page_values) {
+      for (const v of c.page_values) add('Page measurement', `#probe-${v.key.split('.')[0]}`, v.key, v.client, v.chrome);
+    } else for (const p of c.page || []) add('Page measurement', '#probes', p, '', '');
+    for (const t of c.chrome_all || []) add('Chrome features', '#facts', t, '', '');
+    for (const t of c.botrefund || []) add('BotRefund flag', '#facts', t, '', '');
+    for (const t of c.identity || []) add('Claims disagree', '#order', t, '', '');
+    for (const t of c.epsilon || []) add('epsilonscan.to', '#facts', t, '', '');
+
+    const host = document.getElementById('found-body');
+    host.append(el('p', { className: 'compare-summary' },
+      el('strong', { textContent: c.caught.length ? `Caught by ${c.caught.length === 1 ? 'one check' : `${c.caught.length} checks`}.` : 'Not caught by any site check.' }),
+      ` ${c.differences} difference${c.differences === 1 ? '' : 's'} from plain Chrome ${run.chromium}.`));
+    if (c.caught.length) host.append(el('ul', { className: 'caught' }, ...c.caught.map((t) => el('li', { textContent: t }))));
+    if (rows.length) {
+      const body = el('tbody');
+      for (const r of rows) {
+        const where = el('th', { scope: 'row' }, el('a', { href: r.href, textContent: r.where }));
+        body.append(r.mine || r.theirs
+          ? el('tr', {}, where, el('td', { className: 'what', textContent: r.what }),
+            el('td', { className: 'differs', textContent: r.mine }), el('td', { textContent: r.theirs }))
+          : el('tr', {}, where, el('td', { className: 'what differs', colSpan: 3, textContent: r.what })));
+      }
+      host.append(el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
+        el('thead', {}, el('tr', {}, ...['Where', 'What', 'This client', 'Plain Chrome'].map((t) => el('th', { scope: 'col', textContent: t })))), body)));
+    } else host.append(el('p', { textContent: 'Nothing: the same as plain Chrome on every check the run made.' }));
+    if (c.artifacts.length) host.append(el('p', { className: 'meta', textContent: `Not counted: ${c.artifacts.join(', ')} (harness artifacts).` }));
+    document.getElementById('found').hidden = false;
   }
 })();

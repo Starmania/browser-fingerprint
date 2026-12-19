@@ -20,7 +20,7 @@ import (
 // startServer runs the real listener, TLS and tap stack on a loopback port.
 func startServer(t *testing.T) (addr string, store *Store) {
 	t.Helper()
-	cert, err := loadCert("", "", "localhost", "127.0.0.1")
+	certs, err := loadCerts("", "", "localhost", "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func startServer(t *testing.T) (addr string, store *Store) {
 	store = NewStore(time.Minute, 3)
 	addr = ln.Addr().String()
 	_, handler := NewApp(store, addr, "cross.example:443", "")
-	srv := NewServer(&tls.Config{Certificates: []tls.Certificate{cert}}, handler, ln.Addr())
+	srv := NewServer(&tls.Config{GetCertificate: pickCert(certs)}, handler, ln.Addr())
 	go srv.Serve(ln) //nolint:errcheck // ends with the listener
 	return addr, store
 }
@@ -124,8 +124,8 @@ func TestSessionFlow(t *testing.T) {
 	base := "https://" + addr
 
 	req, _ := http.NewRequest("POST", base+"/c/"+sid+"/challenge_post", strings.NewReader("payload"))
-	req.Header.Set("Cf-Chl", "abc")
-	req.Header.Set("Cf-Chl-Ra", "0")
+	req.Header.Set("X-Fp-Token", "abc")
+	req.Header.Set("X-Fp-Attempt", "0")
 	req.Header.Set("Content-Type", "text/plain;charset=UTF-8")
 	if r, err := c.Do(req); err != nil || r.StatusCode != http.StatusNoContent {
 		t.Fatalf("post: %v %v", r, err)
@@ -172,7 +172,7 @@ func TestSessionFlow(t *testing.T) {
 		t.Error("stored an unknown section")
 	}
 	order := fmt.Sprint(reqs["challenge_post"].(map[string]any)["order"])
-	for _, want := range []string{"cf-chl ", "cf-chl-ra: 0", "content-type: text/plain;charset=UTF-8"} {
+	for _, want := range []string{"x-fp-token ", "x-fp-attempt: 0", "content-type: text/plain;charset=UTF-8"} {
 		if !strings.Contains(order, want) {
 			t.Errorf("challenge_post order %s lacks %q", order, want)
 		}
@@ -208,6 +208,69 @@ func TestSessionFlow(t *testing.T) {
 	view = getJSON(t, c, base+"/api/session/"+sid)
 	if strings.Contains(fmt.Sprint(view["requests"].(map[string]any)["challenge_post"]), "later") {
 		t.Error("a later request replaced the first capture")
+	}
+}
+
+// One certificate covering both hosts lets a browser coalesce the cross-site requests onto the main
+// site's connection, since both hosts reach the same address. Each host must get its own.
+func TestEachHostHasItsOwnCertificate(t *testing.T) {
+	addr, _ := startServer(t)
+	_, port, _ := net.SplitHostPort(addr)
+	for _, tc := range []struct{ sni, want, other string }{
+		{"localhost", "localhost", "127.0.0.1"},
+		{"", "127.0.0.1", "localhost"}, // a client connecting to an IP address sends no SNI
+	} {
+		conn, err := tls.Dial("tcp", "127.0.0.1:"+port, &tls.Config{ServerName: tc.sni, InsecureSkipVerify: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		leaf := conn.ConnectionState().PeerCertificates[0]
+		conn.Close()
+		if leaf.VerifyHostname(tc.want) != nil {
+			t.Errorf("SNI %q: certificate does not cover %s", tc.sni, tc.want)
+		}
+		if leaf.VerifyHostname(tc.other) == nil {
+			t.Errorf("SNI %q: certificate also covers %s, which allows connection coalescing", tc.sni, tc.other)
+		}
+	}
+}
+
+func TestRunTagFindsTheVisit(t *testing.T) {
+	addr, _ := startServer(t)
+	c := h2Client()
+	base := "https://" + addr
+	run := strings.Repeat("ab", 16)
+	if r, err := c.Get(base + "/api/run/" + run); err != nil || r.StatusCode != http.StatusNotFound {
+		t.Fatalf("unknown run: %v %v", r, err)
+	}
+	r, err := c.Get(base + "/?auto&run=" + run)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(r.Body)
+	r.Body.Close()
+	sid := string(regexp.MustCompile(`data-sid="([0-9a-f]{32})"`).FindSubmatch(body)[1])
+	if got := getJSON(t, c, base+"/api/run/"+run); got["id"] != sid || got["sent"] != false {
+		t.Errorf("before sending: %v, want id %s", got, sid)
+	}
+	if r, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"engine":"blink"}`)); err != nil || r.StatusCode != http.StatusNoContent {
+		t.Fatalf("store: %v %v", r, err)
+	}
+	if got := getJSON(t, c, base+"/api/run/"+run); got["id"] != sid || got["sent"] != true || got["done"] != false {
+		t.Errorf("after sending: %v", got)
+	}
+	if r, err := c.Post(base+"/c/"+sid+"/form", "application/x-www-form-urlencoded", strings.NewReader("done=1")); err == nil {
+		r.Body.Close()
+	}
+	if got := getJSON(t, c, base+"/api/run/"+run); got["done"] != true {
+		t.Errorf("after the form: %v", got)
+	}
+	// A tag that is not 32 hex digits is ignored rather than recorded.
+	if r, err := c.Get(base + "/?run=short"); err == nil {
+		r.Body.Close()
+	}
+	if r, err := c.Get(base + "/api/run/short"); err != nil || r.StatusCode != http.StatusNotFound {
+		t.Errorf("short tag: %v %v", r, err)
 	}
 }
 

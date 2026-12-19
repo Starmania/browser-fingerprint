@@ -1,60 +1,118 @@
-// Runs one automation framework through the service with its default settings and prints the session
-// id. Defaults are the point: this measures what the tools look like out of the box. The only added
-// options accept the self-signed certificate and, where the host requires it, disable the sandbox.
-// Baselines and the plain-Chrome control are in captures/; see tools/fpdiff.py for the comparison.
-//   bun drive.mjs <target>
-const BASE = process.env.BASE || 'https://localhost:8443';
-const CHROME = process.env.CHROME_BIN;
-const FIREFOX = process.env.FIREFOX_BIN;
-const target = process.argv[2];
-const REPORT = /\/report\/([0-9a-f]{32})/;
+// Opens the test page with one JavaScript automation framework or DOM runtime, at its default settings,
+// and keeps it open. launch.py runs this, waits for the page's results through its ?run= tag, then
+// ends the process group. Defaults are the point: this measures what each tool looks like out of the
+// box. The only added options accept the self-signed certificate through the framework (never with
+// --ignore-certificate-errors, whose warning bar shortens the viewport; launch.py makes Chrome trust
+// the test CA instead) and, where the host requires it, disable the sandbox.
+//   bun|node|deno drive.mjs <target> <url>
+// Packages resolve from $SCRATCH/pup and $SCRATCH/pup-undetected (see pull.sh), so the script can
+// stay in the repository.
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import process from 'node:process';
 
-async function viaPlaywright(pkg, type, launch, context = {}) {
-  const pw = await import(pkg);
+const env = process.env;
+const [target, url] = process.argv.slice(2);
+// A pending timer keeps every runtime alive; Deno rejects a top-level await that never settles.
+const forever = () => setInterval(() => {}, 1 << 30);
+const noSandbox = env.SANDBOX === '0' ? ['--no-sandbox'] : [];
+
+async function pkg(name, dir = 'pup') {
+  const path = createRequire(`${env.SCRATCH}/${dir}/package.json`).resolve(name);
+  return import(path);
+}
+// The package's main export, whether it is an ES module or CommonJS.
+const main = async (name, dir) => {
+  const m = await pkg(name, dir);
+  return m.default ?? m;
+};
+
+async function viaPlaywright(name, type, launch, context = {}) {
+  const pw = await pkg(name);
   const b = await pw[type].launch(launch);
   const p = await (await b.newContext({ ignoreHTTPSErrors: true, ...context })).newPage();
-  await p.goto(`${BASE}/?auto`);
-  await p.waitForURL('**/report/*', { timeout: 90000 });
-  const url = p.url();
-  await b.close();
-  return url;
+  await p.goto(url);
 }
 
 async function viaPuppeteer(puppeteer, launch) {
   const b = await puppeteer.launch({ acceptInsecureCerts: true, ...launch });
-  const p = await b.newPage();
-  await p.goto(`${BASE}/?auto`);
-  const end = Date.now() + 90000;
-  while (!REPORT.test(p.url())) {
-    if (Date.now() > end) throw new Error(`timed out at ${p.url()}`);
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  const url = p.url();
-  await b.close();
-  return url;
+  const [p] = await b.pages();
+  await (p ?? (await b.newPage())).goto(url);
+  return b;
 }
 
-const noSandbox = ['--no-sandbox'];
 const targets = {
+  // Playwright and its patched forks
   'pw-chromium-headless-shell': () => viaPlaywright('playwright', 'chromium', {}),
   'pw-chromium-new-headless': () => viaPlaywright('playwright', 'chromium', { channel: 'chromium' }),
   'pw-chromium-headed': () => viaPlaywright('playwright', 'chromium', { headless: false }),
-  'pw-chrome-headless': () => viaPlaywright('playwright', 'chromium', { executablePath: CHROME, args: ['--headless=new'] }),
-  'pw-chrome-headed': () => viaPlaywright('playwright', 'chromium', { executablePath: CHROME, headless: false }),
-  'patchright-chrome-headed': () => viaPlaywright('patchright', 'chromium', { executablePath: CHROME, headless: false }, { viewport: null }),
-  'puppeteer-cft-headless': async () => viaPuppeteer((await import('puppeteer')).default, { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH_CFT, args: noSandbox }),
-  'puppeteer-chrome-headed': async () => viaPuppeteer((await import('puppeteer')).default, { executablePath: CHROME, headless: false, args: noSandbox }),
-  'puppeteer-stealth-chrome-headed': async () => {
-    const pp = (await import('puppeteer-extra')).default;
-    pp.use((await import('puppeteer-extra-plugin-stealth')).default());
-    return viaPuppeteer(pp, { executablePath: CHROME, headless: false, args: noSandbox });
-  },
+  'pw-chrome-headless': () => viaPlaywright('playwright', 'chromium', { executablePath: env.CHROME_BIN, args: ['--headless=new'] }),
+  'pw-chrome-headed': () => viaPlaywright('playwright', 'chromium', { executablePath: env.CHROME_BIN, headless: false }),
+  'pw-edge-headed': () => viaPlaywright('playwright', 'chromium', { executablePath: env.EDGE_BIN, headless: false }),
   'pw-firefox-headless': () => viaPlaywright('playwright', 'firefox', {}),
   'pw-firefox-headed': () => viaPlaywright('playwright', 'firefox', { headless: false }),
-  'puppeteer-firefox-headless': async () => viaPuppeteer((await import('puppeteer')).default, { browser: 'firefox', executablePath: FIREFOX, headless: true }),
+  'pw-webkit-headless': () => viaPlaywright('playwright', 'webkit', {}),
+  'pw-webkit-headed': () => viaPlaywright('playwright', 'webkit', { headless: false }),
+  'patchright-chromium-headless': () => viaPlaywright('patchright', 'chromium', {}),
+  // patchright's README asks for Chrome, headed, with no viewport override.
+  'patchright-chrome-headed': () => viaPlaywright('patchright', 'chromium', { executablePath: env.CHROME_BIN, headless: false }, { viewport: null }),
+  'rebrowser-pw-chrome-headed': () => viaPlaywright('rebrowser-playwright', 'chromium', { executablePath: env.CHROME_BIN, headless: false }),
+
+  // Puppeteer and its patched forks
+  'puppeteer-cft-headless': async () => viaPuppeteer(await main('puppeteer'), { executablePath: env.CFT_BIN, args: noSandbox }),
+  'puppeteer-cft-shell': async () => viaPuppeteer(await main('puppeteer'), { executablePath: env.CFT_SHELL_BIN, headless: 'shell', args: noSandbox }),
+  'puppeteer-chrome-headed': async () => viaPuppeteer(await main('puppeteer'), { executablePath: env.CHROME_BIN, headless: false, args: noSandbox }),
+  'puppeteer-firefox-headless': async () => viaPuppeteer(await main('puppeteer'), { browser: 'firefox', executablePath: env.FIREFOX_BIN, headless: true }),
+  'puppeteer-firefox-headed': async () => viaPuppeteer(await main('puppeteer'), { browser: 'firefox', executablePath: env.FIREFOX_BIN, headless: false }),
+  'puppeteer-stealth-chrome-headed': async () => {
+    const pp = await main('puppeteer-extra');
+    pp.use((await main('puppeteer-extra-plugin-stealth'))());
+    return viaPuppeteer(pp, { executablePath: env.CHROME_BIN, headless: false, args: noSandbox });
+  },
+  'rebrowser-puppeteer-chrome-headed': async () => viaPuppeteer(await main('rebrowser-puppeteer-core'), { executablePath: env.CHROME_BIN, headless: false, args: noSandbox }),
+  'puppeteer-real-browser-headed': async () => {
+    const { connect } = await pkg('puppeteer-real-browser', 'pup-undetected');
+    // It starts its own Xvfb unless told not to; the runner already provides a display.
+    const { page } = await connect({ headless: false, disableXvfb: true, customConfig: { chromePath: env.CHROME_BIN } });
+    await page.goto(url);
+  },
+  'undetected-browser-headed': async () => {
+    const Undetectable = await main('undetected-browser', 'pup-undetected');
+    const puppeteer = await main('puppeteer');
+    const b = await new Undetectable(await puppeteer.launch({ executablePath: env.CHROME_BIN, headless: false, acceptInsecureCerts: true, args: noSandbox })).getBrowser();
+    await (await b.newPage()).goto(url);
+  },
+
+  // Lightpanda: its own engine, driven over CDP like Chrome.
+  'lightpanda-puppeteer': async () => {
+    const port = 9300 + Math.floor(Math.random() * 500);
+    spawn(env.LIGHTPANDA_BIN, ['serve', '--host', '127.0.0.1', '--port', String(port), '--insecure-disable-tls-host-verification',
+      ...['iframe', 'image', 'stylesheet', 'worker', 'beacon'].flatMap((r) => ['--load-resources', r])], { stdio: 'inherit' });
+    const puppeteer = await main('puppeteer-core');
+    let b;
+    for (let i = 0; i < 50 && !b; i++) {
+      b = await puppeteer.connect({ browserWSEndpoint: `ws://127.0.0.1:${port}` }).catch(() => new Promise((r) => setTimeout(r, 200)));
+    }
+    const ctx = await b.createBrowserContext();
+    await (await ctx.newPage()).goto(url);
+  },
+
+  // DOM implementations that run the page's scripts in the JavaScript runtime itself.
+  jsdom: async () => {
+    const { JSDOM, VirtualConsole } = await main('jsdom');
+    const virtualConsole = new VirtualConsole().forwardTo(console);
+    await JSDOM.fromURL(url, { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole });
+  },
+  'happy-dom': async () => {
+    const { Browser } = await main('happy-dom');
+    const page = new Browser().newPage();
+    await page.goto(url);
+  },
 };
 
-if (!targets[target]) throw new Error(`unknown target ${target}`);
-const url = await targets[target]();
-console.log(url.match(REPORT)[1]);
-process.exit(0);
+if (!targets[target]) {
+  console.error(`unknown target ${target}; known: ${Object.keys(targets).join(' ')}`);
+  process.exit(2);
+}
+await targets[target]();
+forever();

@@ -48,12 +48,12 @@ test('locale and priority urgency are notes, other values are differences', () =
 
 test('headers set by the page are checked for presence, not position', () => {
   // The same Chrome put its script-set headers in different places on two runs.
-  const runA = ['content-length', 'sec-ch-ua-platform', 'cf-chl-ra: 0', 'user-agent', 'content-type: text/plain', 'cf-chl', 'accept: */*'];
-  const runB = ['content-length', 'sec-ch-ua-platform', 'user-agent', 'content-type: text/plain', 'cf-chl', 'cf-chl-ra: 0', 'accept: */*'];
+  const runA = ['content-length', 'sec-ch-ua-platform', 'x-fp-attempt: 0', 'user-agent', 'content-type: text/plain', 'x-fp-token', 'accept: */*'];
+  const runB = ['content-length', 'sec-ch-ua-platform', 'user-agent', 'content-type: text/plain', 'x-fp-token', 'x-fp-attempt: 0', 'accept: */*'];
   const r = compareHeaders(runA, runB);
   expect(r.status).toBe('same');
   expect(r.rows.some((x) => x.mark === 'page')).toBe(true);
-  expect(compareHeaders(runA.filter((h) => h !== 'cf-chl'), runB).missing).toEqual(['cf-chl']);
+  expect(compareHeaders(runA.filter((h) => h !== 'x-fp-token'), runB).missing).toEqual(['x-fp-token']);
 });
 
 test('a request the baseline does not have', () => {

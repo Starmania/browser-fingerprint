@@ -1,0 +1,135 @@
+
+== chromium
+  156.0.8078.4 h2 t13d1516h2_8daaf6152771_806a8c22fdea 1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p 6:64+?:0:65476:65476,10:mss,sok,ts,nop,ws::0
+  ok   no page errors 
+  ok   captured navigation (h2)
+  ok   captured iframe (h2)
+  ok   captured script (h2)
+  ok   captured cors_script (h2)
+  ok   captured script_redirect (h2)
+  ok   captured orchestrator (h2)
+  ok   captured page_image (h2)
+  ok   captured orchestrator_post (h2)
+  ok   captured challenge_post (h2)
+  ok   captured image (h2)
+  ok   captured worker_fetch (h2)
+  ok   captured worker_fetch_without_credentials (h2)
+  ok   captured form (h2)
+  ok   captured websocket (HTTP/1.1)
+  ok   navigation has sec-fetch-site: none
+  ok   iframe is cross-site
+  ok   script is cross-site no-cors
+  ok   cors_script is cors with origin
+  ok   orchestrator is same-origin
+  ok   challenge_post is text/plain
+  ok   form is a document POST
+  ok   websocket is HTTP/1.1
+  ok   worker_fetch: no-cache becomes max-age=0
+  ok   worker_fetch_without_credentials: no-store sends pragma
+  ok   client section engine
+  ok   client section browser
+  ok   client section timeline
+  ok   client section intervals
+  ok   client section orchestrator
+  ok   client section interaction
+  ok   client section resource_timing
+  ok   client section second
+  ok   all 37 duration families present 
+  ok   no failed checks []
+  ok   proof digest_us 25.5,35,40.8,40.4,23.4,36.9,39.9,43,39.5
+  ok   benchmark 3.1,3.2,5.4,28.6
+  ok   widget viewport is 300x65: 300x65
+  ok   media type_support has 18 entries
+  ok   profile JSON assembled
+  ok   timeline {"implicit_render":2,"script_fetch":39.80000001192093,"render_start":4,"render_end":7,"init_start":51,"params_start":51,"collect_start":51,"sent":52}
+
+== firefox
+  157.0 h2 t13d1517h2_8daaf6152771_3cbfd9057e0d 1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s 4:64+?:0:65495:65495,10:mss,sok,ts,nop,ws:df,id+:0
+  ok   no page errors 
+  ok   captured navigation (h2)
+  ok   captured iframe (h2)
+  ok   captured script (h2)
+  ok   captured cors_script (h2)
+  ok   captured script_redirect (h2)
+  ok   captured orchestrator (h2)
+  ok   captured page_image (h2)
+  ok   captured orchestrator_post (h2)
+  ok   captured challenge_post (h2)
+  ok   captured image (h2)
+  ok   captured worker_fetch (h2)
+  ok   captured worker_fetch_without_credentials (h2)
+  ok   captured form (h2)
+  ok   captured websocket (HTTP/1.1)
+  ok   navigation has sec-fetch-site: none
+  ok   iframe is cross-site
+  ok   script is cross-site no-cors
+  ok   cors_script is cors with origin
+  ok   orchestrator is same-origin
+  ok   challenge_post is text/plain
+  ok   form is a document POST
+  ok   websocket is HTTP/1.1
+  ok   worker_fetch: no-cache becomes max-age=0
+  ok   worker_fetch_without_credentials: no-store sends pragma
+  ok   client section engine
+  ok   client section browser
+  ok   client section timeline
+  ok   client section intervals
+  ok   client section orchestrator
+  ok   client section interaction
+  ok   client section resource_timing
+  ok   client section second
+  ok   all 37 duration families present 
+  ok   no failed checks []
+  ok   proof digest_us 204.9,200,210.1,170.6,205.8,208.3,185.9,202.8,198
+  ok   benchmark 3.5,2,6,26
+  ok   widget viewport is 300x65: 300x65
+  ok   media type_support has 18 entries
+  ok   profile JSON assembled
+  ok   timeline {"implicit_render":0,"script_fetch":170,"render_start":1,"render_end":6,"init_start":290,"params_start":290,"collect_start":290,"sent":290}
+
+== webkit
+  27.2 h2 t13d2913h2_723694b0fccc_de8bb8096728 4:6291456;1:65536;2:0|15663105|0|m,s,a,p 6:64+?:0:65476:65476,10:mss,sok,ts,nop,ws::0
+  ok   no page errors 
+  ok   captured navigation (h2)
+  ok   captured iframe (h2)
+  ok   captured script (h2)
+  ok   captured cors_script (h2)
+  ok   captured script_redirect (h2)
+  ok   captured orchestrator (h2)
+  ok   captured page_image (h2)
+  ok   captured orchestrator_post (h2)
+  ok   captured challenge_post (h2)
+  ok   captured image (h2)
+  ok   captured worker_fetch (h2)
+  ok   captured worker_fetch_without_credentials (h2)
+  ok   captured form (h2)
+  ok   captured websocket (HTTP/1.1)
+  ok   navigation has sec-fetch-site: none
+  ok   iframe is cross-site
+  ok   script is cross-site no-cors
+  ok   cors_script is cors with origin
+  ok   orchestrator is same-origin
+  ok   challenge_post is text/plain
+  ok   form is a document POST
+  ok   websocket is HTTP/1.1
+  ok   worker_fetch: no-cache becomes max-age=0
+  ok   worker_fetch_without_credentials: no-store sends pragma
+  ok   client section engine
+  ok   client section browser
+  ok   client section timeline
+  ok   client section intervals
+  ok   client section orchestrator
+  ok   client section interaction
+  ok   client section resource_timing
+  ok   client section second
+  ok   all 37 duration families present 
+  ok   no failed checks []
+  ok   proof digest_us 79,76.5,78.4,77.9,74.4,83.5
+  ok   benchmark 3,3,5.5,28
+  ok   widget viewport is 300x65: 300x65
+  ok   media type_support has 18 entries
+  ok   profile JSON assembled
+  ok   timeline {"implicit_render":1,"script_fetch":37,"render_start":2,"render_end":3,"init_start":174,"params_start":174,"collect_start":174,"sent":174}
+
+all checks passed in the browsers that ran
+e2e exit 0
