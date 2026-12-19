@@ -102,13 +102,21 @@ SHA-256 `proof_worker` timings, `second.image`.
 
 **Our version.** These time this site's own stand-in for Cloudflare's code, because the original runs
 inside Cloudflare's widget and can't be observed from another page. They show how the browser behaves
-on similar work, but they aren't directly comparable to the reference: `timeline` (except
-`script_fetch`), `intervals`, `orchestrator`, `benchmark_worker`, `second.durations`, `startup_ms`,
+on similar work, but they aren't directly comparable to the reference: `timeline` and
+`challenge_page_timeline` (except `script_fetch`), `intervals`, `orchestrator`, `benchmark_worker`, `second.durations`, `startup_ms`,
 `pending_ms`, `interaction` geometry, `worker_fetch_rejected`, `shadow_root`.
+
+`resource_timing.navigation` and its `load_ms` come from the widget iframe's own navigation entry,
+the document cfsolve describes. `challenge_page_timeline` comes from a second widget frame that
+only does the handshake. Like a challenge page's orchestrator, the run page renders it once the
+orchestrator's POST returns, and its clock starts when the orchestrator starts.
 
 **Not available.**
 - `browser.challenge_page` depends on Cloudflare's challenge page stylesheet, so it is null.
 - Positions 4 to 6 of `shadow_root` are undocumented in cfsolve, so they are null.
+- `reference/chrome-157-android.json` predates `challenge_page_timeline`,
+  `resource_timing.navigation.load_ms` and `resource_timing.request_lead_ms`, so they are null there
+  until it is captured again. Its `navigation` phases were measured on the top-level page.
 
 The `/api/profile` output has the profile's layout, but it isn't a tested cfsolve profile. cfsolve
 isn't used or needed here, no Cloudflare code runs, and nothing contacts Cloudflare. The `answers`
@@ -141,6 +149,7 @@ cd e2e && bun install && bunx playwright install chromium firefox webkit
 bun test headers.test.mjs   # The report's header comparison
 # With the server running on :8443:
 bun run.mjs                 # Chromium, Firefox and WebKit
+CHROMIUM=/snap/bin/chromium bun run.mjs   # A system Chromium instead of Playwright's
 bun run.mjs --compare-peet  # Also compares each browser's fingerprints with live tls.peet.ws
 ```
 
@@ -156,7 +165,7 @@ browsers, listed in `reference/index.json`. Each is a `/api/profile` output, kep
 automation, every request kind, every check and no failed probe. A profile carries no IP address
 and no report id, but it does describe the device (screen, languages, time zone, fonts, GPU).
 
-`reference/safari-26-ios.json` is copied from that project (commit `d34d5fe`, 2026-11-12); its
+`reference/safari-26-ios.json` is copied from that project (commit `044267b`; the profile last changed on 2026-12-02); its
 license is in `reference/cfsolve-LICENSE`.
 
 ## License

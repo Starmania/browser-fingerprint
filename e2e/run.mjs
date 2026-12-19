@@ -18,7 +18,9 @@ const browsers = { chromium, firefox, webkit };
 for (const [name, type] of Object.entries(browsers)) {
   console.log(`\n== ${name}`);
   let b;
-  try { b = await type.launch(); } catch (e) { skipped.push(name); console.log(`  SKIP could not launch: ${String(e).split('\n')[0]}`); continue; }
+  // CHROMIUM=/snap/bin/chromium runs a system Chromium instead of Playwright's download.
+  const executablePath = name === 'chromium' ? process.env.CHROMIUM : undefined;
+  try { b = await type.launch(executablePath ? { executablePath } : {}); } catch (e) { skipped.push(name); console.log(`  SKIP could not launch: ${String(e).split('\n')[0]}`); continue; }
   const ctx = await b.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   const errors = [];
@@ -47,7 +49,7 @@ for (const [name, type] of Object.entries(browsers)) {
     check(hdr('worker_fetch_without_credentials', 'pragma') === 'no-cache', 'worker_fetch_without_credentials: no-store sends pragma');
   }
   const c = s.client;
-  for (const section of ['engine', 'browser', 'timeline', 'intervals', 'orchestrator', 'interaction', 'resource_timing', 'second']) check(c[section] != null, `client section ${section}`);
+  for (const section of ['engine', 'browser', 'timeline', 'challenge_page_timeline', 'intervals', 'orchestrator', 'interaction', 'resource_timing', 'second']) check(c[section] != null, `client section ${section}`);
   const missing = FAMILIES.filter((f) => !(f in (c.second?.durations || {})));
   check(missing.length === 0, `all ${FAMILIES.length} duration families present ${missing}`);
   const failed = Object.entries(c.probes || {}).filter(([, v]) => v?.failed);
@@ -59,6 +61,10 @@ for (const [name, type] of Object.entries(browsers)) {
   check(prof.transport?.requests?.headers?.navigation?.length > 0 && prof.second?.durations != null, 'profile JSON assembled');
   const timelineOk = ['implicit_render', 'render_start', 'render_end', 'init_start', 'params_start', 'collect_start', 'sent'].every((k) => typeof c.timeline?.[k] === 'number');
   check(timelineOk, `timeline ${JSON.stringify(c.timeline)}`);
+  const challengeOk = ['implicit_render', 'render_start', 'render_end', 'init_start', 'params_start', 'collect_start', 'sent'].every((k) => typeof c.challenge_page_timeline?.[k] === 'number');
+  check(challengeOk, `challenge_page_timeline ${JSON.stringify(c.challenge_page_timeline)}`);
+  const rt = c.resource_timing;
+  check(typeof rt?.navigation?.load_ms === 'number' && typeof rt?.request_lead_ms === 'number', `resource_timing load_ms ${rt?.navigation?.load_ms}, request_lead_ms ${rt?.request_lead_ms}`);
   if (out) {
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(`${out}/${name}-session.json`, JSON.stringify(s, null, 1));

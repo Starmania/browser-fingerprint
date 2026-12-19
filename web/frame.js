@@ -6,6 +6,9 @@
   const parentOrigin = `https://${primary}`;
   const send = (m) => parent.postMessage(m, parentOrigin);
   const afterBoot = performance.now();
+  // The second widget, rendered the way a challenge page's orchestrator renders one, only plays the
+  // handshake: its timestamps are all the run page measures from it.
+  const handshakeOnly = new URLSearchParams(location.search).has('handshake');
   send({ type: 'init' });
 
   function xhr(url, body) {
@@ -51,6 +54,8 @@
     const pending_ms = Math.round(performance.now() - pendingBegan);
 
     const label = document.getElementById('box').getBoundingClientRect();
+    // This frame's own document fetch, which is the navigation cfsolve's resource_timing describes.
+    const nav = performance.getEntriesByType('navigation')[0];
     send({
       type: 'done',
       data: {
@@ -71,12 +76,18 @@
           pending_ms,
         },
         probes: result.values,
+        navigation: nav ? {
+          startTime: nav.startTime, requestStart: nav.requestStart, responseStart: nav.responseStart,
+          responseEnd: nav.responseEnd, loadEventEnd: nav.loadEventEnd, duration: nav.duration,
+        } : null,
       },
     });
   }
 
   addEventListener('message', (e) => {
-    if (e.origin === parentOrigin && e.data.type === 'params') run(e.data.page);
+    if (e.origin !== parentOrigin || e.data.type !== 'params') return;
+    if (handshakeOnly) send({ type: 'handshake_done' });
+    else run(e.data.page);
   });
   send({ type: 'params' });
 })();

@@ -13,7 +13,8 @@ import sys
 VOLATILE = re.compile("|".join([
     r"^id$", r"^ip$", r"^path$", r"\.path$", r"client_random$", r"tls\.session_id$", r"shared_keys", r"65037",
     r"\.conn$", r"^tcpip\.tcp_syn\.(src_port|ip_id|src_ip|dst_ip|dst_port)$", r"^tcpip\.p0f$",
-    r"^client\.(timeline|intervals|orchestrator)\b", r"^client\.resource_timing\.(phases|navigation)",
+    r"^client\.(timeline|challenge_page_timeline|intervals|orchestrator)\b",
+    r"^client\.resource_timing\.(phases|navigation|request_lead_ms)",
     r"^client\.interaction\.ready_delay_ms$",
     r"^client\.second\.(durations|startup_ms|pending_ms)\b", r"proof_worker|benchmark_worker",
     r"snapshot", r"^client\.probes\.clock_resolution", r"^client\.probes\.performance_entries",

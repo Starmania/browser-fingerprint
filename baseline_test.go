@@ -30,7 +30,7 @@ func TestBaselinesAreComplete(t *testing.T) {
 			t.Errorf("%s: %v", b.Name, err)
 			continue
 		}
-		for _, k := range []string{"transport", "browser", "second", "timeline"} {
+		for _, k := range []string{"transport", "browser", "second", "timeline", "challenge_page_timeline", "resource_timing"} {
 			if _, ok := p[k]; !ok {
 				t.Errorf("%s lacks %s", b.Name, k)
 			}

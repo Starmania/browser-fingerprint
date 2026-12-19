@@ -52,13 +52,64 @@
     };
   }
 
-  function resourceTiming() {
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const median = (list) => {
+    const s = [...list].sort((x, y) => x - y);
+    return s.length ? s[s.length >> 1] : null;
+  };
+
+  // nav is the widget frame's own navigation entry, which the frame reports: cfsolve's navigation
+  // phases and load_ms describe the iframe's document, not this page's.
+  function resourceTiming(nav) {
     const cors = entry('script.js');
+    const measured = [entry('script.js'), entry('cors_script.js'), entry('orchestrator.js'), entry('page_image.png'), entry('orchestrator_post')];
+    // How long after a fetch starts the browser reports its requestStart.
+    const leads = measured.filter((e) => e && e.requestStart > 0).map((e) => e.requestStart - e.startTime);
     return {
-      phases: phases([entry('script.js'), entry('cors_script.js'), entry('orchestrator.js'), entry('page_image.png'), entry('orchestrator_post')]),
-      navigation: phases(performance.getEntriesByType('navigation')),
+      phases: phases(measured),
+      navigation: {
+        ...phases(nav ? [nav] : []),
+        // From the document's last byte to the end of its load event.
+        load_ms: nav && nav.loadEventEnd > 0 ? round1(nav.loadEventEnd - nav.responseEnd) : null,
+      },
+      request_lead_ms: leads.length ? round1(median(leads)) : null,
       sizes_exposed: !!cors && (cors.encodedBodySize > 0 || cors.transferSize > 0),
     };
+  }
+
+  // A challenge page's orchestrator renders its widget only once its first response has arrived.
+  // This plays that order: the clock starts with the orchestrator, and a second widget frame, which
+  // only does the handshake, is rendered when the orchestrator's POST returns.
+  async function challengePage() {
+    const begun = Date.now();
+    const at = () => Date.now() - begun;
+    const orch = await orchestrator();
+    const t = { script_fetch: timeline.script_fetch, implicit_render: at() };
+    t.render_start = at();
+    const frame = document.createElement('iframe');
+    frame.src = `${frameOrigin}/c/${sid}/iframe.html?handshake`;
+    frame.width = 300;
+    frame.height = 65;
+    frame.title = 'Browser checks, as on a challenge page';
+    await new Promise((resolve) => {
+      const done = setTimeout(resolve, 3000);
+      const on = (e) => {
+        if (e.origin !== frameOrigin || e.source !== frame.contentWindow) return;
+        const m = e.data;
+        if (m.type === 'init') t.init_start = at();
+        if (m.type === 'params') {
+          t.params_start = at();
+          t.collect_start = at();
+          frame.contentWindow.postMessage({ type: 'params', page: { url: location.origin, width: innerWidth, height: innerHeight, visible: document.visibilityState, referrer: document.referrer } }, frameOrigin);
+          t.sent = at();
+        }
+        if (m.type === 'handshake_done') { clearTimeout(done); removeEventListener('message', on); resolve(); }
+      };
+      addEventListener('message', on);
+      document.getElementById('widget').append(frame);
+      t.render_end = at();
+    });
+    return { orch, timeline: t };
   }
 
   function engine() {
@@ -121,7 +172,7 @@
 
   async function finish(fromFrame) {
     status.textContent = 'Saving results';
-    const orch = await orchestrator();
+    const { orch, timeline: challengeTimeline } = await challengePage();
     const callbackBegan = performance.now();
     await new Promise((r) => setTimeout(r, 0));
     orch.callback_ms = Math.round(performance.now() - callbackBegan);
@@ -130,10 +181,12 @@
       transport: { profile: emulationName(), platform: platformName() },
       browser: { inner_width: innerWidth, inner_height: innerHeight, challenge_page: null },
       timeline,
+      challenge_page_timeline: challengeTimeline,
       orchestrator: orch,
-      resource_timing: resourceTiming(),
       ...fromFrame,
+      resource_timing: resourceTiming(fromFrame.navigation),
     };
+    delete body.navigation;
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     await activationExpired();
     // A real top-level form POST: this is the "form" request kind, and it lands on the report.

@@ -508,8 +508,10 @@
     },
     "navigation": {
       "request": 0.16,
-      "response": 0
+      "response": 0,
+      "load_ms": null
     },
+    "request_lead_ms": null,
     "sizes_exposed": true
   },
   "second": {
@@ -1028,6 +1030,16 @@
     "params_start": 150,
     "collect_start": 150,
     "sent": 150
+  },
+  "challenge_page_timeline": {
+    "implicit_render": null,
+    "script_fetch": null,
+    "render_start": null,
+    "render_end": null,
+    "init_start": null,
+    "params_start": null,
+    "collect_start": null,
+    "sent": null
   },
   "transport": {
     "headers": {
