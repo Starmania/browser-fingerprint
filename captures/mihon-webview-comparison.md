@@ -64,7 +64,7 @@ Private Enterprise Numbers:
 | Prefix | Organisation | IDs |
 |---|---|---|
 | `44947` | ISRG (Let's Encrypt) | `.2.1`, `.2.6`, `.2.13`–`.2.15`, `.2.18`–`.2.20` |
-| `52580` | not identified | `.200109.1.7`–`.1.13`, `.1.18`, `.1.19` |
+| `52580` | DigiCert | `.200109.1.7`–`.1.13`, `.1.18`, `.1.19` |
 | `11129` | Google (Google Trust Services) | `.9.1`, `.9.4`–`.9.8`, `.9.10`–`.9.13`, `.9.15` |
 
 A client that claims to be Chrome 157 on Android without this extension does not match Chrome's JA4.
