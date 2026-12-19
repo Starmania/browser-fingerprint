@@ -351,7 +351,8 @@ scripts stay off, and both are recorded as detections. Its test PDF is served at
 
 `vendors.brotector` holds its detections as its page's "copy as JSON" gives them, when the results
 are sent; `before_click.vendors.brotector`, the same when the box became ready. `names` and
-`avg_score` (the average its page shows) sum them up. In a first run, plain Chrome had none and
+`avg_score` (the average its page shows) sum them up. The matrix ranking counts a client as caught
+by Brotector when that average is above 0.4, where its page turns red. In a first run, plain Chrome had none and
 nodriver none; Playwright and Puppeteer had `navigator.webdriver`, then `runtime.enabled` once they
 worked in the frame; Selenium had `navigator.webdriver` and `window.cdc`, then `runtime.enabled` and
 `SeleniumScriptInjection`.

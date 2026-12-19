@@ -88,6 +88,7 @@ def run_data(run):
             **r, "rank": i, "claim": claim, "identity": bad, "nav": navigation(s),
             "headers": cm.header_changes(base, s), "page_values": page_values(base_path, path), "tells": cm.tells(s, base),
             "epsilon": cm.epsilon_tells(s), "chrome_all": cm.chrome_tells(s, base),
+            "brotector": cm.brotector_tells(s),
             "botrefund_all": b.get("flags"),
             "votes": None if not b else {
                 "tamper": v.get("tamper") or [], "tamper_axis": v.get("tamper_axis") or 0,
@@ -103,6 +104,7 @@ def run_data(run):
         "chromium": version, "base_nav": base_nav, "clients": clients, "failures": failures(run),
         "has_botrefund": any(c["votes"] is not None for c in clients),
         "has_epsilon": any(c["epsilon"] is not None for c in clients),
+        "has_brotector": any(c["brotector"] is not None for c in clients),
     }
 
 

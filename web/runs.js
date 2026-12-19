@@ -17,7 +17,7 @@
   // How the results left the page: the widget's checkbox (and how the driver reached it), or ?auto.
   const clickNote = (c) => (!c.click ? '' : c.click.mode === 'auto' ? ' · no click (?auto)'
     : ` · clicked${c.clicked_by ? ` by ${c.clicked_by}` : ''}, held ${c.click.held_ms ?? '?'} ms`);
-  const checks = (r) => ['network', 'page', 'Chrome features', r.has_epsilon && 'epsilonscan.to', r.has_botrefund && 'BotRefund'].filter(Boolean).join(', ');
+  const checks = (r) => ['network', 'page', 'Chrome features', r.has_epsilon && 'epsilonscan.to', r.has_botrefund && 'BotRefund', r.has_brotector && 'Brotector'].filter(Boolean).join(', ');
 
   fetch('/api/results').then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'No results.json yet: run tools/results_site.py.' : `HTTP ${r.status}`); return r.json(); })
     .then((data) => { $('status').hidden = true; run ? showRun(data) : showIndex(data); })
@@ -83,6 +83,7 @@
       ['Chrome features', c.chrome_all],
       ['epsilonscan.to', c.epsilon],
       ['BotRefund', botrefund],
+      ['Brotector', c.brotector ? c.brotector.names.map((n) => n) : null],
     ];
     const found = sections.filter(([, xs]) => xs?.length);
     const same = sections.filter(([, xs]) => xs && !xs.length).map(([t]) => t);
@@ -131,6 +132,7 @@
         const n = c.epsilon.filter((e) => !(c.artifacts.length && e === 'visible but not focused')).length;
         return n ? ['bad', n] : ['ok', '✓'];
       }],
+      ['Brotector', (c) => (!c.brotector ? ['na', '—'] : c.brotector.avg_score > 0.4 ? ['bad', c.brotector.avg_score] : c.brotector.avg_score > 0 ? ['warn', c.brotector.avg_score] : ['ok', '✓'])],
       ['BotRefund', (c) => (!c.votes ? ['na', '—'] : c.votes.direct ? ['bad', 'BOT'] : c.votes.tamper_axis >= 60 ? ['bad', c.votes.tamper_axis] : c.votes.tamper_axis ? ['warn', c.votes.tamper_axis] : ['ok', '✓'])],
       ['Tells', (c) => ((c.tells || []).length ? ['bad', c.tells.length] : ['ok', '✓'])],
     ];

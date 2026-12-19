@@ -11,7 +11,8 @@ Three tiers, in order:
 
 Within each tier, a client a real site check catches ranks below one it doesn't. A check is "caught"
 when BotRefund would rule BOT (direct automation) or reach a tamper axis of 60, an epsilonscan.to
-check fires, the client's own claims disagree, or the matrix's tells fire. After that comes the
+check fires, Brotector's average score is above 0.4 (where its page turns red), the client's own
+claims disagree, or the matrix's tells fire. After that comes the
 number of differences from Chrome: TLS and HTTP/2 layers, request kinds whose header order differs,
 page measurements, Chrome features, and BotRefund flags plain Chrome doesn't also show.
 
@@ -68,6 +69,9 @@ def score(run, name, path, s, base_path, base, real):
         caught.append(f"BotRefund: tamper {votes['tamper_axis']}")
     if eps:
         caught.append("epsilonscan.to: " + "; ".join(eps))
+    bro = cm.brotector_tells(s)
+    if bro and bro["avg_score"] > cm.BROTECTOR_CAUGHT:
+        caught.append(f"Brotector: score {bro['avg_score']} ({'; '.join(bro['names'])})")
     if bad:
         caught.append("claims disagree: " + "; ".join(bad))
     if tells:

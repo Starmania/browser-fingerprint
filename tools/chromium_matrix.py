@@ -295,6 +295,19 @@ def botrefund_tells(s):
     return out
 
 
+# Brotector's own page turns red above this average score; above it, Brotector has caught the client.
+BROTECTOR_CAUGHT = 0.4
+
+
+def brotector_tells(s):
+    """Brotector's detections (web/vendors/brotector/) when the results were sent, and their average
+    score as its page shows it. None when the session predates it."""
+    b = vendor(s, "brotector")
+    if not isinstance(b, dict) or not isinstance(b.get("detections"), list):
+        return None
+    return {"avg_score": b.get("avg_score") or 0, "names": b.get("names") or []}
+
+
 def header_changes(base, s):
     """Header lines that differ from the base, with request kinds sharing the same change merged."""
     by_change = {}
