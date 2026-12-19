@@ -5,7 +5,8 @@ which visit the tag opened (GET /api/run/<tag>). So this runner never looks insi
 a browser can be collected with no automation attached at all: no WebDriver, no DevTools protocol,
 no debugging port. A driver opens /?run=<tag> and clicks the widget's checkbox, as a script facing a
 challenge widget must, and launch.py prints how it clicked ("click <target>: <how>") on stderr.
-Targets in NO_CLICK, and every target with AUTO=1, get ?auto instead.
+Targets in NO_CLICK, and every target with AUTO=1, get ?auto instead. With CLICK=1 a bare browser
+opens without ?auto as well, and waits for a person to tick the box: how a baseline is recorded.
 
   launch.py <kind>:<name>[:headless] [--keep]
     raw:<browser>   the browser binary on a fresh temporary profile, started as a person would.
@@ -275,7 +276,8 @@ def main():
     global SHOT_NAME
     SHOT_NAME = argv[0].replace(":", "-")
     # Drivers click the widget's checkbox; a bare browser launch and the targets in NO_CLICK can't.
-    clicking = kind != "raw" and name not in NO_CLICK and os.environ.get("AUTO") != "1"
+    # CLICK=1 opens a bare browser without ?auto too, for a person to tick the box (a baseline).
+    clicking = (kind != "raw" or os.environ.get("CLICK") == "1") and name not in NO_CLICK and os.environ.get("AUTO") != "1"
     url = f"{BASE}/?run={run}" if clicking else f"{BASE}/?auto&run={run}"
     # A short, per-run temporary directory: Chromium's singleton socket path must fit in 108 bytes,
     # and every profile a framework creates lands here, so removing it cleans the run up.
@@ -314,7 +316,7 @@ def main():
             time.sleep(2)
             shot("opened")
         print(poll(run, time.time() + TIMEOUT, p))
-        if clicking:
+        if clicking and kind != "raw":
             # How the driver clicked (drive.mjs, drive.py): its own element click, or by position.
             with open(log_path, errors="replace") as f:
                 how = [line.split("click: ", 1)[1] for line in f.read().splitlines() if line.startswith("click: ")]

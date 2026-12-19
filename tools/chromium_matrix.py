@@ -328,12 +328,12 @@ def header_changes(base, s):
 def baseline_session(s):
     """The published Chrome baseline a run without plain Chrome is compared with."""
     ua = (s["client"].get("probes", {}).get("environment") or {}).get("userAgent", "")
-    return "chrome-158-android" if "Android" in ua else "chrome-158-linux"
+    return "chrome-158-android" if "Android" in ua else "chrome-159-linux"
 
 
 # Where each published baseline came from, so it can be compared as a session.
 BASELINE_SOURCES = {
-    "chrome-158-linux": "captures/matrix/2026-12-17-laptop-realdisplay-baseline/chrome-session.json",
+    "chrome-159-linux": "captures/matrix/2026-12-19-laptop-realdisplay-baseline/chrome-session.json",
     "chrome-158-android": "captures/matrix/2026-11-29-phone-android/android-chrome158-xiaomi-2412DPC0AG-android16-typed-session.json",
 }
 

@@ -226,7 +226,7 @@ func TestH1TapKeepsCaseOrderAndSkipsBodies(t *testing.T) {
 // Every slot in the reference profile must keep its form when passed through orderEntry, or orders
 // produced here would not be comparable with the baselines'.
 func TestOrderEntryAgreesWithReferenceProfile(t *testing.T) {
-	raw, err := os.ReadFile("reference/chrome-158-linux.json")
+	raw, err := os.ReadFile("reference/chrome-159-linux.json")
 	if err != nil {
 		t.Fatal(err)
 	}
