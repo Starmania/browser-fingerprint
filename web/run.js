@@ -184,11 +184,18 @@
   // widget is done and before its checkbox is enabled, and again when the results are sent. What a
   // driver injects while it looks for the box, and the focus a click brings, show in the difference.
   const before = {};
+  // Replicas of other sites' and products' checks (web/vendors/), each with its exact output.
+  // epsilonscan.to's runs first, then BotRefund's, in the order they were added.
+  async function vendorChecks() {
+    return {
+      epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
+      botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
+    };
+  }
   async function beforeClick() {
     status.textContent = 'Running the last checks';
     before.focus = focusState();
-    before.epsilon = self.epsilonChecks ? await self.epsilonChecks() : null;
-    before.botrefund = self.botrefundChecks ? await self.botrefundChecks() : null;
+    before.vendors = await vendorChecks();
   }
 
   // Results leave the browser only with consent: a trusted click on the widget's checkbox, which the
@@ -238,10 +245,8 @@
       resource_timing: resourceTiming(fromFrame.navigation),
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
       partition: await partition,
-      // One site's own checks (web/epsilon.js), run last as it runs them: after load and settling.
-      epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
-      // One bot-detection product's checks (web/botrefund.js), after epsilon's for the same reason.
-      botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
+      // Other sites' and products' checks, last as they run them: after load and settling.
+      vendors: await vendorChecks(),
       // The same checks before the checkbox was enabled, and what changed after (see beforeClick).
       before_click: before,
       after_click: { focus: focusState(), chrome_top: self.chromeChecks ? await self.chromeChecks() : null },

@@ -235,88 +235,112 @@
   },
   "answers": null,
   "challenge_page_answers": null,
-  "botrefund": {
-    "automation": {
-      "webdriver": false,
-      "descriptor": "getter",
-      "own_on_navigator": false,
-      "proxy_probe": {
-        "error": "TypeError",
-        "frames": [
-          "at Function.toString (<anonymous>)",
-          "at automation (https://fp.example/static/botrefund.js:202:34)"
-        ]
-      },
-      "frame": {
+  "vendors": {
+    "botrefund": {
+      "automation": {
         "webdriver": false,
-        "chrome": "object",
-        "plugins": 5
+        "descriptor": "getter",
+        "own_on_navigator": false,
+        "proxy_probe": {
+          "error": "TypeError",
+          "frames": [
+            "at Function.toString (<anonymous>)",
+            "at automation (https://fp.example/static/botrefund.js:202:34)"
+          ]
+        },
+        "frame": {
+          "webdriver": false,
+          "chrome": "object",
+          "plugins": 5
+        },
+        "globals": [],
+        "keys": [],
+        "bindings": [],
+        "renamed_cdp_queues": [],
+        "srcdoc_hook": false,
+        "stack_frames": [],
+        "prepare_stack_trace_called": false,
+        "next_hop_protocol": "h2",
+        "flags": []
       },
-      "globals": [],
-      "keys": [],
-      "bindings": [],
-      "renamed_cdp_queues": [],
-      "srcdoc_hook": false,
-      "stack_frames": [],
-      "prepare_stack_trace_called": false,
-      "next_hop_protocol": "h2",
-      "flags": []
-    },
-    "chrome_for_testing": {
-      "brands": [
-        "Chromium",
-        "Not.A/Brand",
-        "Google Chrome"
-      ],
-      "flags": []
-    },
-    "integrity": {
-      "to_string": [],
-      "not_native": [],
-      "illegal_invocation": [],
-      "plugins": [],
-      "flags": []
-    },
-    "chrome": {
-      "chrome_object": "object",
-      "chrome_app": true,
-      "chrome_runtime": false,
-      "modern": {
-        "sum_precise": true,
-        "pressure_observer": true,
-        "summarizer": true,
-        "language_detector": true,
-        "audio_session": false,
-        "barcode_detector": false,
-        "device_posture": true,
-        "document_pip": true,
-        "eye_dropper": true,
-        "edit_context": true,
-        "fenced_frame": true,
-        "model_context": false
+      "chrome_for_testing": {
+        "brands": [
+          "Chromium",
+          "Not.A/Brand",
+          "Google Chrome"
+        ],
+        "flags": []
       },
-      "notifications": {
-        "query": "prompt",
-        "static": "default"
+      "integrity": {
+        "to_string": [],
+        "not_native": [],
+        "illegal_invocation": [],
+        "plugins": [],
+        "flags": []
       },
-      "offscreen": {
-        "vendor": "Google Inc. (Intel)",
-        "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)"
-      },
-      "webgl": {
-        "vendor": "Google Inc. (Intel)",
-        "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)",
-        "color_bits": 32,
-        "extensions": 36,
-        "max_texture_size": 16384
-      },
-      "worker": {
-        "platform": "Linux x86_64",
-        "language": "fr-FR",
-        "languages": "[\"fr-FR\",\"fr\",\"en-US\",\"en\"]",
-        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
-        "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)",
-        "uach": {
+      "chrome": {
+        "chrome_object": "object",
+        "chrome_app": true,
+        "chrome_runtime": false,
+        "modern": {
+          "sum_precise": true,
+          "pressure_observer": true,
+          "summarizer": true,
+          "language_detector": true,
+          "audio_session": false,
+          "barcode_detector": false,
+          "device_posture": true,
+          "document_pip": true,
+          "eye_dropper": true,
+          "edit_context": true,
+          "fenced_frame": true,
+          "model_context": false
+        },
+        "notifications": {
+          "query": "prompt",
+          "static": "default"
+        },
+        "offscreen": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)"
+        },
+        "webgl": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)",
+          "color_bits": 32,
+          "extensions": 36,
+          "max_texture_size": 16384
+        },
+        "worker": {
+          "platform": "Linux x86_64",
+          "language": "fr-FR",
+          "languages": "[\"fr-FR\",\"fr\",\"en-US\",\"en\"]",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (RPL-U), OpenGL ES 3.2)",
+          "uach": {
+            "architecture": "x86",
+            "brands": [
+              {
+                "brand": "Chromium",
+                "version": "158"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "158"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Linux",
+            "platformVersion": "",
+            "uaFullVersion": "158.0.8127.88"
+          }
+        },
+        "client_hints": {
           "architecture": "x86",
           "brands": [
             {
@@ -337,132 +361,191 @@
           "platform": "Linux",
           "platformVersion": "",
           "uaFullVersion": "158.0.8127.88"
+        },
+        "webgpu": {
+          "vendor": "intel",
+          "architecture": "gen-12lp",
+          "description": ""
+        },
+        "codecs": {
+          "h264": "probably",
+          "aac": "probably",
+          "bogus": ""
+        },
+        "geometry": {
+          "screen": [
+            1920,
+            1200
+          ],
+          "avail": [
+            1920,
+            1200
+          ],
+          "outer": [
+            1483,
+            928
+          ],
+          "inner": [
+            1483,
+            842
+          ]
+        },
+        "scrollbar_width": 15,
+        "active_text": "rgb(255, 0, 0)",
+        "native_newline_bytes": 1,
+        "time_zone": "Europe/Paris",
+        "voices": 19,
+        "media_devices": {
+          "total": 3,
+          "audio_in": 1,
+          "video_in": 1
+        },
+        "battery": {
+          "charging": false,
+          "level": 0.43,
+          "discharging_time": 6028
+        },
+        "flags": []
+      },
+      "engine": {
+        "sin_1e12": -0.6112387023768895,
+        "integration_residual": -3.2529845898299214e-05,
+        "css": {
+          "z_index": "8",
+          "transform": "matrix3d(1, 0, 0, 0,"
+        },
+        "generic_widths": [
+          736.91015625,
+          863.75390625,
+          827.96484375
+        ],
+        "audio_context": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "state": "suspended",
+          "worklet": true
+        },
+        "frames_in_100ms": 8,
+        "ax_ratio": 1.25,
+        "canvas_ms": {
+          "to_data_url": 0.10000002384185791,
+          "get_image_data": 0
+        },
+        "plugins_ms": 0.19999998807907104,
+        "flags": []
+      },
+      "agents": {
+        "found": [],
+        "chrome_builtin_ai": true,
+        "flags": []
+      },
+      "interaction": {
+        "events": {},
+        "untrusted": {},
+        "holds_ms": [],
+        "centered": [],
+        "pointer_moves": 0,
+        "coalesced_moves": 0,
+        "straight_strokes": [],
+        "first_moves": null,
+        "first_blur_ms": null,
+        "anonymous_dom_callers": [],
+        "flags": []
+      },
+      "flags": [],
+      "votes": {
+        "tamper": [],
+        "tamper_axis": 0,
+        "direct_automation": false,
+        "ai_agent": [],
+        "ai_agent_axis": 0,
+        "ad_fraud": [],
+        "scraper_infra": [],
+        "flags": []
+      },
+      "elapsed_ms": 498
+    },
+    "epsilon": {
+      "automation": {
+        "cdp_formatted_stack": false,
+        "prepare_stack_trace_preset": false,
+        "globals": [],
+        "injected_markers": [],
+        "symbol_keys": [],
+        "native_stashes": []
+      },
+      "integrity": {
+        "to_string_native": true,
+        "patched": [],
+        "patched_here_not_in_clean_realm": [],
+        "worker_native": true,
+        "pollution": {
+          "object_prototype": [],
+          "array_prototype_enumerable": [],
+          "function_prototype_enumerable": []
         }
       },
-      "client_hints": {
-        "architecture": "x86",
-        "brands": [
-          {
-            "brand": "Chromium",
-            "version": "158"
-          },
-          {
-            "brand": "Not.A/Brand",
-            "version": "24"
-          },
-          {
-            "brand": "Google Chrome",
-            "version": "158"
-          }
-        ],
-        "mobile": false,
-        "model": "",
-        "platform": "Linux",
-        "platformVersion": "",
-        "uaFullVersion": "158.0.8127.88"
-      },
-      "webgpu": {
-        "vendor": "intel",
-        "architecture": "gen-12lp",
-        "description": ""
-      },
-      "codecs": {
-        "h264": "probably",
-        "aac": "probably",
-        "bogus": ""
-      },
-      "geometry": {
-        "screen": [
-          1920,
-          1200
-        ],
-        "avail": [
-          1920,
-          1200
-        ],
-        "outer": [
-          1483,
-          928
-        ],
-        "inner": [
-          1483,
-          842
+      "engine": {
+        "realm": "clean iframe",
+        "marks": [
+          "v8"
         ]
       },
-      "scrollbar_width": 15,
-      "active_text": "rgb(255, 0, 0)",
-      "native_newline_bytes": 1,
-      "time_zone": "Europe/Paris",
-      "voices": 19,
-      "media_devices": {
-        "total": 3,
-        "audio_in": 1,
-        "video_in": 1
+      "engine_page": {
+        "realm": "page",
+        "marks": [
+          "v8"
+        ]
       },
-      "battery": {
-        "charging": false,
-        "level": 0.43,
-        "discharging_time": 6028
+      "chrome": {
+        "brands": [
+          "Chromium",
+          "Not.A/Brand",
+          "Google Chrome"
+        ],
+        "google_chrome_desktop": true,
+        "voices": 19,
+        "google_voices": 17,
+        "no_google_voices": false,
+        "focus_mismatch": false,
+        "frame": [
+          0,
+          86
+        ],
+        "frame_in_bar_range": false,
+        "h264": "probably",
+        "no_h264_on_desktop_os": false
       },
-      "flags": []
-    },
-    "engine": {
-      "sin_1e12": -0.6112387023768895,
-      "integration_residual": -3.2529845898299214e-05,
-      "css": {
-        "z_index": "8",
-        "transform": "matrix3d(1, 0, 0, 0,"
+      "consistency": {
+        "css_calc": {
+          "got": 25,
+          "want": 25,
+          "ok": true
+        },
+        "svg_length": {
+          "got": 166,
+          "want": 166,
+          "ok": true
+        },
+        "dom_matrix": {
+          "got": [
+            13,
+            38
+          ],
+          "want": [
+            13,
+            38
+          ],
+          "ok": true
+        }
       },
-      "generic_widths": [
-        736.91015625,
-        863.75390625,
-        827.96484375
-      ],
-      "audio_context": {
-        "sample_rate": 48000,
-        "channels": 2,
-        "state": "suspended",
-        "worklet": true
+      "webgpu": {
+        "state": "ok",
+        "vendor": "intel",
+        "architecture": "gen-12lp"
       },
-      "frames_in_100ms": 8,
-      "ax_ratio": 1.25,
-      "canvas_ms": {
-        "to_data_url": 0.10000002384185791,
-        "get_image_data": 0
-      },
-      "plugins_ms": 0.19999998807907104,
-      "flags": []
-    },
-    "agents": {
-      "found": [],
-      "chrome_builtin_ai": true,
-      "flags": []
-    },
-    "interaction": {
-      "events": {},
-      "untrusted": {},
-      "holds_ms": [],
-      "centered": [],
-      "pointer_moves": 0,
-      "coalesced_moves": 0,
-      "straight_strokes": [],
-      "first_moves": null,
-      "first_blur_ms": null,
-      "anonymous_dom_callers": [],
-      "flags": []
-    },
-    "flags": [],
-    "votes": {
-      "tamper": [],
-      "tamper_axis": 0,
-      "direct_automation": false,
-      "ai_agent": [],
-      "ai_agent_axis": 0,
-      "ad_fraud": [],
-      "scraper_infra": [],
-      "flags": []
-    },
-    "elapsed_ms": 498
+      "elapsed_ms": 96
+    }
   },
   "browser": {
     "inner_width": 1483,
@@ -1050,87 +1133,6 @@
     }
   },
   "engine": "chromium",
-  "epsilon": {
-    "automation": {
-      "cdp_formatted_stack": false,
-      "prepare_stack_trace_preset": false,
-      "globals": [],
-      "injected_markers": [],
-      "symbol_keys": [],
-      "native_stashes": []
-    },
-    "integrity": {
-      "to_string_native": true,
-      "patched": [],
-      "patched_here_not_in_clean_realm": [],
-      "worker_native": true,
-      "pollution": {
-        "object_prototype": [],
-        "array_prototype_enumerable": [],
-        "function_prototype_enumerable": []
-      }
-    },
-    "engine": {
-      "realm": "clean iframe",
-      "marks": [
-        "v8"
-      ]
-    },
-    "engine_page": {
-      "realm": "page",
-      "marks": [
-        "v8"
-      ]
-    },
-    "chrome": {
-      "brands": [
-        "Chromium",
-        "Not.A/Brand",
-        "Google Chrome"
-      ],
-      "google_chrome_desktop": true,
-      "voices": 19,
-      "google_voices": 17,
-      "no_google_voices": false,
-      "focus_mismatch": false,
-      "frame": [
-        0,
-        86
-      ],
-      "frame_in_bar_range": false,
-      "h264": "probably",
-      "no_h264_on_desktop_os": false
-    },
-    "consistency": {
-      "css_calc": {
-        "got": 25,
-        "want": 25,
-        "ok": true
-      },
-      "svg_length": {
-        "got": 166,
-        "want": 166,
-        "ok": true
-      },
-      "dom_matrix": {
-        "got": [
-          13,
-          38
-        ],
-        "want": [
-          13,
-          38
-        ],
-        "ok": true
-      }
-    },
-    "webgpu": {
-      "state": "ok",
-      "vendor": "intel",
-      "architecture": "gen-12lp"
-    },
-    "elapsed_ms": 96
-  },
   "interaction": {
     "width": 300,
     "height": 66,

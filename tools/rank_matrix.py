@@ -39,7 +39,7 @@ def focused_in(run, name):
     p = os.path.join(run, f"{name}-session.json")
     if not os.path.exists(p):
         return None
-    e = (json.load(open(p))["client"].get("epsilon") or {}).get("chrome") or {}
+    e = (cm.vendor(json.load(open(p)), "epsilon") or {}).get("chrome") or {}
     return None if "focus_mismatch" not in e else not e["focus_mismatch"]
 
 
@@ -54,10 +54,10 @@ def score(run, name, path, s, base_path, base, real):
     if FOCUS in eps and focused_in(real, name):
         eps = [e for e in eps if e != FOCUS]
         artifacts.append("not focused under Xvfb only")
-    b = s["client"].get("botrefund") or {}
+    b = cm.vendor(s, "botrefund") or {}
     # Compared without their numbers: "5.5x slower" on Chrome is the same flag as "6.11x" here.
     shape = lambda f: re.sub(r"[\d.]+", "#", f)  # noqa: E731
-    plain = {shape(f) for f in (base["client"].get("botrefund") or {}).get("flags") or []}
+    plain = {shape(f) for f in (cm.vendor(base, "botrefund") or {}).get("flags") or []}
     br = [f for f in b.get("flags") or [] if shape(f) not in plain]
     votes = b.get("votes") or {}
     tells = cm.tells(s, base)

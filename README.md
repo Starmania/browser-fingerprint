@@ -222,9 +222,9 @@ box, how long the button was held, pointer moves in the widget before it, and th
 was ready. Under `?auto` it holds `{"mode": "auto"}`.
 
 The checks a driver's activity or the click can change run twice. Once the widget is done and before
-the checkbox is enabled, `before_click` gets epsilon's and BotRefund's checks, this page's focus,
-visibility and user activation, and the widget's own (`frame_focus`). After the click, `epsilon` and
-`botrefund` hold the second run, and `after_click` the focus and a second run of the Chrome checks.
+the checkbox is enabled, `before_click.vendors` gets epsilon's and BotRefund's checks, this page's focus,
+visibility and user activation, and the widget's own (`frame_focus`). After the click, `vendors` holds
+the second run, and `after_click` the focus and a second run of the Chrome checks.
 The report lists every field that changed between the two.
 
 In the matrix, each driver clicks the box its own way: its framework's element click first (a
@@ -262,11 +262,20 @@ the session's `chrome` section:
 - **Google-build markers:** Widevine, Google's speech voices, `performance.memory`, and about 40
   Chrome-only APIs.
 
-## One site's checks
+## Other sites' and products' checks
 
-`web/epsilon.js` reproduces the client-side checks that epsilonscan.to ran in December 2026 to tell
+`web/vendors/` holds replicas of checks that real sites and bot-detection products run, kept apart
+from this project's own. Each keeps its vendor's exact output (its fields, its flag names, its
+votes), so it can be refreshed from the vendor's script and compared with what the real one
+collects. Their results go to the session's `vendors` section, one key per vendor. They run on every
+engine, as the originals do. Sessions saved before 2026-12-19 have them at the top level instead
+(`epsilon`, `botrefund`); `tools/chromium_matrix.py vendor()` reads both.
+
+### epsilonscan.to
+
+`web/vendors/epsilon.js` reproduces the client-side checks that epsilonscan.to ran in December 2026 to tell
 Chrome from automated or disguised clients. It's new code written from what the site's collector
-does; none of the site's code is copied. The results are stored in the session's `epsilon` section:
+does; none of the site's code is copied. The results are stored in `vendors.epsilon`:
 
 - **DevTools protocol attached:** `Error.prepareStackTrace` set while a `new Error()` is logged with
   `console.debug`. Only an attached client formats the stack. It still works in Chrome 158, where a
@@ -288,15 +297,15 @@ does; none of the site's code is copied. The results are stored in the session's
 
 What serves only the site's protocol is left out: its image decryption, the signing of the report,
 the endpoints, the seeds it sends from the server and the flags it reads from `<meta>` tags. Where
-the site checks a seeded computation on its server, `web/epsilon.js` uses fixed inputs and compares
+the site checks a seeded computation on its server, `web/vendors/epsilon.js` uses fixed inputs and compares
 with the expected value.
 
-## One bot-detection product's checks
+### Seatext BotRefund
 
-`web/botrefund.js` reproduces the client-side checks of Seatext's BotRefund (`botrefund.js`, which
+`web/vendors/botrefund.js` reproduces the client-side checks of Seatext's BotRefund (`botrefund.js`, which
 loads `st-probes.js`, `st-vcore.js` and a WASM verdict module in `st-u.js`) as of December 2026.
 It's new code written from what the collectors do; none of the product's code is copied. The results
-are stored in the session's `botrefund` section. Each part returns its measurements and the checks
+are stored in `vendors.botrefund`. Each part returns its measurements and the checks
 that fire (`flags`):
 
 - **Automation:** `navigator.webdriver`, its descriptor and getter (`Object.create(getter).toString()`

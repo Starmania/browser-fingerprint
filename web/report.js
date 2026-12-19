@@ -321,30 +321,33 @@
     ['partition.local_shared', 'Nested frame sees the top page’s localStorage', SAME],
     ['partition.session_shared', 'Nested frame sees the top page’s sessionStorage', SAME],
     ['partition.broadcast_shared', 'Nested frame reaches the top page’s BroadcastChannel', SAME],
-    // One site's own checks (web/epsilon.js), as epsilonscan.to runs them.
-    ['epsilon.automation.cdp_formatted_stack', 'Site check: DevTools protocol attached', SAME, 'A logged error’s stack got formatted, which only an attached DevTools client does.'],
-    ['epsilon.automation.globals', 'Site check: automation globals', SAME],
-    ['epsilon.automation.native_stashes', 'Site check: plain objects holding natives', SAME],
-    ['epsilon.integrity.patched', 'Site check: watched functions replaced', SAME],
-    ['epsilon.integrity.pollution', 'Site check: prototype additions', SAME],
-    ['epsilon.engine.marks', 'Site check: engine in a clean realm', SAME, 'Blink gives exactly “v8”.'],
-    ['epsilon.chrome.no_google_voices', 'Site check: Chrome without Google voices', SAME],
-    ['epsilon.chrome.focus_mismatch', 'Site check: visible but not focused', SAME],
-    ['epsilon.chrome.frame_in_bar_range', 'Site check: infobar-sized frame', SAME],
-    ['epsilon.chrome.no_h264_on_desktop_os', 'Site check: no H.264 on Windows or macOS', SAME],
-    ['epsilon.consistency', 'Site check: CSS, SVG and DOMMatrix arithmetic', SAME],
-    // One bot-detection product's checks (web/botrefund.js), as Seatext's BotRefund runs them.
-    ['botrefund.automation.flags', 'BotRefund: automation tells', SAME],
-    ['botrefund.chrome_for_testing.flags', 'BotRefund: Chrome for Testing brand', SAME],
-    ['botrefund.integrity.flags', 'BotRefund: native-function lies', SAME],
-    ['botrefund.chrome.flags', 'BotRefund: Chrome consistency', SAME],
-    ['botrefund.engine.flags', 'BotRefund: engine arithmetic and timings', SAME],
-    ['botrefund.agents.found', 'BotRefund: AI agents and extensions', SAME],
-    ['botrefund.interaction.flags', 'BotRefund: pointer and form behaviour', SAME],
-    ['botrefund.votes.tamper', 'BotRefund: tamper votes (weight)', SAME, 'As its WASM verdict module weighs them.'],
-    ['botrefund.votes.tamper_axis', 'BotRefund: tamper axis', SAME, 'Strongest vote plus 8 per further one, at most 100.'],
-    ['botrefund.votes.direct_automation', 'BotRefund: direct automation', SAME, 'A BOT verdict unless strong human evidence vetoes it.'],
-    ['botrefund.votes.ai_agent_axis', 'BotRefund: AI agent axis', SAME],
+  ];
+  // Replicas of other sites' and products' checks (web/vendors/), each with its exact output.
+  const VENDOR_FIELDS = [
+    // One site's own checks (web/vendors/epsilon.js), as epsilonscan.to runs them.
+    ['vendors.epsilon.automation.cdp_formatted_stack', 'epsilonscan.to: DevTools protocol attached', SAME, 'A logged error’s stack got formatted, which only an attached DevTools client does.'],
+    ['vendors.epsilon.automation.globals', 'epsilonscan.to: automation globals', SAME],
+    ['vendors.epsilon.automation.native_stashes', 'epsilonscan.to: plain objects holding natives', SAME],
+    ['vendors.epsilon.integrity.patched', 'epsilonscan.to: watched functions replaced', SAME],
+    ['vendors.epsilon.integrity.pollution', 'epsilonscan.to: prototype additions', SAME],
+    ['vendors.epsilon.engine.marks', 'epsilonscan.to: engine in a clean realm', SAME, 'Blink gives exactly “v8”.'],
+    ['vendors.epsilon.chrome.no_google_voices', 'epsilonscan.to: Chrome without Google voices', SAME],
+    ['vendors.epsilon.chrome.focus_mismatch', 'epsilonscan.to: visible but not focused', SAME],
+    ['vendors.epsilon.chrome.frame_in_bar_range', 'epsilonscan.to: infobar-sized frame', SAME],
+    ['vendors.epsilon.chrome.no_h264_on_desktop_os', 'epsilonscan.to: no H.264 on Windows or macOS', SAME],
+    ['vendors.epsilon.consistency', 'epsilonscan.to: CSS, SVG and DOMMatrix arithmetic', SAME],
+    // One bot-detection product's checks (web/vendors/botrefund.js), as Seatext's BotRefund runs them.
+    ['vendors.botrefund.automation.flags', 'BotRefund: automation tells', SAME],
+    ['vendors.botrefund.chrome_for_testing.flags', 'BotRefund: Chrome for Testing brand', SAME],
+    ['vendors.botrefund.integrity.flags', 'BotRefund: native-function lies', SAME],
+    ['vendors.botrefund.chrome.flags', 'BotRefund: Chrome consistency', SAME],
+    ['vendors.botrefund.engine.flags', 'BotRefund: engine arithmetic and timings', SAME],
+    ['vendors.botrefund.agents.found', 'BotRefund: AI agents and extensions', SAME],
+    ['vendors.botrefund.interaction.flags', 'BotRefund: pointer and form behaviour', SAME],
+    ['vendors.botrefund.votes.tamper', 'BotRefund: tamper votes (weight)', SAME, 'As its WASM verdict module weighs them.'],
+    ['vendors.botrefund.votes.tamper_axis', 'BotRefund: tamper axis', SAME, 'Strongest vote plus 8 per further one, at most 100.'],
+    ['vendors.botrefund.votes.direct_automation', 'BotRefund: direct automation', SAME, 'A BOT verdict unless strong human evidence vetoes it.'],
+    ['vendors.botrefund.votes.ai_agent_axis', 'BotRefund: AI agent axis', SAME],
   ];
   const get = (o, path) => path.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);
   const stat = (arr) => {
@@ -360,37 +363,41 @@
     const s = String(v);
     return s.length > 60 ? `${s.slice(0, 57)}…` : s;
   };
-  const table = el('table', { className: 'facts' });
-  table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', baseline.label, 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
-  const tbody = el('tbody');
-  let differing = 0;
-  for (const [path, label, how, note] of FIELDS) {
-    const yours = get(client, path);
-    const theirs = get(reference, path);
-    // A field the baseline never measured (an older capture, or a check of another engine) isn't a difference.
-    const differs = how !== NONE && theirs !== undefined && JSON.stringify(yours) !== JSON.stringify(theirs);
-    const full = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v, null, 1) : null);
-    const cell = (v) => {
-      const pretty = full(v);
-      if (pretty && pretty.length > 60) return el('td', {}, el('details', {}, el('summary', { textContent: brief(v) }), el('pre', { textContent: pretty })));
-      return el('td', { textContent: brief(v) });
-    };
-    const yoursCell = cell(yours);
-    if (differs) { yoursCell.classList.add('differs'); differing++; }
-    tbody.append(el('tr', { className: differs ? 'diff' : '' },
-      el('th', { scope: 'row' }, el('span', { textContent: label }), el('code', { textContent: path }), note ? el('small', { textContent: note }) : null),
-      yoursCell, cell(theirs),
-      el('td', {}, el('span', { className: `how ${how === SAME ? 'same' : how === OURS ? 'ours' : 'none'}`, textContent: how }))));
+  function factsTable(fields, hostId) {
+    const table = el('table', { className: 'facts' });
+    table.append(el('thead', {}, el('tr', {}, ...['Field', 'Your browser', baseline.label, 'How'].map((t) => el('th', { scope: 'col', textContent: t })))));
+    const tbody = el('tbody');
+    let differing = 0;
+    for (const [path, label, how, note] of fields) {
+      const yours = get(client, path);
+      const theirs = get(reference, path);
+      // A field the baseline never measured (an older capture, or a check of another engine) isn't a difference.
+      const differs = how !== NONE && theirs !== undefined && JSON.stringify(yours) !== JSON.stringify(theirs);
+      const full = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v, null, 1) : null);
+      const cell = (v) => {
+        const pretty = full(v);
+        if (pretty && pretty.length > 60) return el('td', {}, el('details', {}, el('summary', { textContent: brief(v) }), el('pre', { textContent: pretty })));
+        return el('td', { textContent: brief(v) });
+      };
+      const yoursCell = cell(yours);
+      if (differs) { yoursCell.classList.add('differs'); differing++; }
+      tbody.append(el('tr', { className: differs ? 'diff' : '' },
+        el('th', { scope: 'row' }, el('span', { textContent: label }), el('code', { textContent: path }), note ? el('small', { textContent: note }) : null),
+        yoursCell, cell(theirs),
+        el('td', {}, el('span', { className: `how ${how === SAME ? 'same' : how === OURS ? 'ours' : 'none'}`, textContent: how }))));
+    }
+    table.append(tbody);
+    const only = el('input', { type: 'checkbox', checked: differing > 0 });
+    const filter = () => table.classList.toggle('only-diff', only.checked);
+    only.onchange = filter;
+    filter();
+    document.getElementById(hostId).append(
+      el('p', { className: 'compare-summary' }, el('strong', { textContent: `${differing} of ${fields.length} fields differ from ${baseline.label}.` }),
+        ' ', el('label', { className: 'check' }, only, ' Show only those')),
+      el('div', { className: 'scroll' }, table));
   }
-  table.append(tbody);
-  const only = el('input', { type: 'checkbox', checked: differing > 0 });
-  const filter = () => table.classList.toggle('only-diff', only.checked);
-  only.onchange = filter;
-  filter();
-  document.getElementById('facts-body').append(
-    el('p', { className: 'compare-summary' }, el('strong', { textContent: `${differing} of ${FIELDS.length} fields differ from ${baseline.label}.` }),
-      ' ', el('label', { className: 'check' }, only, ' Show only those')),
-    el('div', { className: 'scroll' }, table));
+  factsTable(FIELDS, 'facts-body');
+  factsTable(VENDOR_FIELDS, 'vendors-body');
 
   const kv = (rows) => el('dl', { className: 'kv' }, ...rows.filter(([, v]) => v !== undefined && v !== null && v !== '').flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', {}, el('code', { textContent: String(v) }))]));
   const detail = (t, v) => el('details', {}, el('summary', { textContent: t }), el('pre', { textContent: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }));
@@ -439,8 +446,8 @@
     const b = client.before_click;
     const pairs = b ? [
       ['Focus on this page', b.focus, client.after_click?.focus],
-      ['epsilonscan.to', b.epsilon, client.epsilon],
-      ['BotRefund', b.botrefund, client.botrefund],
+      ['epsilonscan.to', b.vendors?.epsilon, client.vendors?.epsilon],
+      ['BotRefund', b.vendors?.botrefund, client.vendors?.botrefund],
       ['Chrome checks (this page, at load and after)', client.chrome?.top, client.after_click?.chrome_top],
     ] : [];
     const rows = [];

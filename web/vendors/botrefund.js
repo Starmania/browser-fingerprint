@@ -5,7 +5,7 @@
 // the IP and geo lookups, the ad-pixel guard, the WASM scoring that turns these into a verdict, and
 // anything kept across visits. Each section returns what it measured plus `flags`: the names of the
 // checks that fire, in the product's own words where it has them. Results go to the session's
-// "botrefund" section.
+// "vendors.botrefund" section.
 
 // To refresh it, pull https://cdn.seatext.com/botrefund.js, https://cdn.seatext.com/st-probes.js, and https://cdn.seatext.com/st-vcore.js
 // Links came from https://botrefund.botrefund.com/documentation

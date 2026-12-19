@@ -3,7 +3,7 @@
 // what serves only its own protocol is left out: its image decryption, the signing of the report,
 // the endpoints, the seeds it sends from the server and the flags it reads from <meta> tags.
 // Where the site verifies a seeded computation on its server, these checks use fixed inputs and
-// compare with the value the arithmetic gives. Results go to the session's "epsilon" section.
+// compare with the value the arithmetic gives. Results go to the session's "vendors.epsilon" section.
 (() => {
   const NATIVE = /\{\s*\[native code\]\s*\}\s*$/;
   const NAMED = /^function\s+([\w$]+)\s*\(/;

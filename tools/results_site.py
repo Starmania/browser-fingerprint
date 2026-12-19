@@ -82,7 +82,7 @@ def run_data(run):
         path = os.path.join(run, f"{r['name']}-session.json")
         s = json.load(open(path))
         claim, bad = cm.identity(s)
-        b = s["client"].get("botrefund") or {}
+        b = cm.vendor(s, "botrefund") or {}
         v = b.get("votes") or {}
         clients.append({
             **r, "rank": i, "claim": claim, "identity": bad, "nav": navigation(s),

@@ -229,10 +229,17 @@ def chrome_tells(s, base):
     return out
 
 
+def vendor(s, name):
+    """A vendor replica's output (web/vendors/): client.vendors.<name>, or client.<name> in sessions
+    saved before 2026-12-19."""
+    c = s["client"]
+    return (c.get("vendors") or {}).get(name, c.get(name))
+
+
 def epsilon_tells(s):
     """What epsilonscan.to's checks (web/epsilon.js) flag in a session, in words. None when the
     session predates them."""
-    e = s["client"].get("epsilon")
+    e = vendor(s, "epsilon")
     if not isinstance(e, dict):
         return None
     out = []
@@ -276,7 +283,7 @@ def epsilon_tells(s):
 def botrefund_tells(s):
     """What Seatext BotRefund's checks (web/botrefund.js) flag in a session, with how its WASM verdict
     module would weigh them. None when the session predates them."""
-    b = s["client"].get("botrefund")
+    b = vendor(s, "botrefund")
     if not isinstance(b, dict):
         return None
     v = b.get("votes") or {}

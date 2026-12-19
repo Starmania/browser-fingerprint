@@ -53,7 +53,8 @@ for (const [name, type] of Object.entries(browsers)) {
   // The engine gate (web/engine.js): every engine runs the shared checks, only Chromium the Chrome ones.
   const engine = { chromium: 'chromium', firefox: 'gecko', webkit: 'webkit' }[name];
   check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
-  for (const section of ['partition', 'epsilon', 'botrefund']) check(c[section] != null && typeof c[section] === 'object', `all engines: ${section}`);
+  check(typeof c.partition === 'object' && c.partition != null, 'all engines: partition');
+  for (const v of ['epsilon', 'botrefund']) check(typeof c.vendors?.[v] === 'object' && c.vendors[v] != null, `all engines: vendors.${v}`);
   for (const ctx of ['top', 'frame']) {
     const ch = c.chrome?.[ctx];
     check(engine === 'chromium' ? ch?.permissions != null && !ch.skipped : ch?.skipped === 'not chromium', `chrome checks (${ctx}) ${engine === 'chromium' ? 'ran' : 'skipped'}: ${JSON.stringify(ch)?.slice(0, 80)}`);
@@ -75,7 +76,7 @@ for (const [name, type] of Object.entries(browsers)) {
   check(typeof rt?.navigation?.load_ms === 'number' && typeof rt?.request_lead_ms === 'number', `resource_timing load_ms ${rt?.navigation?.load_ms}, request_lead_ms ${rt?.request_lead_ms}`);
   check(c.click?.mode === 'auto', `?auto run records no click: ${JSON.stringify(c.click)}`);
   // The checks a click can change run before it and again after (web/run.js).
-  check(typeof c.before_click?.epsilon === 'object' && typeof c.before_click?.botrefund === 'object' && typeof c.before_click?.focus?.has_focus === 'boolean'
+  check(typeof c.before_click?.vendors?.epsilon === 'object' && typeof c.before_click?.vendors?.botrefund === 'object' && typeof c.before_click?.focus?.has_focus === 'boolean'
     && typeof c.before_click?.frame_focus?.has_focus === 'boolean', `before-click checks stored: ${Object.keys(c.before_click || {})}`);
   check(typeof c.after_click?.focus?.has_focus === 'boolean' && c.after_click?.chrome_top != null, `after-click checks stored: ${Object.keys(c.after_click || {})}`);
   check(await p.locator('#click-diff').isVisible(), 'report shows the before and after section');
