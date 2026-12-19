@@ -137,9 +137,6 @@ orchestrator's POST returns, and its clock starts when the orchestrator starts.
 **Not available.**
 - `browser.challenge_page` depends on Cloudflare's challenge page stylesheet, so it is null.
 - Positions 4 to 6 of `shadow_root` are undocumented in cfsolve, so they are null.
-- `reference/chrome-158-android.json` predates `challenge_page_timeline`,
-  `resource_timing.navigation.load_ms` and `resource_timing.request_lead_ms`; those are null there
-  until it is captured again, and its `navigation` phases were measured on the top-level page.
 
 The `/api/profile` output has the profile's layout, but it isn't a tested cfsolve profile. cfsolve
 isn't used or needed here, no Cloudflare code runs, and nothing contacts Cloudflare. The `answers`
