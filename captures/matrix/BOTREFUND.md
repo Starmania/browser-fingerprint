@@ -1,7 +1,7 @@
 # One bot-detection product's checks, and how it weighs them, December 2026
 
-`web/botrefund.js` reproduces the browser checks of Seatext's BotRefund (see the README's "One
-bot-detection product's checks"). They come from `https://cdn.seatext.com/botrefund.js` and the
+`web/vendors/botrefund.js` reproduces the browser checks of Seatext's BotRefund (see the README's
+"Seatext BotRefund", under "Other sites' and products' checks"). They come from `https://cdn.seatext.com/botrefund.js` and the
 scripts it loads, fetched on 2026-12-17:
 
 | Script | What it does |
@@ -85,43 +85,32 @@ under 28 000 steps/ms adds 30. On Android, 145 000 steps/ms or more is a desktop
 Android UA, such as an emulator on x86. A slice ratio (max ÷ median) of 4.5 or more, with a max
 slice of 18 ms or more, means a VM's stolen CPU time.
 
-`web/botrefund.js` scores its own findings with these weights in the `votes` part. Network votes are
+`web/vendors/botrefund.js` scores its own findings with these weights in the `votes` part. Network votes are
 left out, because they're scored on the product's servers. Votes from checks the reproduction
 doesn't run are left out too: the LLM dwell pattern, phone-farm touch data, keystroke cadence and
 the CPU timing. So `votes` shows what the page side alone would contribute.
 
-## The matrix, 2026-12-17 (`2026-12-17-laptop-xvfb-botrefund`)
+## The runs of 2026-12-20
 
-All 63 clients under Xvfb with Openbox, on this laptop; 51 sent results. The failures are the usual
-seven (jsdom and happy-dom never send, puppeteer-real-browser can't run under Bun), Camoufox
-skipped on purpose (all three targets), undetected-chromedriver crashing as in every run, and
-Mullvad Browser, which couldn't resolve `localhost`: its DNS-over-HTTPS resolver, `dns.mullvad.net`,
-didn't answer from this network that day. chromium and vivaldi first failed with "No usable sandbox"
-and were rerun after the AppArmor profile was fixed (see `tools/automation/apparmor-fp-matrix`).
-The runs are automatic, so nobody clicks or moves a pointer, and the interaction checks have
-nothing to see.
+Automated Chromium clients BotRefund would rule BOT (direct automation):
 
-| Outcome on the page side | Clients |
-| --- | --- |
-| Direct automation, BOT (tamper 95 to 100) | Every Playwright, Puppeteer and Selenium client that leaves `navigator.webdriver` true (including the Firefox and WebKit ones); `chrome --headless` alone, from `HeadlessChrome` in its UA; seleniumbase UC, from ChromeDriver's `cdc_` key, although it hides `webdriver` |
-| Execution tamper without direct automation (90) | Chrome for Testing and Playwright's Chromium, run by hand, from the brand list alone; Lightpanda, from its native-function lies |
-| Tamper 98 | Tor Browser: its canvas randomisation fails the gradient and readback checks |
-| Nothing that counts | Chrome, Chrome Beta, Edge, Opera, Vivaldi, Brave and the Firefoxes run by hand, and every stealth driver: patchright and rebrowser on Chrome, puppeteer-extra-stealth, nodriver, zendriver, pydoll, DrissionPage, botasaurus, selenium-driverless, undetected-geckodriver |
+| Run | BOT | Tamper axis 0 |
+|---|---|---|
+| `2026-12-20-laptop-sway` | 14 of 24 | 10 |
+| `2026-12-20-remote-sway` | 17 of 27 | 10 |
+| `2026-12-20-remote-vm-sway` | 17 of 27 | 10 |
+| `2026-12-20-remote-docker-generic` | 3 of 10 | 7 |
 
-So on the page side, BotRefund catches what leaves `webdriver`, `cdc_`, `HeadlessChrome` or a Chrome
-for Testing build behind. It misses every driver that hides those, unless its pointer and keyboard
-checks see the driver interact. The weak votes fire on clients run by hand too. Accessibility-tree
-latency is 4.5 to 6x on plain Chrome, Vivaldi and Firefox under Xvfb, but it counts at most 35. A
-software GPU (llvmpipe, SwiftShader) is 20. "0 speech voices" is measured but not voted on.
+No client lands between: a client is either ruled BOT or scores 0 on the tamper axis. The ten at 0
+are the same everywhere: botasaurus, pydoll, DrissionPage, nodriver, zendriver, selenium-driverless,
+patchright, rebrowser-puppeteer, rebrowser-playwright and puppeteer-extra-stealth. Brotector and
+epsilonscan.to catch some of those (see `README.md`), BotRefund none.
 
-## First runs, 2026-12-17 (laptop, Chrome 158 and Playwright's Chromium 156)
+Of the browsers launched with no driver, Chrome for Testing and the unbranded Chromium reach a tamper
+axis of 90 (the Chrome for Testing brand vote), and headless Chrome 95 (HeadlessChrome in the user
+agent). Plain Chrome, the baselines and every other branded browser have no vote.
 
-| Client | Flags | Tamper axis | Direct automation |
-| --- | --- | --- | --- |
-| Chrome 158 under Xvfb with Openbox, no automation (`--no-sandbox`, infobar closed by hand) | none | 0 | no |
-| Chrome 158 headed under Xvfb, driven by Playwright | webdriver, fresh-frame webdriver, FlareSolverr UA strip, 0 voices | 95 | yes |
-| Chrome 158 `--headless=new`, Playwright | the above, plus `HeadlessChrome`, SwiftShader, no browser chrome | 95 | yes |
-| Playwright's Chromium headless shell | the above, plus the Chrome for Testing brand list and no `window.chrome` | 100 | yes |
-
-The full matrix has not been run with these checks yet. `tools/chromium_matrix.py` shows them in its
-"Product checks (BotRefund)" column once it has.
+BotRefund's pointer checks listen on the top page, so they see the pointer cross it on its way to
+the widget but not the click inside the cross-site frame, where a real challenge widget would be
+too. A driver's 1 to 16 ms click and its dead-centre position therefore don't reach its
+`interaction` votes; the session's `click` section records them.

@@ -212,7 +212,8 @@ two tables:
   plain Chrome in the same run, then the page measurements that differ, with window size left out.
   Runs with no plain Chrome are compared with the baseline for their platform.
 
-`captures/matrix/CHROMIUM.md` sums up what the tables show.
+`captures/matrix/README.md` sums up what the runs show, and `captures/matrix/RANKING.md` ranks the
+clients of the laptop run.
 
 `tools/session2profile.py` turns a saved session into a baseline profile. It replaces the report id
 and test hosts, so the profile can be published.
