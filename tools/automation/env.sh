@@ -22,7 +22,8 @@ export FIREFOX_DEB_BIN=$S/firefox-deb/root/usr/lib/firefox/firefox
 # Ubuntu ships Firefox as a snap; /snap/bin/firefox is its launcher.
 export FIREFOX_DISTRO_BIN=$(first /usr/lib/firefox/firefox /snap/bin/firefox)
 # Camoufox 159 renamed its binary camoucat-bin.
-export CAMOUFOX_BIN=$(first "$HOME"/.cache/camoufox/browsers/official/*/camoufox-bin "$HOME"/.cache/camoufox/browsers/official/*/camoucat-bin)
+# Camoufox is now Camoucat: its library fetches into ~/.cache/camoucat, older ones into ~/.cache/camoufox.
+export CAMOUFOX_BIN=$(first "$HOME"/.cache/camoucat/browsers/official/*/camoucat-bin "$HOME"/.cache/camoufox/browsers/official/*/camoucat-bin "$HOME"/.cache/camoufox/browsers/official/*/camoufox-bin)
 export MULLVAD_BIN=$S/mullvad-browser/browser/Browser/mullvadbrowser
 export TOR_BIN=$S/tor-browser/browser/Browser/firefox
 export LIGHTPANDA_BIN=$S/bin/lightpanda

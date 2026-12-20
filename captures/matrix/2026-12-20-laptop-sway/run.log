@@ -1,0 +1,63 @@
+OK   chrome dde6bbd519c5e43b8d05aa46c79e022f
+OK   chrome-beta a50427167801619ad76504d45f9df51e
+OK   cft b58a454c71b2c4b964729e9700d2b374
+OK   chromium 5712da9b1351cc488abb646503dcc265
+OK   edge a8828deaf8b059e95230f01c125fbea0
+OK   brave 19788ddafb53873415f22e9042c5f029
+OK   vivaldi 16669929f2c60f8fc776389d23a7c8a0
+OK   opera ee48f1f9bb6a9640d92dd2085c89060d
+OK   firefox ae62f024d0e851f91a7d3b56211000d1
+OK   firefox-deb d06169df00c569f7e02194bc85597e01
+OK   firefox-distro 03b082689680ab266a97c762e5e4eb6e
+OK   pw-firefox ac6847f6835bcbd25bd4ec4bbf2e8cb8
+OK   camoufox 0ce8057f972235f8d2bd4001bb74f92c
+OK   mullvad 67fc71fa38ef9523c5bd6f8e71032dc3
+OK   tor c22362403487ed664bda962d72782730
+OK   chrome-headless 4c2dd4916d63fc82e9f2c82355ac38f4
+OK   firefox-headless fd7bd5c5ffdb718824a443707b642264
+OK   bun-pw-chromium-headless-shell c5c2033e408a42b00766ee2afbed41c9 click=position
+OK   bun-pw-chromium-new-headless 5f8b8f92070a6dfd611c23d8aa123362 click=position
+FAIL bun-pw-chromium-headed: timed out before sending: click: position 
+OK   bun-pw-chrome-headless abe043e4e6e0eb679b7e14e39cde9f95 click=position
+OK   bun-pw-chrome-headed 3d8d68b4ea05349bd9fe265e5871a87c click=position
+FAIL bun-pw-edge-headed: timed out before sending: click: position 
+OK   bun-pw-firefox-headless d3d10ce7f37476db0b6d5863ae7a8919 click=position
+OK   bun-pw-firefox-headed 259e1ba8cd78a28c635c44b838d3c89c click=position
+OK   bun-pw-webkit-headless 92a9efb3df1e4be1acd89c8b68e8667a click=position
+FAIL bun-pw-webkit-headed: timed out before sending:  
+OK   bun-patchright-chromium-headless 5a4c5523a2c1c7c6a331bc333c75bfb0 click=locator
+OK   bun-patchright-chrome-headed cf46238a3df5677ad7ef7db8b0c16064 click=locator
+OK   bun-rebrowser-pw-chrome-headed 7595b3df7d8c60495a7c7ebae03df17e click=position
+OK   bun-puppeteer-cft-headless 9845a61a6fea5e5e4c3806a13a458db3 click=position
+OK   bun-puppeteer-cft-shell 8a538ae17a1a667b1741bca43fdf49a3 click=position
+OK   bun-puppeteer-chrome-headed 81c068627ed2cabeafabc2fc270130e6 click=position
+OK   bun-puppeteer-firefox-headless 9dd96cc074aaf8bb2188c17e47e2660d click=position
+OK   bun-puppeteer-firefox-headed f24695ba5bfe115ae106c88afb936a40 click=position
+OK   bun-puppeteer-stealth-chrome-headed 26631fe930c94bf5e21fe16b94dab6f8 click=position
+OK   bun-rebrowser-puppeteer-chrome-headed d5458816ae420926696c5a742d632484 click=position
+FAIL bun-puppeteer-real-browser-headed: exited with -6 before sending: panic(main thread): unsupported uv function: uv_gettimeofday | Crashed while loading native module: /home/romain/dev/browser-fingerprint/.automation/matrix/pup-undetected/node_modules/sleep/build/Release/node_sleep.node |  https://bun.report/1.4.4/la138afee6ghkIqgggCwj 
+OK   bun-undetected-browser-headed 7c9089859b0589fbf68400eaae951b48 click=position
+OK   bun-lightpanda-puppeteer 5b804936bbd305a814e49cd91ed5b33d
+OK   node-puppeteer-real-browser-headed aa537531801fc5ae18db6a01cf718ad7 click=position
+FAIL bun-jsdom: exited with 1 before sending:       at fromURL (/home/romain/dev/browser-fingerprint/.automation/matrix/pup/node_modules/jsdom/lib/api.js:129:28) |       at <anonymous> (/home/romain/dev/browser-fingerprint/tools/automation/drive.mjs:151:17) | Bun v1.4.4 (Linux x64) 
+FAIL node-jsdom: timed out before sending:     at #withInsertionPoint (/home/romain/dev/browser-fingerprint/.automation/matrix/pup/node_modules/jsdom/lib/jsdom/browser/parser/html.js:374:16) |     at execute (/home/romain/dev/browser-fingerprint/.automation/matrix/pup/node_modules/jsdom/lib/jsdom/browser/parser/html 
+FAIL deno-jsdom: timed out before sending:     at execute (file:///home/romain/dev/browser-fingerprint/.automation/matrix/pup/node_modules/jsdom/lib/jsdom/living/nodes/HTMLScriptElement-impl.js:214:71) |     at HTMLDocumentParser.#withInsertionPoint (file:///home/romain/dev/browser-fingerprint/.automation/matrix/pup 
+FAIL bun-happy-dom: timed out before sending:  
+FAIL node-happy-dom: timed out before sending:  
+FAIL deno-happy-dom: timed out before sending:  
+OK   py-selenium-chrome-headless b15cea717bcd76542522a9f813291d82 click=shadow_root
+OK   py-selenium-chrome-headed 19a71ca54cfeb44df925bf8f0bf13d08 click=shadow_root
+OK   py-selenium-firefox-headless f6fb2516aa1cad7068d878d8a0a52791 click=shadow_root
+OK   py-selenium-firefox-headed 8fb345cd199571db7aa84f962c891752 click=shadow_root
+OK   py-nodriver-headed d83718ce0006d57f7399b26eb8085647 click=position
+OK   py-zendriver-headed 56e300036e9a6706bb9260a84d882108 click=position
+OK   py-seleniumbase-uc-headed df32275b71ec748a8517490cd3aead39 click=shadow_root
+OK   py-camoufox-headless 90912bf6497d58b9b4472a57107bb0ae click=position
+OK   py-camoufox-headed ee32606b691ae27075bb326c3dd52f76 click=position
+OK   py-pydoll-headed bba0ebdafd924d75ba39cd77e737e5e4
+OK   py-drissionpage-headed bc7b6d2ec9c6d66b25954ba9cd7fd127
+OK   py-botasaurus-headed 12e07ccc72d5552d1aa81a9efec2dc79
+FAIL pyu-undetected-chromedriver-headed: exited with 1 before sending: #16 0x5a6c11c2b53e <unknown> | #17 0x72b56c2a3eda <unknown> | #18 0x72b56c33770c <unknown> 
+OK   pyu-undetected-playwright-headed c5e21cbe02c9e77ef3ecbdb0d69d33dc click=position
+OK   pyu-undetected-geckodriver-headed 859e68bfd690b60c567ea566de7fb18b click=shadow_root
+OK   pyu-selenium-driverless-headed 6c6d4f27a90f00c14ba822abf8e80f31
