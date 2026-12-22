@@ -98,7 +98,7 @@
     return out;
   }
 
-  const LAYERS = [['tls', 'TLS'], ['http2', 'HTTP/2'], ['tcp', 'TCP'], ['headers', 'Headers'], ['page', 'JavaScript']];
+  const LAYERS = [['tls', 'TLS'], ['http2', 'HTTP/2'], ['tcp', 'TCP'], ['headers', 'Headers'], ['webrtc', 'WebRTC'], ['page', 'JavaScript']];
   // What rows that aren't highlighted are about, in the order they are shown: a title, and which reasons
   // or fields belong to it. The first match wins.
   const TOPICS = [
@@ -150,7 +150,7 @@
   const WHERE = { top: 'page', frame: 'frame', both: 'page and frame' };
   function rowName(row) {
     if (row.header) return row.header;
-    const path = row.id.replace(/^(tls|http2|tcp|headers|page)\.?/, '').replace(/^(probes|chrome\.(top|frame)|identity)\./, '');
+    const path = row.id.replace(/^(tls|http2|tcp|headers|webrtc|page)\.?/, '').replace(/^(probes|chrome\.(top|frame)|identity)\./, '');
     const label = LABELS[row.id.replace(/^page\./, '')];
     if (label) return label;
     // Header names keep their dashes and request kinds lose their underscores.

@@ -87,12 +87,17 @@ can read it, IP address included. `-stun` asks a STUN server for the address Web
 it is the one the page sees, as when a VPN covers only one. It is off by default, because the STUN server then sees
 visitors' addresses; the site doesn't store what it answers.
 
+`-webrtc fp.example:3479` records how browsers open WebRTC. It needs that UDP port open to the internet, past any proxy.
+The server answers only checks signed for a live visit, and never completes a connection. If the port is blocked, the
+visit goes on without it.
+
 ## How it captures
 
 - **TLS**: the handshake's raw bytes, kept while `crypto/tls` reads them. Session tickets are off, because a
   resumed connection has another JA4.
 - **HTTP/2 and HTTP/1.1**: a copy of the decrypted bytes, read before Go's server drops the header order.
 - **TCP**: the SYN, through `TCP_SAVE_SYN`. Linux only, no root needed.
+- **WebRTC**: the server poses as the other end until the browser has sent its STUN checks and DTLS ClientHello.
 - **Requests**: each kind is made by the browser's own mechanism, such as a script tag, a worker or a form.
 
 ## Tests

@@ -22,6 +22,9 @@ away, the nearest first, labelled as such. Failing that, there is none, and the 
 in this order: the same channel (stable when the visit doesn't show it), not Playwright's build, fewer
 `partial` sections, the newest.
 
+WebRTC is compared from what the server saw (`session.webrtc`: STUN attributes and the DTLS hello) and from the codecs
+and offer the page read. A visit whose network blocks the port has no `webrtc`, which is not a difference.
+
 ## Comparison API
 
 `web/compare.js`, a classic script setting `self.fpCompare`, as `web/headers.js` does:

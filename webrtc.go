@@ -184,7 +184,7 @@ func (w *WebRTC) check(b []byte, from netip.AddrPort, now time.Time) []byte {
 	}
 	p.seen = now
 	w.mu.Unlock()
-	session.setSTUN(attrs)
+	session.setSTUN(attrs, from.Addr())
 	return stunSuccess(b[4:20], from, w.password(session.ID))
 }
 
@@ -295,8 +295,35 @@ var stunNames = map[uint16]string{
 	0xc057: "GOOG-NETWORK-INFO", 0xc058: "GOOG-LAST-ICE-CHECK-RECEIVED", 0xc059: "GOOG-MISC-INFO", 0xc060: "GOOG-MESSAGE-INTEGRITY-32",
 }
 
+// sameVisitor compares the address a page's request came from with WebRTC's: "same", "different" or
+// "other family". Empty when either isn't public, as behind a tunnel or Docker's IPv6 proxy. An IPv6
+// device has many addresses, so only the network half counts.
+func sameVisitor(page string, rtc netip.Addr) string {
+	p, err := netip.ParseAddrPort(page)
+	if err != nil {
+		return ""
+	}
+	a, b := p.Addr().Unmap().WithZone(""), rtc.Unmap().WithZone("")
+	for _, x := range []netip.Addr{a, b} {
+		if !x.IsGlobalUnicast() || x.IsPrivate() {
+			return ""
+		}
+	}
+	if a.Is4() != b.Is4() {
+		return "other family"
+	}
+	bits := 32
+	if a.Is6() {
+		bits = 64
+	}
+	if netip.PrefixFrom(a, bits).Masked().Contains(b) {
+		return "same"
+	}
+	return "different"
+}
+
 // setSTUN keeps the attributes of the visit's first check, in order.
-func (v *Session) setSTUN(attrs []stunAttr) {
+func (v *Session) setSTUN(attrs []stunAttr, from netip.Addr) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if v.webrtc["stun"] != nil {
@@ -320,6 +347,11 @@ func (v *Session) setSTUN(attrs []stunAttr) {
 		v.webrtc = map[string]any{}
 	}
 	v.webrtc["stun"] = out
+	if page, ok := v.base["ip"].(string); ok {
+		if same := sameVisitor(page, from); same != "" {
+			v.webrtc["address"] = same
+		}
+	}
 }
 
 func (v *Session) setDTLS(h *ClientHello) {

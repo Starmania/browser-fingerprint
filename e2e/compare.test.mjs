@@ -352,6 +352,18 @@ group('headers', () => {
     expect(['different', 'same', 'other family', null].map(ids)).toEqual([['webrtc.address'], [], [], []]);
   });
 
+  test('WebRTC: two visits agree, engines differ, and an unreached port is not a difference', () => {
+    const rtc = readJson(`${ROOT}e2e/fixtures/webrtc.json`);
+    const visit = (name, codecs) => changed((s) => { s.webrtc = rtc[name]; if (codecs) s.client.second.facts.media.preparation.receiver.calls[1].value.codecs.push(...codecs); });
+    const ids = (a, b) => compare(a, b).rows.filter((x) => x.layer === 'webrtc' && x.status === 'differs').map((x) => x.id);
+    expect(ids(visit('chromium'), visit('chromium-again'))).toEqual([]);
+    expect(ids(visit('chromium'), visit('firefox'))).toEqual(expect.arrayContaining(['webrtc.stun.attributes', 'webrtc.dtls.ja4', 'webrtc.dtls.ciphers']));
+    expect(ids(visit('chromium'), visit('webkit'))).toContain('webrtc.dtls.extension.signature_algorithms');
+    expect(ids(visit('chromium'), laptop)).toEqual([]);
+    expect(ids(visit('chromium', [{ mimeType: 'video/H265', clockRate: 90000 }]), visit('chromium'))).toEqual([]);
+    expect(ids(visit('chromium', [{ mimeType: 'video/NEW', clockRate: 90000 }]), visit('chromium'))).toEqual(['webrtc.codecs.video']);
+  });
+
   test('a Mac user agent without the touch measurement may be an iPad', () => {
     const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
     const os = (client) => describe({ user_agent: ua, requests: {}, client }).os.name;

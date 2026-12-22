@@ -1,0 +1,413 @@
+{
+ "chromium": {
+  "dtls": {
+   "ciphers": [
+    "TLS_AES_128_GCM_SHA256",
+    "TLS_AES_256_GCM_SHA384",
+    "TLS_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA"
+   ],
+   "extensions": [
+    {
+     "name": "key_share (51)",
+     "shared_keys": [
+      {
+       "X25519MLKEM768 (4588)": "4d8a8e47b7c194b6"
+      },
+      {
+       "X25519 (29)": "24692befafc35e71"
+      }
+     ]
+    },
+    {
+     "name": "supported_versions (43)",
+     "versions": [
+      "DTLS 1.3",
+      "DTLS 1.2"
+     ]
+    },
+    {
+     "extended_master_secret_data": "",
+     "master_secret_data": "",
+     "name": "extended_master_secret (23)"
+    },
+    {
+     "name": "supported_groups (10)",
+     "supported_groups": [
+      "X25519MLKEM768 (4588)",
+      "X25519 (29)",
+      "P-256 (23)",
+      "P-384 (24)"
+     ]
+    },
+    {
+     "data": "000600010008000700",
+     "name": "unknown (14)"
+    },
+    {
+     "data": "00",
+     "name": "extensionRenegotiationInfo (boringssl) (65281)"
+    },
+    {
+     "elliptic_curves_point_formats": [
+      "0x00"
+     ],
+     "name": "ec_point_formats (11)"
+    },
+    {
+     "name": "signature_algorithms (13)",
+     "signature_algorithms": [
+      "mldsa44",
+      "mldsa65",
+      "mldsa87",
+      "ecdsa_secp256r1_sha256",
+      "rsa_pss_rsae_sha256",
+      "rsa_pkcs1_sha256",
+      "ecdsa_secp384r1_sha384",
+      "rsa_pss_rsae_sha384",
+      "rsa_pkcs1_sha384",
+      "rsa_pss_rsae_sha512",
+      "rsa_pkcs1_sha512"
+     ]
+    },
+    {
+     "PSK_Key_Exchange_Mode": "PSK with (EC)DHE key establishment (psk_dhe_ke) (1)",
+     "name": "psk_key_exchange_modes (45)"
+    }
+   ],
+   "hello_version": "DTLS 1.2",
+   "ja4": "dd3i140900_fa23b50283d1_5b7924170461",
+   "ja4_r": "dd3i140900_002f,0035,009c,1301,1302,1303,c009,c00a,c013,c014,c02b,c02f,cca8,cca9_000a,000b,000d,000e,0017,002b,002d,0033,ff01_0904,0905,0906,0403,0804,0401,0503,0805,0501,0806,0601",
+   "record_version": "DTLS 1.0"
+  },
+  "stun": {
+   "attributes": [
+    "USERNAME",
+    "GOOG-NETWORK-INFO",
+    "ICE-CONTROLLING",
+    "PRIORITY",
+    "MESSAGE-INTEGRITY",
+    "FINGERPRINT"
+   ],
+   "ufrag_length": 4
+  }
+ },
+ "firefox": {
+  "dtls": {
+   "ciphers": [
+    "TLS_AES_128_GCM_SHA256",
+    "TLS_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+   ],
+   "extensions": [
+    {
+     "extended_master_secret_data": "",
+     "master_secret_data": "",
+     "name": "extended_master_secret (23)"
+    },
+    {
+     "data": "00",
+     "name": "extensionRenegotiationInfo (boringssl) (65281)"
+    },
+    {
+     "name": "supported_groups (10)",
+     "supported_groups": [
+      "X25519 (29)",
+      "X25519MLKEM768 (4588)",
+      "P-256 (23)",
+      "P-384 (24)",
+      "ffdhe2048 (256)",
+      "ffdhe3072 (257)"
+     ]
+    },
+    {
+     "elliptic_curves_point_formats": [
+      "0x00"
+     ],
+     "name": "ec_point_formats (11)"
+    },
+    {
+     "name": "application_layer_protocol_negotiation (16)",
+     "protocols": [
+      "webrtc",
+      "c-webrtc"
+     ]
+    },
+    {
+     "name": "key_share (51)",
+     "shared_keys": [
+      {
+       "X25519 (29)": "106fc5a71a99fcbb"
+      }
+     ]
+    },
+    {
+     "name": "supported_versions (43)",
+     "versions": [
+      "DTLS 1.3",
+      "DTLS 1.2",
+      "TLS 1.2"
+     ]
+    },
+    {
+     "name": "signature_algorithms (13)",
+     "signature_algorithms": [
+      "ecdsa_secp256r1_sha256",
+      "ecdsa_secp384r1_sha384",
+      "ecdsa_secp521r1_sha512",
+      "ecdsa_sha1",
+      "rsa_pss_rsae_sha256",
+      "rsa_pss_rsae_sha384",
+      "rsa_pss_rsae_sha512",
+      "rsa_pkcs1_sha256",
+      "rsa_pkcs1_sha384",
+      "rsa_pkcs1_sha512",
+      "rsa_pkcs1_sha1",
+      "0x402",
+      "0x502",
+      "0x602",
+      "0x202"
+     ]
+    },
+    {
+     "data": "4001",
+     "name": "record_size_limit (28)"
+    },
+    {
+     "data": "0008000700080001000200",
+     "name": "unknown (14)"
+    }
+   ],
+   "hello_version": "DTLS 1.2",
+   "ja4": "dd3i0910wc_657c18a2fac0_56eb5143405d",
+   "ja4_r": "d12i0910wc_1301,1303,c009,c013,c014,c02b,c02f,cca8,cca9_000a,000b,000d,000e,0017,001c,002b,0033,ff01_0403,0503,0603,0203,0804,0805,0806,0401,0501,0601,0201,0402,0502,0602,0202",
+   "record_version": "DTLS 1.0"
+  },
+  "stun": {
+   "attributes": [
+    "USERNAME",
+    "PRIORITY",
+    "ICE-CONTROLLING",
+    "MESSAGE-INTEGRITY",
+    "FINGERPRINT"
+   ],
+   "ufrag_length": 8
+  }
+ },
+ "webkit": {
+  "dtls": {
+   "ciphers": [
+    "TLS_AES_128_GCM_SHA256",
+    "TLS_AES_256_GCM_SHA384",
+    "TLS_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA"
+   ],
+   "extensions": [
+    {
+     "extended_master_secret_data": "",
+     "master_secret_data": "",
+     "name": "extended_master_secret (23)"
+    },
+    {
+     "name": "supported_groups (10)",
+     "supported_groups": [
+      "X25519 (29)",
+      "P-256 (23)",
+      "P-384 (24)"
+     ]
+    },
+    {
+     "PSK_Key_Exchange_Mode": "PSK with (EC)DHE key establishment (psk_dhe_ke) (1)",
+     "name": "psk_key_exchange_modes (45)"
+    },
+    {
+     "data": "000600010008000700",
+     "name": "unknown (14)"
+    },
+    {
+     "name": "signature_algorithms (13)",
+     "signature_algorithms": [
+      "ecdsa_secp256r1_sha256",
+      "rsa_pss_rsae_sha256",
+      "rsa_pkcs1_sha256",
+      "ecdsa_secp384r1_sha384",
+      "rsa_pss_rsae_sha384",
+      "rsa_pkcs1_sha384",
+      "rsa_pss_rsae_sha512",
+      "rsa_pkcs1_sha512",
+      "rsa_pkcs1_sha1"
+     ]
+    },
+    {
+     "name": "supported_versions (43)",
+     "versions": [
+      "DTLS 1.3",
+      "DTLS 1.2"
+     ]
+    },
+    {
+     "name": "key_share (51)",
+     "shared_keys": [
+      {
+       "X25519 (29)": "26b9915819fc73b3"
+      }
+     ]
+    },
+    {
+     "elliptic_curves_point_formats": [
+      "0x00"
+     ],
+     "name": "ec_point_formats (11)"
+    },
+    {
+     "data": "00",
+     "name": "extensionRenegotiationInfo (boringssl) (65281)"
+    }
+   ],
+   "hello_version": "DTLS 1.2",
+   "ja4": "dd3i140900_fa23b50283d1_01b4b87481e4",
+   "ja4_r": "dd3i140900_002f,0035,009c,1301,1302,1303,c009,c00a,c013,c014,c02b,c02f,cca8,cca9_000a,000b,000d,000e,0017,002b,002d,0033,ff01_0403,0804,0401,0503,0805,0501,0806,0601,0201",
+   "record_version": "DTLS 1.0"
+  },
+  "stun": {
+   "attributes": [
+    "USERNAME",
+    "GOOG-NETWORK-INFO",
+    "ICE-CONTROLLING",
+    "PRIORITY",
+    "MESSAGE-INTEGRITY",
+    "FINGERPRINT"
+   ],
+   "ufrag_length": 4
+  }
+ },
+ "chromium-again": {
+  "dtls": {
+   "ciphers": [
+    "TLS_AES_128_GCM_SHA256",
+    "TLS_AES_256_GCM_SHA384",
+    "TLS_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA"
+   ],
+   "extensions": [
+    {
+     "data": "000600010008000700",
+     "name": "unknown (14)"
+    },
+    {
+     "name": "supported_groups (10)",
+     "supported_groups": [
+      "X25519MLKEM768 (4588)",
+      "X25519 (29)",
+      "P-256 (23)",
+      "P-384 (24)"
+     ]
+    },
+    {
+     "PSK_Key_Exchange_Mode": "PSK with (EC)DHE key establishment (psk_dhe_ke) (1)",
+     "name": "psk_key_exchange_modes (45)"
+    },
+    {
+     "name": "supported_versions (43)",
+     "versions": [
+      "DTLS 1.3",
+      "DTLS 1.2"
+     ]
+    },
+    {
+     "name": "key_share (51)",
+     "shared_keys": [
+      {
+       "X25519MLKEM768 (4588)": "cf929b3ff1176e80"
+      },
+      {
+       "X25519 (29)": "e978a175c09af954"
+      }
+     ]
+    },
+    {
+     "data": "00",
+     "name": "extensionRenegotiationInfo (boringssl) (65281)"
+    },
+    {
+     "extended_master_secret_data": "",
+     "master_secret_data": "",
+     "name": "extended_master_secret (23)"
+    },
+    {
+     "name": "signature_algorithms (13)",
+     "signature_algorithms": [
+      "mldsa44",
+      "mldsa65",
+      "mldsa87",
+      "ecdsa_secp256r1_sha256",
+      "rsa_pss_rsae_sha256",
+      "rsa_pkcs1_sha256",
+      "ecdsa_secp384r1_sha384",
+      "rsa_pss_rsae_sha384",
+      "rsa_pkcs1_sha384",
+      "rsa_pss_rsae_sha512",
+      "rsa_pkcs1_sha512"
+     ]
+    },
+    {
+     "elliptic_curves_point_formats": [
+      "0x00"
+     ],
+     "name": "ec_point_formats (11)"
+    }
+   ],
+   "hello_version": "DTLS 1.2",
+   "ja4": "dd3i140900_fa23b50283d1_5b7924170461",
+   "ja4_r": "dd3i140900_002f,0035,009c,1301,1302,1303,c009,c00a,c013,c014,c02b,c02f,cca8,cca9_000a,000b,000d,000e,0017,002b,002d,0033,ff01_0904,0905,0906,0403,0804,0401,0503,0805,0501,0806,0601",
+   "record_version": "DTLS 1.0"
+  },
+  "stun": {
+   "attributes": [
+    "USERNAME",
+    "GOOG-NETWORK-INFO",
+    "ICE-CONTROLLING",
+    "PRIORITY",
+    "MESSAGE-INTEGRITY",
+    "FINGERPRINT"
+   ],
+   "ufrag_length": 4
+  }
+ }
+}

@@ -237,6 +237,10 @@ func (h *ClientHello) JA4() (ja4, raw string) {
 	if vs := h.versions(); len(vs) > 0 {
 		best = 0
 		for _, v := range vs {
+			// Firefox lists TLS 1.2 in its DTLS hello too.
+			if h.Datagram && v>>8 != 0xfe {
+				continue
+			}
 			if !isGrease(v) && (best == 0 || v > best != h.Datagram) {
 				best = v
 			}
@@ -399,7 +403,7 @@ var sigNames = map[uint16]string{
 
 var extNames = map[uint16]string{
 	0: "server_name", 1: "max_fragment_length", 5: "status_request", 10: "supported_groups", 11: "ec_point_formats",
-	13: "signature_algorithms", 16: "application_layer_protocol_negotiation", 17: "status_request_v2",
+	13: "signature_algorithms", 14: "use_srtp", 16: "application_layer_protocol_negotiation", 17: "status_request_v2",
 	18: "signed_certificate_timestamp", 21: "padding", 22: "encrypt_then_mac", 23: "extended_master_secret",
 	27: "compress_certificate", 28: "record_size_limit", 34: "delegated_credentials", 35: "session_ticket",
 	41: "pre_shared_key", 42: "early_data", 43: "supported_versions", 44: "cookie", 45: "psk_key_exchange_modes",

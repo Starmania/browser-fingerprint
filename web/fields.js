@@ -79,6 +79,16 @@
   // A setting in Firefox's preferences page. In Chrome only a flag or a driver changes it.
   const partition = (a, b, ctx) => (ctx.a.engine?.name === 'gecko' ? setting("Firefox's cookie protection setting")(a, b, ctx) : null);
 
+  // H.265 needs hardware or system support. Firefox downloads H.264 as a plugin after its first start.
+  function codecs(a, b, ctx) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return null;
+    const odd = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+    const only = (name) => odd.length > 0 && odd.every((x) => x.startsWith(`video/${name} `));
+    if (only('H265')) return { status: 'device', why: 'only H.265, which the system or the GPU decodes' };
+    if (only('H264') && ctx.kind === 'noise' && ctx.a.engine?.name === 'gecko') return { status: 'device', why: 'only H.264, a plugin Firefox downloads later' };
+    return null;
+  }
+
   // Windows, macOS and iOS browsers give one fixed name, whatever the processor.
   const platform = (a, b, ctx) => (['windows', 'macos', 'ios'].includes(ctx.a.os?.name) && ctx.a.os.name === ctx.b.os?.name
     ? { status: 'differs', why: 'fixed on this system, so another one was set or betrays another system' } : null);
@@ -127,6 +137,13 @@
     ['tcp.option_order', 'browser', "the system's: another one means another system or a proxy"],
     ['tcp.ip_version', 'setup', 'the network'],
     ['tcp.**', 'device', 'the system, its settings and the path decide'],
+
+    // WebRTC
+    ['webrtc.dtls.extension_order', 'noise', 'Chromium shuffles it on each connection', extensionOrder],
+    ['webrtc.dtls.**', 'browser', ''],
+    ['webrtc.stun.**', 'browser', ''],
+    ['webrtc.codecs.*', 'browser', '', codecs],
+    ['webrtc.offer', 'browser', ''],
 
     // Headers: the lists of each request kind are compared in web/compare.js
     ['headers.identity.user-agent', 'browser', '', userAgent],

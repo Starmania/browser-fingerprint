@@ -3,7 +3,7 @@
 (() => {
   // The collector's version, stored as the session's "collector". Raise it when a change here or in
   // the probes changes what a session holds. Sessions without it are version 1.
-  const COLLECTOR = 4;
+  const COLLECTOR = 5;
   const { sid, cross } = document.body.dataset;
   const frameOrigin = `https://${cross}`;
   const status = document.getElementById('status');

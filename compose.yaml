@@ -22,6 +22,8 @@ services:
       - -dataset=/dataset
     ports:
       - "${FP_PUBLISH:-9664}:8443"
+      # WebRTC (FP_WEBRTC=<host>:3479 in .env). It bypasses the TCP proxy: forward this port straight here.
+      - "3479:3479/udp"
     volumes:
       - acme:/data
       # A checkout of browser-dataset. Captures pulled into it show without a restart.

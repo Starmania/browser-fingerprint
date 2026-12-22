@@ -248,6 +248,25 @@
     return out;
   }
 
+  // The DTLS hello and STUN checks the server saw (session.webrtc, collector 5), and the codecs and offer
+  // the page read, which older captures have too.
+  function webrtcFields(session) {
+    const { dtls, stun } = session.webrtc ?? {};
+    const media = session.client?.second?.facts?.media;
+    const out = {};
+    if (stun) out.stun = { attributes: stun.attributes, ufrag_length: stun.ufrag_length, software: stun.software ?? null };
+    if (dtls) {
+      const { record_version, ciphers, extensions, extension_order, grease_extensions, extension } = tlsFields({ tls: { ...dtls, tls_version_record: dtls.record_version } });
+      const shares = dtls.extensions.find((e) => extensionId(e.name) === 51)?.shared_keys;
+      out.dtls = { ja4: dtls.ja4, record_version, hello_version: dtls.hello_version, ciphers, extensions, extension_order, grease_extensions, extension, key_shares: shares?.flatMap(Object.keys).map(ungrease) };
+    }
+    const [audio, video] = (media?.preparation?.receiver?.calls ?? []).map((c) => c.value?.codecs?.map((x) => `${x.mimeType} ${x.clockRate}${x.sdpFmtpLine ? ` ${x.sdpFmtpLine}` : ''}`));
+    if (audio || video) out.codecs = { audio, video };
+    // Without what each connection draws: ids, user name, password, certificate.
+    out.offer = media?.snapshot?.connection?.sdp?.split('\r\n').filter((l) => l && !/^(c=|a=(fingerprint|ice-ufrag|ice-pwd|candidate|end-of-candidates))/.test(l)).map((l) => l.replace(/^(o=\S+).*/, '$1'));
+    return out;
+  }
+
   function http2Fields(session) {
     const out = {};
     const akamai = session.http2?.akamai_fingerprint;
@@ -290,7 +309,7 @@
   function walk(layer, path, a, b, ctx, rows) {
     if (a === undefined && b === undefined) return;
     // An extension only one side sends is in tls.extensions already.
-    if (layer === 'tls' && path[0] === 'extension' && (a === undefined || b === undefined)) return;
+    if ((layer === 'tls' && path[0] === 'extension' || layer === 'webrtc' && path[1] === 'extension') && (a === undefined || b === undefined)) return;
     const id = [layer, ...path].join('.');
     if (id === 'page.probes.empty') return; // an old check that measured nothing
     const push = (status, why) => rows.push({ id, layer, status, a, b, why });
@@ -413,6 +432,7 @@
     walk('http2', [], http2Fields(s), http2Fields(t), ctx, rows);
     walk('tcp', [], tcpFields(s), tcpFields(t), ctx, rows);
     compareAllHeaders(s, t, ctx, rows);
+    walk('webrtc', [], webrtcFields(s), webrtcFields(t), ctx, rows);
     walk('page', [], pageFields(s), pageFields(t), ctx, rows);
     for (const r of rows) counts[r.status]++;
     if (kind === 'none') caveats.push('not comparable: the rows were forced');
@@ -471,7 +491,7 @@
     const gate = c.gate;
     if (gate && gate.agrees === false) add('engine.claim', 'the engine that runs is not the one the user agent claims', { engine: gate.engine, claimed: gate.claimed, marks: gate.marks });
 
-    if (c.second?.facts?.media?.snapshot?.stun?.address === 'different') add('webrtc.address', 'WebRTC reaches the internet from another address than this page: a VPN or proxy may cover only one of them', { address: 'different' });
+    if ([session.webrtc?.address, c.second?.facts?.media?.snapshot?.stun?.address].includes('different')) add('webrtc.address', 'WebRTC reaches the internet from another address than this page: a VPN or proxy may cover only one of them', { address: 'different' });
 
     // Android's WebView names its app on each request, whatever user agent the app gave it.
     const app = headerOf(nav, 'x-requested-with');
