@@ -40,7 +40,7 @@ for repeats. A new capture never replaces an old one.
 - `display`: desktop, phone, virtual (sway, Xvfb), headless.
 - `network`: loopback, tunnel, lan, internet. TCP is comparable only on lan and internet.
 - `launch`: manual or script (started plainly, no driver). Driven browsers don't belong here.
-- `click`: pointer, touch, keyboard, auto, none.
+- `click`: pointer, touch, keyboard, auto (sent without one), none.
 - `partial`: the sections a capture lacks (`tls`, `http2`, `tcpip`, ...), when only an old profile survives.
 
 `dataset/index.json` is generated: a list of `{id, meta}`.
@@ -54,9 +54,14 @@ Both sides need the same `os.name`, `form` and `engine.name`. Then:
 - **difference**: another browser name, same engine major version.
 - **none** for the rest, with the reasons. A null needed for the decision gives none.
 
+Channel `testing` counts as another browser: Chrome for Testing has its own TLS and brands. It relates to
+stable Chrome of the same engine version by difference, never by noise or evolution. A null channel is not
+known to be testing. Between other channels, another channel is only a caveat.
+
 Another channel, full version, OS version or collector is allowed and listed as a caveat.
 
-A visitor's reference is the newest capture related by noise. Failing that, by evolution one major version
+A visitor's reference is the newest capture related by noise, one of the same channel first, then one with
+fewer `partial` sections. Failing that, by evolution one major version
 away, labelled as such. Failing that, there is none, and the report says so.
 
 ## Comparison API
