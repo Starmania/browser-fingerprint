@@ -1,13 +1,13 @@
 {
   "captures": {
-    "chrome158-laptop": {"path": "captures/matrix/2026-12-20-laptop-sway/chrome-session.json", "browser": "chrome", "major": 158, "engine": "chromium", "engine_major": 158, "os": "linux", "form": "desktop"},
-    "chrome158-winfo": {"path": "captures/matrix/2026-12-20-remote-sway/chrome-session.json", "browser": "chrome", "major": 158, "engine": "chromium", "engine_major": 158, "os": "linux", "form": "desktop"},
-    "chrome159-laptop": {"path": "captures/matrix/2026-12-19-laptop-realdisplay-baseline/chrome-session.json", "browser": "chrome", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
-    "chrome159-phone": {"path": "captures/matrix/2026-12-20-phone-android/android-chrome159-session.json", "browser": "chrome", "major": 159, "engine": "chromium", "engine_major": 159, "os": "android", "form": "phone"},
-    "edge159-laptop": {"path": "captures/matrix/2026-12-20-laptop-sway/edge-session.json", "browser": "edge", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
-    "cft159-laptop": {"path": "captures/matrix/2026-12-20-laptop-sway/cft-session.json", "browser": "chrome", "channel": "testing", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
-    "firefox162-laptop": {"path": "captures/matrix/2026-12-20-laptop-sway/firefox-session.json", "browser": "firefox", "major": 162, "engine": "gecko", "engine_major": 162, "os": "linux", "form": "desktop"},
-    "firefox162-phone": {"path": "captures/matrix/2026-12-20-phone-android/android-firefox-session.json", "browser": "firefox", "major": 162, "engine": "gecko", "engine_major": 162, "os": "android", "form": "phone"}
+    "chrome158-laptop": {"path": "e2e/fixtures/2026-12-20-laptop-sway/chrome-session.json", "browser": "chrome", "major": 158, "engine": "chromium", "engine_major": 158, "os": "linux", "form": "desktop"},
+    "chrome158-winfo": {"path": "dataset/captures/chrome-158-linux-20261220-winfo.json", "browser": "chrome", "major": 158, "engine": "chromium", "engine_major": 158, "os": "linux", "form": "desktop"},
+    "chrome159-laptop": {"path": "dataset/captures/chrome-159-linux-20261219-laptop.json", "browser": "chrome", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
+    "chrome159-phone": {"path": "e2e/fixtures/2026-12-20-phone-android/android-chrome159-session.json", "browser": "chrome", "major": 159, "engine": "chromium", "engine_major": 159, "os": "android", "form": "phone"},
+    "edge159-laptop": {"path": "dataset/captures/edge-159-linux-20261220-laptop.json", "browser": "edge", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
+    "cft159-laptop": {"path": "dataset/captures/chrome-159-linux-20261220-laptop.json", "browser": "chrome", "channel": "testing", "major": 159, "engine": "chromium", "engine_major": 159, "os": "linux", "form": "desktop"},
+    "firefox162-laptop": {"path": "e2e/fixtures/2026-12-20-laptop-sway/firefox-session.json", "browser": "firefox", "major": 162, "engine": "gecko", "engine_major": 162, "os": "linux", "form": "desktop"},
+    "firefox162-phone": {"path": "dataset/captures/firefox-162-android-20261220-phone.json", "browser": "firefox", "major": 162, "engine": "gecko", "engine_major": 162, "os": "android", "form": "phone"}
   },
   "relations": [
     {"a": "chrome158-laptop", "b": "chrome158-winfo", "kind": "noise", "differs": 0},

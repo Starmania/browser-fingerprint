@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dataset as D  # noqa: E402
 
-RUNS = os.path.join(os.path.dirname(HERE), "captures", "matrix")
+RUNS = os.path.join(os.path.dirname(HERE), "e2e", "fixtures")
 CHROME = os.path.join(RUNS, "2026-12-20-laptop-sway", "chrome-session.json")
 PHONE = os.path.join(RUNS, "2026-12-20-phone-android", "android-chrome159-session.json")
 VIVALDI = os.path.join(RUNS, "2026-12-20-laptop-sway", "vivaldi-session.json")
