@@ -2,8 +2,8 @@
 // Checks web/fields.js against repeat captures: groups captures by the noise relation, compares every
 // pair of a group, and reports what varied.
 //
-//   stability.mjs [--json] [FILE or DIRECTORY ...]     dataset/captures and
-//                                                      e2e/fixtures without arguments
+//   stability.mjs [--json] [FILE or DIRECTORY ...]     without arguments, FP_DATASET's captures (or those
+//                                                      of testdata/dataset) and e2e/fixtures
 //
 // Everything given must be a genuine browser started without a driver. In a directory of
 // <client>-session.json files, only the clients in PLAIN are read; its subdirectories are too.
@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import { brief, isMain, load, readJson } from './compare.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const EVIDENCE = ['dataset/captures', 'e2e/fixtures'].map((d) => join(ROOT, d));
+const EVIDENCE = [join(process.env.FP_DATASET ?? join(ROOT, 'testdata', 'dataset'), 'captures'), join(ROOT, 'e2e', 'fixtures')];
 
 // The matrix's browsers started as a person would. Its chromium and cft are left out: unbranded
 // builds apply Chromium's field-trial test configuration, which adds a TLS extension.

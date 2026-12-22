@@ -1,6 +1,6 @@
 // Drives the report and the dataset's pages in Chromium, on sessions taken from the dataset.
 //   BASE=https://localhost:8443 [CHROMIUM=/path] bun e2e/interface.mjs [--out dir]
-// Expects a running server, with -captures e2e/fixtures to test saved sessions too. Exits non-zero on any failure.
+// Expects a running server, with -dataset testdata/dataset, and -captures e2e/fixtures to test saved sessions too. Exits non-zero on any failure.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -10,7 +10,7 @@ const out = outAt > 0 ? process.argv[outAt + 1] : null;
 if (out) fs.mkdirSync(out, { recursive: true });
 let failures = 0;
 const check = (ok, what) => { if (!ok) failures++; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); };
-const capture = (id) => JSON.parse(fs.readFileSync(new URL(`../dataset/captures/${id}.json`, import.meta.url)));
+const capture = (id) => JSON.parse(fs.readFileSync(new URL(`../testdata/dataset/captures/${id}.json`, import.meta.url)));
 const replaced = (session, ...pairs) => JSON.parse(pairs.reduce((s, [from, to]) => s.replaceAll(from, to), JSON.stringify(session)));
 
 const VISITS = {
@@ -148,7 +148,7 @@ check(await page.evaluate(() => self.owned === undefined && !document.querySelec
 await open('match');
 await page.fill('#add-machine', 'desk');
 const command = await text('#command');
-check(command === `python3 tools/dataset.py add ${page.url()} --machine desk --display desktop --network loopback --launch manual`, command);
+check(command === `python3 dataset.py add ${page.url()} --machine desk --display desktop --network loopback --launch manual`, command);
 check(await page.locator('#download').getAttribute('download') === 'chrome-158-linux-session.json', 'the download is named after the browser');
 visit = null;
 
@@ -170,10 +170,11 @@ await fits('the dataset');
 await looks('dataset');
 await page.selectOption('#browser', 'edge');
 await page.selectOption('#os', 'linux');
-check(await boxes.count() === 3 && page.url().endsWith('?browser=edge&os=linux'), 'filters, in the address');
+const edges = index.filter((e) => e.meta.browser.name === 'edge' && e.meta.os.name === 'linux').length;
+check(await boxes.count() === edges && page.url().endsWith('?browser=edge&os=linux'), 'filters, in the address');
 await boxes.nth(0).focus();
 await page.keyboard.press('Space');
-await boxes.nth(2).check();
+await boxes.last().check();
 await page.locator('#compare-chosen').click();
 await page.waitForSelector('#compare');
 check(await page.locator('#compare').getAttribute('data-kind') === 'evolution', `two chosen open their comparison: ${page.url().split('/').pop()}`);
@@ -193,7 +194,7 @@ await fits('the evolution');
 await looks('evolution');
 await page.goto(`${BASE}/dataset/browsers?engine=chromium&version=159&os=linux&form=desktop`);
 await page.waitForSelector('.step');
-check(await page.locator('.step').count() >= 4, `browsers: ${(await page.locator('.step h2').allInnerTexts()).join(', ')}`);
+check(await page.locator('.step').count() >= 3, `browsers: ${(await page.locator('.step h2').allInnerTexts()).join(', ')}`);
 await looks('browsers');
 
 // Every link of every page leads somewhere.
@@ -205,7 +206,7 @@ for (const path of ['/dataset', '/dataset/evolution?browser=chrome&os=linux&form
 }
 const broken = [];
 for (const href of links) if ((await context.request.get(href)).status() !== 200) broken.push(href);
-check(broken.length === 0 && links.size > 50, `${links.size} links work ${broken}`);
+check(broken.length === 0 && links.size > index.length, `${links.size} links work ${broken}`);
 const views = [...links].filter((h) => /evolution|browsers/.test(h));
 for (const href of views) {
   await page.goto(href);

@@ -1,4 +1,4 @@
-// Compares two captures of the browsers this site saw, but only what dataset/FORMAT.md lets it compare,
+// Compares two captures of the browsers this site saw, but only what docs/comparison.md lets it compare,
 // and says for each field why a difference matters or doesn't. Needs web/headers.js and web/fields.js.
 //
 // A row's status is "differs" only when web/fields.js gives the field to the browser. Values are shown

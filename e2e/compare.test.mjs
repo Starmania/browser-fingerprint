@@ -1,5 +1,5 @@
 // bun test: the comparison engine in web/compare.js and its table in web/fields.js, on the real
-// sessions of dataset/cases.json, dataset/captures and e2e/fixtures, then on changed copies of them for each rule.
+// sessions of e2e/cases.json, testdata/dataset and e2e/fixtures, then on changed copies of them for each rule.
 import { test, expect, describe as group } from 'bun:test';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -8,13 +8,15 @@ import { load, readJson } from '../tools/compare.mjs';
 import { read, stability } from '../tools/stability.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// A few captures of the browser-dataset repository. FP_DATASET names a whole checkout to test with.
+const DATASET = process.env.FP_DATASET ?? `${ROOT}testdata/dataset`;
 const { fpCompare, fpFields } = load();
 const { describe, relate, pick, compare, selfCheck } = fpCompare;
-const cases = readJson(`${ROOT}dataset/cases.json`);
-const index = readJson(`${ROOT}dataset/index.json`);
+const cases = readJson(`${ROOT}e2e/cases.json`);
+const index = readJson(`${DATASET}/index.json`);
 // A case names a raw session or a capture, which holds one.
 const session = (name) => { const x = readJson(`${ROOT}${cases.captures[name].path}`); return x.meta ? x.session : x; };
-const capture = (id) => readJson(`${ROOT}dataset/captures/${id}.json`);
+const capture = (id) => readJson(`${DATASET}/captures/${id}.json`);
 const fixture = (path) => readJson(`${ROOT}e2e/fixtures/${path}-session.json`);
 const major = (v) => Number(v.split('.')[0]);
 const row = (r, id) => r.rows.find((x) => x.id === id);
@@ -39,7 +41,7 @@ const setHeader = (r, name, value) => {
   for (const k of ['order', 'headers']) r[k] = r[k].map((h) => (h.startsWith(`${name}: `) ? `${name}: ${value}` : h));
 };
 
-group('dataset/cases.json', () => {
+group('e2e/cases.json', () => {
   for (const [name, c] of Object.entries(cases.captures)) {
     test(`${name} describes and contradicts nothing`, () => {
       const s = session(name), m = describe(s);
@@ -93,8 +95,8 @@ group('real comparisons', () => {
   });
 
   test('no field contradicts the table, and all have a line', () => {
-    const r = stability(read(['dataset/captures', 'e2e/fixtures'].map((d) => ROOT + d)));
-    expect(r.pairs).toBeGreaterThan(70);
+    const r = stability(read([`${DATASET}/captures`, `${ROOT}e2e/fixtures`]));
+    expect(r.pairs).toBeGreaterThan(30);
     expect(r.contradictions).toEqual([]);
     expect(r.unclassified).toEqual([]);
   });
@@ -314,7 +316,7 @@ group('headers', () => {
 
   test("privacy headers are the user's, except Brave's own sec-gpc", () => {
     const [chrome, brave] = ['chrome-159-linux-20261219-laptop', 'brave-159-linux-20261220-laptop']
-      .map((id) => readJson(`${ROOT}dataset/captures/${id}.json`));
+      .map((id) => readJson(`${DATASET}/captures/${id}.json`));
     const mine = structuredClone(chrome);
     for (const r of Object.values(mine.session.requests)) r.order.splice(3, 0, 'sec-gpc: 1', 'dnt: 1');
     const r = compare(mine, chrome);
@@ -422,7 +424,7 @@ group('selfCheck', () => {
   const env = (s) => s.client.probes.environment, worker = (s) => s.client.probes.worker_navigator;
 
   test('stays silent on every genuine session', () => {
-    for (const { name, session: s } of read([`${ROOT}e2e/fixtures`, `${ROOT}dataset/captures`])) expect([name, selfCheck(s)]).toEqual([name, []]);
+    for (const { name, session: s } of read([`${ROOT}e2e/fixtures`, `${DATASET}/captures`])) expect([name, selfCheck(s)]).toEqual([name, []]);
   });
 
   test('each contradiction', () => {

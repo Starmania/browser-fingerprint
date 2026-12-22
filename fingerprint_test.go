@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -225,7 +226,7 @@ func TestH1TapKeepsCaseOrderAndSkipsBodies(t *testing.T) {
 // Every slot in a capture must keep its form when passed through orderEntry, or orders produced here
 // would not be comparable with the dataset's.
 func TestOrderEntryAgreesWithDataset(t *testing.T) {
-	raw, err := captureFS.ReadFile("dataset/captures/chrome-159-linux-20261219-laptop.json")
+	raw, err := os.ReadFile(testDataset + "/captures/chrome-159-linux-20261219-laptop.json")
 	if err != nil {
 		t.Fatal(err)
 	}

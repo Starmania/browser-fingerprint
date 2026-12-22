@@ -11,7 +11,7 @@
   const BROWSER = { chrome: 'Chrome', chromium: 'Chromium', edge: 'Edge', brave: 'Brave', opera: 'Opera', vivaldi: 'Vivaldi', firefox: 'Firefox', safari: 'Safari', webview: 'Android WebView' };
   const SYSTEM = { linux: 'Linux', android: 'Android', windows: 'Windows', macos: 'macOS', ios: 'iOS' };
   const ENGINE = { chromium: 'Chromium', gecko: 'Gecko', webkit: 'WebKit' };
-  // Chrome for Testing is another product than Chrome (dataset/FORMAT.md).
+  // Chrome for Testing is another product than Chrome (docs/comparison.md).
   const productOf = (meta) => (meta.browser.name && meta.browser.channel === 'testing' ? `${meta.browser.name}-testing` : meta.browser.name);
   const productName = (product) => {
     const [name, testing] = String(product ?? '').split('-');
@@ -231,7 +231,7 @@
 
   // A shell word: quoted unless plainly safe.
   const word = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replaceAll("'", "'\\''")}'`);
-  const addCommand = (source, flags) => ['python3 tools/dataset.py add', word(source), ...Object.entries(flags).filter(([, v]) => v).map(([k, v]) => `--${k} ${word(v)}`)].join(' ');
+  const addCommand = (source, flags) => ['python3 dataset.py add', word(source), ...Object.entries(flags).filter(([, v]) => v).map(([k, v]) => `--${k} ${word(v)}`)].join(' ');
   const isLoopback = (host) => /^(localhost|.+\.localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(host);
   const fileName = (meta) => `${[productOf(meta) ?? 'browser', major(meta.browser.version), meta.os.name].filter(Boolean).join('-').replace(/[^\w-]/g, '')}-session.json`;
 

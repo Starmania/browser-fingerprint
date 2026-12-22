@@ -33,7 +33,8 @@ func main() {
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
 	captures := flag.String("captures", "", "a directory of saved runs: /runs/<run>/<client> opens <dir>/<run>/<client>-session.json as a report")
-	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as lab/vendors. Empty runs none")
+	dataset := flag.String("dataset", "", "a directory of genuine captures to compare visits with, such as a checkout of browser-dataset. Empty compares with none")
+	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as automation-lab's vendors. Empty runs none")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
 		log.Fatal(err)
@@ -66,6 +67,13 @@ func main() {
 	store := NewStore(30*time.Minute, 5000)
 	app, handler := NewApp(store, *primary, *cross, *stun)
 	app.captures = *captures
+	if *dataset != "" {
+		if app.captureSet, err = OpenDataset(*dataset); err != nil {
+			log.Fatalf("-dataset: %v", err)
+		}
+	} else {
+		log.Print("no -dataset: reports have nothing to compare with")
+	}
 	if *checks != "" {
 		if app.checks, err = LoadChecks(*checks); err != nil {
 			log.Fatalf("-checks: %v", err)

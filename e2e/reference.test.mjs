@@ -5,11 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { load, readJson } from '../tools/compare.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// A few captures of the browser-dataset repository. FP_DATASET names a whole checkout to test with.
+const DATASET = process.env.FP_DATASET ?? `${ROOT}testdata/dataset`;
 const self = load();
 new Function('self', readFileSync(`${ROOT}web/reference.js`, 'utf8'))(self);
 const { fpCompare: C, fpReference: R } = self;
-const index = readJson(`${ROOT}dataset/index.json`);
-const capture = (id) => readJson(`${ROOT}dataset/captures/${id}.json`);
+const index = readJson(`${DATASET}/index.json`);
+const capture = (id) => readJson(`${DATASET}/captures/${id}.json`);
 const chrome158 = capture('chrome-158-linux-20261220-winfo');
 const storage = (limit = Infinity) => {
   const m = new Map();
@@ -109,8 +111,8 @@ group('the dataset views', () => {
 
   test('every step and every sibling is comparable', () => {
     const { evolutions, engines } = R.views(index);
-    expect(evolutions.length).toBeGreaterThan(5);
-    expect(engines.length).toBeGreaterThan(3);
+    expect(evolutions.length).toBeGreaterThan(2);
+    expect(engines.length).toBeGreaterThan(0);
     for (const { entries } of evolutions) entries.slice(1).forEach((e, i) => expect(C.relate(entries[i].meta, e.meta).kind).toBe('evolution'));
     for (const { entries } of engines) for (const e of entries.slice(1)) expect(C.relate(entries[0].meta, e.meta).kind).toBe('difference');
   });
@@ -125,6 +127,6 @@ group('the dataset views', () => {
 });
 
 test('the command quotes what a shell would read', () => {
-  expect(R.addCommand('https://localhost:8443/report/ab', { machine: "x'; rm -rf ~", channel: '' })).toBe("python3 tools/dataset.py add https://localhost:8443/report/ab --machine 'x'\\''; rm -rf ~'");
+  expect(R.addCommand('https://localhost:8443/report/ab', { machine: "x'; rm -rf ~", channel: '' })).toBe("python3 dataset.py add https://localhost:8443/report/ab --machine 'x'\\''; rm -rf ~'");
   expect(['localhost', 'fp-check.localhost', '127.0.0.1', '[::1]', 'localhost.example', '10.0.0.1'].map(R.isLoopback)).toEqual([true, true, true, true, false, false]);
 });

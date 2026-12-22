@@ -12,6 +12,7 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
+	"log"
 	"net"
 	"net/http"
 	"regexp"
@@ -21,29 +22,6 @@ import (
 
 //go:embed web
 var webFS embed.FS
-
-// datasetIndex lists the genuine captures in captureFS, as dataset/FORMAT.md defines both.
-//
-//go:embed dataset/index.json
-var datasetIndex []byte
-
-//go:embed dataset/captures/*.json
-var captureFS embed.FS
-
-// captureIDs holds the ids the index lists: the only ones served.
-var captureIDs = func() map[string]bool {
-	var index []struct {
-		ID string `json:"id"`
-	}
-	if err := json.Unmarshal(datasetIndex, &index); err != nil {
-		panic(err)
-	}
-	ids := map[string]bool{}
-	for _, e := range index {
-		ids[e.ID] = true
-	}
-	return ids
-}()
 
 // clientSections are the only top-level keys a page may store.
 var clientSections = map[string]bool{
@@ -62,6 +40,8 @@ type App struct {
 	stun    string
 	// captures is the directory -captures names: saved runs to open at /runs/<run>/<client>. Empty turns that off.
 	captures string
+	// captureSet is the directory -dataset names (dataset.go), nil without it.
+	captureSet *Dataset
 	// checks are the extra scripts -checks adds to the page (checks.go), nil without it.
 	checks *Checks
 }
@@ -204,19 +184,24 @@ func writeRawJSON(w http.ResponseWriter, raw []byte) {
 }
 
 func (a *App) apiDataset(w http.ResponseWriter, _ *http.Request) {
-	writeRawJSON(w, datasetIndex)
+	raw, err := a.captureSet.Index()
+	if err != nil {
+		log.Printf("dataset: %v", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		writeJSON(w, map[string]any{"error": "the dataset can't be read"})
+		return
+	}
+	writeRawJSON(w, raw)
 }
 
 func (a *App) apiCapture(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if captureIDs[id] {
-		if raw, err := captureFS.ReadFile("dataset/captures/" + id + ".json"); err == nil {
-			writeRawJSON(w, raw)
-			return
-		}
+	raw, err := a.captureSet.Capture(r.PathValue("id"))
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		writeJSON(w, map[string]any{"error": "no capture with this id"})
+		return
 	}
-	w.WriteHeader(http.StatusNotFound)
-	writeJSON(w, map[string]any{"error": "no capture with this id"})
+	writeRawJSON(w, raw)
 }
 
 // pageCSP is for pages showing values from visitors, captures and files: only this site's own files

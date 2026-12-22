@@ -9,7 +9,7 @@ const comparePeet = process.argv.includes('--compare-peet');
 const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : null;
 const KINDS = ['navigation', 'iframe', 'script', 'cors_script', 'script_redirect', 'orchestrator', 'page_image', 'orchestrator_post', 'challenge_post', 'image', 'worker_fetch', 'worker_fetch_without_credentials', 'form', 'websocket'];
-const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../dataset/captures/chrome-159-linux-20261219-laptop.json', import.meta.url))).session.client.probes).filter((f) => f !== 'empty');
+const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../testdata/dataset/captures/chrome-159-linux-20261219-laptop.json', import.meta.url))).session.client.probes).filter((f) => f !== 'empty');
 let failures = 0;
 const skipped = [];
 const check = (ok, what) => { if (!ok) { failures++; console.log(`  FAIL ${what}`); } else console.log(`  ok   ${what}`); };
@@ -62,7 +62,7 @@ for (const [name, type] of Object.entries(browsers)) {
   const engine = { chromium: 'chromium', firefox: 'gecko', webkit: 'webkit' }[name];
   check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
   check(typeof c.partition === 'object' && c.partition != null, 'all engines: partition');
-  // Extra checks run only when the server was started with -checks; lab/ tests what they hold.
+  // Extra checks run only when the server was started with -checks.
   const extra = (await (await ctx.request.get(`${BASE}/`)).text()).includes(' data-checks=');
   check(extra ? Object.values(c.vendors ?? {}).filter((v) => v != null).length > 0 : !('vendors' in c), `extra checks ${extra ? 'on' : 'off'}: ${Object.keys(c.vendors ?? {})}`);
   for (const ctx of ['top', 'frame']) {

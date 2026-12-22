@@ -12,8 +12,11 @@ client is genuine.
 ## Run it
 
 ```sh
-go run .
+git clone https://github.com/Starmania/browser-dataset ../browser-dataset
+go run . -dataset ../browser-dataset
 ```
+
+Without `-dataset` it runs too, and compares with nothing.
 
 Open <https://localhost:8443/>. Accept the self-signed certificate there and on
 <https://fp-check.localhost:8443/>, the test's second site. Or trust a local CA limited to these hosts:
@@ -21,7 +24,7 @@ Open <https://localhost:8443/>. Accept the self-signed certificate there and on
 ```sh
 D=.automation/ca
 tools/make_ca.sh $D && tools/trust_ca.sh $D/ca.pem     # tools/trust_ca.sh --remove undoes it
-go run . -cert $D/localhost.chain.pem,$D/fp-check.chain.pem -key $D/localhost.key,$D/fp-check.key
+go run . -dataset ../browser-dataset -cert $D/localhost.chain.pem,$D/fp-check.chain.pem -key $D/localhost.key,$D/fp-check.key
 ```
 
 The page runs its checks for a few seconds and opens a report. `/?click` waits for a real click on a
@@ -29,8 +32,8 @@ checkbox in a cross-site frame, and records how the click came.
 
 ## The dataset
 
-`dataset/captures/` holds visits of genuine browsers, opened without automation. `/dataset` lists them and
-shows three comparisons:
+[browser-dataset](https://github.com/Starmania/browser-dataset) holds visits of genuine browsers, opened without
+automation. `/dataset` lists them and shows three comparisons:
 
 - **the same browser and version**, which should show no difference;
 - **evolution**: one browser and system, version after version;
@@ -40,19 +43,11 @@ A report uses the newest capture of the same browser, version and system, or one
 away, and says so. With neither, it compares nothing. You can pick another capture, load a file, or save a visit as
 your own reference in this browser.
 
-To add a capture, copy the command at the end of its report, or:
+To add a capture, run the command at the end of its report in browser-dataset. The running server shows it at
+once.
 
-```sh
-python3 tools/dataset.py add https://localhost:8443/report/<id> --machine laptop --channel stable \
-  --display desktop --network loopback --launch manual
-python3 tools/dataset.py validate
-```
-
-It fills in what the session proves, asks for the rest, removes addresses and ids, and refuses a browser that
-shows signs of automation. A capture still describes its device: screen, fonts, GPU, languages, time zone.
-
-[`dataset/FORMAT.md`](dataset/FORMAT.md) defines the format and the rules. `web/fields.js` says what each
-field is about; `node tools/stability.mjs` checks it against repeat captures.
+[`docs/comparison.md`](docs/comparison.md) gives the rules. `web/fields.js` says what each field is about;
+`FP_DATASET=../browser-dataset node tools/stability.mjs` checks it against repeat captures.
 
 ```sh
 node tools/compare.mjs A.json B.json     # the same comparison, on the command line
@@ -82,7 +77,8 @@ cp .env.example .env     # set FP_PRIMARY and FP_CROSS
 docker compose up -d --build
 ```
 
-This gets Let's Encrypt certificates over TLS-ALPN-01, so `:443` must reach it. `-proxy-protocol` reads the
+Compose mounts `../browser-dataset`, or `DATASET_DIR`. It
+gets Let's Encrypt certificates over TLS-ALPN-01, so `:443` must reach it. `-proxy-protocol` reads the
 visitor's address from PROXY v2, behind a TCP proxy; the visitor's SYN then has to come in TLV `0xE0`, as hex
 IP and TCP headers. Every flag also works as `FP_<FLAG>`; `go run . -h` lists them.
 
@@ -102,16 +98,19 @@ server.
 
 ```sh
 go test ./...
-python3 tools/test_dataset.py
 cd e2e && bun install && bunx playwright install chromium firefox webkit && bun test
-bun run.mjs && bun interface.mjs        # with the server running
+bun run.mjs && bun interface.mjs        # with a server on testdata/dataset
 ```
 
-## Also here
+`testdata/dataset` holds the few captures the tests need. After changing a rule, test it on all of them:
 
-- [`lab/`](lab/README.md): what automation tools change in the browsers they drive.
-- `tools/ech_rekey.py`: decrypts a browser's ECH traffic from a pcap and its `SSLKEYLOGFILE`.
-- `docs/chrome-159-oopif-click.md`: a Chrome 159 bug that loses clicks in cross-site frames.
+```sh
+FP_DATASET=$PWD/../browser-dataset bun test e2e
+```
+
+## See also
+
+[automation-lab](https://github.com/Starmania/automation-lab): what automation tools change in the browsers they drive.
 
 ## Credits and license
 

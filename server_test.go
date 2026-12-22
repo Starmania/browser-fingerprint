@@ -17,6 +17,9 @@ import (
 	"golang.org/x/net/http2"
 )
 
+// testDataset holds a few captures of the browser-dataset repository.
+const testDataset = "testdata/dataset"
+
 // startServer runs the real listener, TLS and tap stack on a loopback port.
 func startServer(t *testing.T) (addr string, store *Store) {
 	t.Helper()
@@ -32,7 +35,10 @@ func startServer(t *testing.T) (addr string, store *Store) {
 	t.Cleanup(func() { ln.Close() })
 	store = NewStore(time.Minute, 3)
 	addr = ln.Addr().String()
-	_, handler := NewApp(store, addr, "cross.example:443", "")
+	app, handler := NewApp(store, addr, "cross.example:443", "")
+	if app.captureSet, err = OpenDataset(testDataset); err != nil {
+		t.Fatal(err)
+	}
 	srv := NewServer(&tls.Config{GetCertificate: pickCert(certs)}, handler, ln.Addr())
 	go srv.Serve(ln) //nolint:errcheck // ends with the listener
 	return addr, store

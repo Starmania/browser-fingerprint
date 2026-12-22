@@ -229,7 +229,7 @@
       }
     } });
     $('add-body').append(
-      el('p', { className: 'lead', textContent: `${local ? 'Run this from the repository while the report exists.' : 'Download the session, then run this from the repository with the path to the file.'} It removes addresses and ids, and says what is still missing.` }),
+      el('p', { className: 'lead', textContent: `${local ? 'Run this in browser-dataset while the report exists.' : 'Download the session, then run this in browser-dataset with the path to the file.'} It removes addresses and ids, and says what is still missing.` }),
       el('div', { className: 'controls' }, fields.map(([, , label]) => label)),
       el('pre', { className: 'command' }, command),
       el('div', { className: 'controls' }, copy, el('a', { id: 'download', className: 'button', href: `/api/session/${sid}`, download: name, textContent: 'Download the session' }), status),

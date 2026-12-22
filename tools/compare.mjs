@@ -2,7 +2,8 @@
 // Compares saved sessions or captures with web/compare.js, under node or bun.
 //
 //   compare.mjs A.json B.json [--all] [--force] [--json]   what differs, and why
-//   compare.mjs A.json [--index dataset/index.json]        the same against its reference in the dataset
+//   compare.mjs A.json [--index INDEX.json]                the same against its reference in a dataset, by
+//                                                          default FP_DATASET's
 //   compare.mjs --describe A.json ...                      what each session shows by itself
 //   compare.mjs --check A.json ...                         what each session contradicts by itself
 //
@@ -55,7 +56,7 @@ function main() {
     options: {
       all: { type: 'boolean' }, force: { type: 'boolean' }, json: { type: 'boolean' },
       describe: { type: 'boolean' }, check: { type: 'boolean' },
-      index: { type: 'string', default: join(ROOT, 'dataset', 'index.json') },
+      index: { type: 'string', default: join(process.env.FP_DATASET ?? join(ROOT, 'testdata', 'dataset'), 'index.json') },
     },
   });
   const { fpCompare } = load();
