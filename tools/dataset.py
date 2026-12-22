@@ -2,6 +2,7 @@
 """The dataset of genuine browser captures: adds, checks and indexes them (dataset/FORMAT.md).
 
   dataset.py add SESSION.json [flags]   scrubs a saved /api/session/<id> and files it
+  dataset.py add REPORT_URL [flags]     the same, read from a running server: https://localhost:8443/report/<id>
   dataset.py validate                   checks every capture and the index
   dataset.py index                      rewrites dataset/index.json
 
@@ -13,11 +14,14 @@ missing sections are listed in meta.partial.
 """
 import argparse
 import datetime
+import http.client
 import ipaddress
 import json
 import os
 import re
+import ssl
 import sys
+import urllib.parse
 import zoneinfo
 from concurrent.futures import ProcessPoolExecutor
 
@@ -40,10 +44,14 @@ META_KEYS = ("browser", "engine", "os", "form", "device", "machine", "display", 
              "captured", "partial", "caveats", "source")
 BRANDS = {"Google Chrome": "chrome", "Microsoft Edge": "edge", "Brave": "brave", "Opera": "opera",
           "Vivaldi": "vivaldi", "Android WebView": "webview"}
-# What today's page measures. A capture without one of these has it in meta.partial.
+# What the page measures or did. A capture without one of these has it in meta.partial, but for what
+# its collector doesn't record (expected_sections).
 CLIENT_SECTIONS = ("after_click", "before_click", "browser", "challenge_page_timeline", "chrome", "click", "engine",
                    "gate", "interaction", "intervals", "orchestrator", "partition", "probes", "resource_timing",
                    "second", "timeline", "transport", "vendors")
+# Not recorded since collector 2.
+RETIRED_SECTIONS = ("challenge_page_timeline", "intervals", "orchestrator", "timeline")
+CLICK_SECTIONS = ("after_click", "before_click")
 MACHINE = re.compile(r"[a-z][a-z0-9]*")
 
 
@@ -309,13 +317,23 @@ def facts(session):
     }
 
 
+def expected_sections(client):
+    """The sections a visit records: from collector 2 on, no widget timings, and the checks around the
+    click only on a visit that waited for one."""
+    version = client.get("collector")
+    if not isinstance(version, int) or version < 2:
+        return CLIENT_SECTIONS
+    waited = dig(client, "click", "mode") == "click"
+    return [k for k in CLIENT_SECTIONS if k not in RETIRED_SECTIONS and (waited or k not in CLICK_SECTIONS)]
+
+
 def lacking(session):
     """The sections a capture doesn't have, for meta.partial."""
     out = [k for k in ("tls", "http2", "tcpip") if not session.get(k)]
     if not dig(session, "requests", "navigation", "headers"):
         out.append("headers")
     client = session.get("client") or {}
-    return out + [k for k in CLIENT_SECTIONS if client.get(k) is None]
+    return out + [k for k in expected_sections(client) if client.get(k) is None]
 
 
 def driven(session):
@@ -359,6 +377,49 @@ def from_profile(p):
     return {"id": ":sid", "user_agent": dig(transport, "headers", "User-Agent"),
             "requests": {kind: {"kind": kind, "order": order} for kind, order in orders.items()},
             "client": dict(client, transport=transport)}
+
+
+# Reading from a server
+
+MAX_SESSION = 32 << 20
+SESSION_PATH = re.compile(r"/(?:report|api/session)/([0-9a-f]{32})/?")
+
+
+def is_loopback(host):
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def fetch(url):
+    """The session behind a report's URL. Only a loopback host may have a certificate nobody signed.
+    Redirects aren't followed, so that exception can't reach another host."""
+    parts = urllib.parse.urlsplit(url)
+    host, path = (parts.hostname or "").lower(), SESSION_PATH.fullmatch(parts.path)
+    if parts.scheme != "https" or not host or not path:
+        raise Refused(f"{url}: not a report's URL, https://<host>/report/<id>")
+    context = ssl.create_default_context()
+    if is_loopback(host):
+        context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+        # Every .localhost name is this machine, but not every resolver knows it.
+        host = "localhost" if host.endswith(".localhost") else host
+    connection = http.client.HTTPSConnection(host, parts.port, timeout=15, context=context)
+    try:
+        connection.request("GET", f"/api/session/{path[1]}")
+        answer = connection.getresponse()
+        if answer.status == 404:
+            raise Refused(f"{url}: no such report; they last 30 minutes")
+        if answer.status != 200:
+            raise Refused(f"{url}: the server answered {answer.status}")
+        body = answer.read(MAX_SESSION + 1)
+    finally:
+        connection.close()
+    if len(body) > MAX_SESSION:
+        raise Refused(f"{url}: more than {MAX_SESSION >> 20} MiB")
+    return json.loads(body)
 
 
 # Capture files
@@ -585,7 +646,7 @@ def main():
     parser.add_argument("--dataset", default=DATASET, help="the dataset directory (default: this repository's)")
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("add", help="file a saved session")
-    p.add_argument("session", help="JSON saved from /api/session/<id>, or an old profile")
+    p.add_argument("session", help="JSON saved from /api/session/<id>, an old profile, or a report's URL")
     p.add_argument("--browser", choices=BROWSERS)
     for field in ALLOWED:
         p.add_argument(f"--{field}", choices=ALLOWED[field] + (("unknown",) if field in UNKNOWN_OK else ()))
@@ -607,10 +668,13 @@ def main():
         print(f"{count} captures, {len(errors)} errors, {len(warnings)} warnings")
         sys.exit(1 if errors else 0)
     try:
-        with open(args.session, encoding="utf-8") as f:
-            raw = json.load(f)
+        if "://" in args.session:
+            raw = fetch(args.session)
+        else:
+            with open(args.session, encoding="utf-8") as f:
+                raw = json.load(f)
         path, doc, warnings = add(raw, vars(args), args.dataset)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         sys.exit(f"{args.session}: {e}")
     except Refused as e:
         sys.exit(f"Not added:\n  " + str(e).replace("\n", "\n  "))
