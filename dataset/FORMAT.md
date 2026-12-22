@@ -40,6 +40,7 @@ for repeats. A new capture never replaces an old one.
 - `display`: desktop, phone, virtual (sway, Xvfb), headless.
 - `network`: loopback, tunnel, lan, internet. TCP is comparable only on lan and internet.
 - `launch`: manual or script (started plainly, no driver). Driven browsers don't belong here.
+  A session with `navigator.webdriver` true or automation globals is refused.
 - `click`: pointer, touch, keyboard, auto (sent without one), none.
 - `partial`: the sections a capture lacks (`tls`, `http2`, `tcpip`, ...), when only an old profile survives.
 

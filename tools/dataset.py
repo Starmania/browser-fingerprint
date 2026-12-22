@@ -318,11 +318,19 @@ def lacking(session):
     return out + [k for k in CLIENT_SECTIONS if client.get(k) is None]
 
 
+def driven(session):
+    """Signs that a driver ran the browser. Such a capture doesn't belong in the dataset."""
+    probes, out = dig(session, "client", "probes") or {}, []
+    if dig(probes, "environment", "webdriver") is True:
+        out.append("driven browser: navigator.webdriver is true")
+    if globals_ := dig(probes, "environment_audit", "automation"):
+        out.append(f"driven browser: automation globals {', '.join(map(str, globals_))}"[:120])
+    return out
+
+
 def oddities(session, name):
     """What a reader of the capture should know, for meta.caveats."""
     out, client = [], session.get("client") or {}
-    if dig(client, "probes", "environment", "webdriver"):
-        out.append("navigator.webdriver is true")
     ran, said = dig(client, "gate", "engine") or client.get("engine"), ua_engine(user_agent(session))
     if ran and said and ran != said:
         out.append(f"the engine is {ran}, the user agent says {said}")
@@ -366,7 +374,7 @@ def build(raw, given):
         raw = from_profile(raw)
     if not isinstance(raw.get("id"), str) or not isinstance(raw.get("requests"), dict):
         raise Refused("not a session: it has no id or no requests")
-    proven, problems, value = facts(raw), [], {}
+    proven, problems, value = facts(raw), driven(raw), {}
     if given.get("browser") and given["browser"] != proven["browser"]:
         # The name in client hints is a claim, so a flag may correct it. Its version is then the only one
         # the session shows, unless --version gives the browser's own.
@@ -430,6 +438,7 @@ def check(doc, name):
         return errors + [f"meta must have exactly: {', '.join(META_KEYS)}"], []
     if not isinstance(session, dict):
         return errors + ["session must be an object"], []
+    errors += driven(session)
     for part, keys in (("browser", {"name", "channel", "version"}), ("engine", {"name", "version"}),
                        ("os", {"name", "version"})):
         if not isinstance(meta[part], dict) or set(meta[part]) != keys:

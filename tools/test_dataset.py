@@ -143,12 +143,18 @@ class Add(unittest.TestCase):
 
     def test_odd_captures_are_kept_with_a_caveat(self):
         raw = load(CHROME)
-        raw["client"]["probes"]["environment"]["webdriver"] = True
         raw["client"]["gate"]["engine"] = "gecko"
         _, doc, _ = D.add(raw, SETUP, self.dir)
-        self.assertEqual(doc["meta"]["caveats"],
-                         ["navigator.webdriver is true", "the engine is gecko, the user agent says chromium"])
+        self.assertEqual(doc["meta"]["caveats"], ["the engine is gecko, the user agent says chromium"])
         self.assertEqual(doc["meta"]["engine"], {"name": "gecko", "version": None})
+
+    def test_driven_browsers_are_refused(self):
+        for section, key, value in (("environment", "webdriver", True), ("environment_audit", "automation", ["cdc_x"])):
+            raw = load(CHROME)
+            raw["client"]["probes"][section][key] = value
+            with self.assertRaisesRegex(D.Refused, "driven browser"):
+                D.add(raw, SETUP, self.dir)
+        self.assertEqual(self.files(), [])
 
     def test_old_profile(self):
         s = load(CHROME)

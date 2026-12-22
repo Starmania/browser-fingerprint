@@ -288,7 +288,7 @@ group('headers', () => {
 
   test('a name, a place or a value differs, one request at a time', () => {
     const why = (f) => { const r = against((s) => f(s.requests.iframe)); expect(differs(r)).toEqual(['headers.iframe']); return row(r, 'headers.iframe').why; };
-    expect(why((q) => q.order.push('dnt: 1'))).toBe('only in b: dnt');
+    expect(why((q) => q.order.push('x-added: 1'))).toBe('only in b: x-added');
     expect(why((q) => q.order.push(q.order.shift()))).toBe('another place: sec-ch-ua');
     expect(why((q) => setHeader(q, 'accept-encoding', 'gzip, br'))).toBe('accept-encoding: only in a: deflate, zstd');
     expect(why((q) => q.order.push('sec-fetch-user: ?1'))).toBe('only in b: sec-fetch-user');
@@ -298,6 +298,18 @@ group('headers', () => {
     const scrubbed = JSON.parse(JSON.stringify(laptop).replaceAll(laptop.id, ':sid').replaceAll('localhost:8443', 'fp.example').replaceAll('127.0.0.1:8443', 'fp-check.example'));
     const r = compare(laptop, scrubbed);
     expect(r.rows.filter((x) => x.status !== 'same' && x.layer !== 'tcp')).toEqual([]);
+  });
+
+  test("privacy headers are the user's, except Brave's own sec-gpc", () => {
+    const [chrome, brave] = ['chrome-159-linux-20261219-laptop', 'brave-159-linux-20261220-laptop']
+      .map((id) => readJson(`${ROOT}dataset/captures/${id}.json`));
+    const mine = structuredClone(chrome);
+    for (const r of Object.values(mine.session.requests)) r.order.splice(3, 0, 'sec-gpc: 1', 'dnt: 1');
+    const r = compare(mine, chrome);
+    expect(r.counts.differs).toBe(0);
+    expect(r.rows.find((x) => x.id === 'headers.navigation.sec-gpc').status).toBe('device');
+    const row = compare(chrome, brave).rows.find((x) => x.id === 'headers.navigation');
+    expect([row.status, row.why.includes('sec-gpc')]).toEqual(['differs', true]);
   });
 
   test('a request kind only one side has is skipped', () => {

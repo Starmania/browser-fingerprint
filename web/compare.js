@@ -310,13 +310,18 @@
   const nameOf = (slot) => slot.split(': ', 1)[0].toLowerCase();
   const urgency = (slot) => slot.replace(/^(priority: )u=\d(, )?/i, '$1');
 
-  function headerRows(kind, orderA, orderB, rows) {
+  // Headers a user turns on in the settings. Brave sends sec-gpc by default, so there it is the browser's.
+  const PRIVACY = ['dnt', 'sec-gpc'];
+
+  function headerRows(kind, orderA, orderB, ctx, rows) {
     const id = `headers.${kind}`;
     const push = (suffix, status, a, b, why) => rows.push({ id: id + suffix, layer: 'headers', status, a, b, why });
     if (!orderA || !orderB) return void push('', 'skipped', orderA, orderB, `not measured on side ${orderA ? 'b' : 'a'}`);
     const a = unhost(orderA), b = unhost(orderB);
     const reached = kind === 'navigation' ? REACHED : [];
-    const keep = (list) => list.filter((s) => !reached.includes(nameOf(s)));
+    const oneBrave = [ctx.a, ctx.b].filter((m) => m.browser?.name === 'brave').length === 1;
+    const privacy = PRIVACY.filter((name) => !(name === 'sec-gpc' && oneBrave));
+    const keep = (list) => list.filter((s) => !reached.includes(nameOf(s)) && !privacy.includes(nameOf(s)));
     const slot = (list, name) => list.find((s) => nameOf(s) === name) ?? null;
     const r = self.compareHeaders(keep(a), keep(b));
 
@@ -338,6 +343,7 @@
       if (x !== y) push(`.${name}`, status, x, y, reason);
     };
     for (const name of reached) aside(name, 'setup', 'follows how the page was reached: typed, by a link or reloaded');
+    for (const name of privacy) aside(name, 'device', "the user's privacy setting");
     if (!extra.includes('accept-language') && !missing.includes('accept-language')) aside('accept-language', 'device', "the user's languages");
     if (![...extra, ...missing].includes('x-requested-with')) aside('x-requested-with', 'setup', 'the app that holds the WebView');
     if (![...extra, ...missing, ...values.map((v) => v.name)].includes('priority')) aside('priority', 'noise', 'the urgency follows load timing');
@@ -352,7 +358,7 @@
     };
     walk('headers', ['identity'], nav(a), nav(b), ctx, rows);
     const kinds = new Set([...Object.keys(a.requests ?? {}), ...Object.keys(b.requests ?? {})]);
-    for (const kind of kinds) headerRows(kind, a.requests?.[kind]?.order, b.requests?.[kind]?.order, rows);
+    for (const kind of kinds) headerRows(kind, a.requests?.[kind]?.order, b.requests?.[kind]?.order, ctx, rows);
   }
 
   // ---- The comparison ----
