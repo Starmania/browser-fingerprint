@@ -3,10 +3,11 @@
 A bare browser opens /?auto&run=<tag> and the page sends its results by itself; the server says
 which visit the tag opened (GET /api/run/<tag>). So this runner never looks inside the browser, and
 a browser can be collected with no automation attached at all: no WebDriver, no DevTools protocol,
-no debugging port. A driver opens /?run=<tag> and clicks the widget's checkbox, as a script facing a
-challenge widget must, and launch.py prints how it clicked ("click <target>: <how>") on stderr.
+no debugging port. A driver opens /?click&run=<tag>, where the page waits for a click on the
+widget's checkbox, as a script facing a challenge widget must, and launch.py prints how it clicked
+("click <target>: <how>") on stderr. A driver's visit whose session holds no click fails.
 Targets in NO_CLICK, and every target with AUTO=1, get ?auto instead. With CLICK=1 a bare browser
-opens without ?auto as well, and waits for a person to tick the box: how a baseline is recorded.
+gets ?click too, and waits for a person to tick the box.
 
   launch.py <kind>:<name>[:headless] [--keep]
     raw:<browser>   the browser binary on a fresh temporary profile, started as a person would.
@@ -14,10 +15,9 @@ opens without ?auto as well, and waits for a person to tick the box: how a basel
                     certificate flag is needed either. A bare <browser> means raw:<browser>.
     bun:<target>, node:<target>, deno:<target>   drive.mjs under that runtime
     py:<target>, pyu:<target>   drive.py in $PY, or in $PY_UNDETECTED for the undetected family
-  launch.py manual [--auto]  prints a tagged URL without ?auto and waits until someone opens it
-                    anywhere and clicks "Send results": a phone, or a machine this runner can't start
-                    a browser on. With --auto the URL has ?auto, for a page opened by other means
-                    that sends by itself (manual.sh with OPEN, e.g. an Android intent over ssh).
+  launch.py manual [--click]  prints a tagged URL and waits until someone opens it anywhere: a
+                    phone, or a machine this runner can't start a browser on. The page sends its
+                    results by itself, or with --click once someone ticks the widget's checkbox.
 
 A raw browser starts empty and gets the URL WARMUP seconds later (default 5), from a second launch
 on the same profile: the way a link opened from another application arrives. Paths come from
@@ -205,20 +205,33 @@ def driver(kind, name, url):
     return commands[kind] + [name, url]
 
 
+def visit_url(run, click):
+    """?auto is what a plain visit does, asked for by name: it wins over ?click."""
+    return f"{BASE}/?{'click' if click else 'auto'}&run={run}"
+
+
+def fetch(path):
+    ctx = ssl.create_default_context(cafile=CA) if CA else ssl._create_unverified_context()
+    with urllib.request.urlopen(f"{BASE}{path}", timeout=5, context=ctx) as r:
+        return json.load(r)
+
+
+def click_mode(sid):
+    return (fetch(f"/api/session/{sid}")["client"].get("click") or {}).get("mode")
+
+
 def poll(run, deadline, proc=None):
     """Waits until the visit opened with this tag has sent its results and made its final form
     request, and returns its id. A page that sent but never posts the form gets FORM_GRACE seconds."""
-    ctx = ssl.create_default_context(cafile=CA) if CA else ssl._create_unverified_context()
     sent_at = None
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(f"{BASE}/api/run/{run}", timeout=5, context=ctx) as r:
-                got = json.load(r)
-                if got["sent"] and sent_at is None:
-                    sent_at = time.time()
-                    shot("sent")
-                if got.get("done") or sent_at and time.time() - sent_at > float(os.environ.get("FORM_GRACE", "15")):
-                    return got["id"]
+            got = fetch(f"/api/run/{run}")
+            if got["sent"] and sent_at is None:
+                sent_at = time.time()
+                shot("sent")
+            if got.get("done") or sent_at and time.time() - sent_at > float(os.environ.get("FORM_GRACE", "15")):
+                return got["id"]
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
@@ -263,8 +276,8 @@ def main():
     argv = sys.argv[1:]
     run = secrets.token_hex(16)
     if argv[:1] == ["manual"]:
-        auto = "auto&" if "--auto" in argv else ""
-        print(f"open {BASE}/?{auto}run={run} and tick the widget's checkbox", file=sys.stderr)
+        click = "--click" in argv
+        print(f"open {visit_url(run, click)} {'and tick the box' if click else '(it sends by itself)'}", file=sys.stderr)
         print(poll(run, time.time() + float(os.environ.get("TIMEOUT", "1800"))))
         return
     if not argv or argv[0].startswith("-"):
@@ -276,9 +289,9 @@ def main():
     global SHOT_NAME
     SHOT_NAME = argv[0].replace(":", "-")
     # Drivers click the widget's checkbox; a bare browser launch and the targets in NO_CLICK can't.
-    # CLICK=1 opens a bare browser without ?auto too, for a person to tick the box (a baseline).
+    # CLICK=1 gives a bare browser ?click too, for a person to tick the box.
     clicking = (kind != "raw" or os.environ.get("CLICK") == "1") and name not in NO_CLICK and os.environ.get("AUTO") != "1"
-    url = f"{BASE}/?run={run}" if clicking else f"{BASE}/?auto&run={run}"
+    url = visit_url(run, clicking)
     # A short, per-run temporary directory: Chromium's singleton socket path must fit in 108 bytes,
     # and every profile a framework creates lands here, so removing it cleans the run up.
     tmp = tempfile.mkdtemp(prefix="fpm-", dir="/tmp" if os.path.isdir("/tmp") else None)
@@ -315,7 +328,10 @@ def main():
             # What the browser shows once it was handed the URL: the page, or whatever kept it away.
             time.sleep(2)
             shot("opened")
-        print(poll(run, time.time() + TIMEOUT, p))
+        sid = poll(run, time.time() + TIMEOUT, p)
+        if clicking and (mode := click_mode(sid)) != "click":
+            raise RuntimeError(f"sent without a click (mode {mode})")
+        print(sid)
         if clicking and kind != "raw":
             # How the driver clicked (drive.mjs, drive.py): its own element click, or by position.
             with open(log_path, errors="replace") as f:

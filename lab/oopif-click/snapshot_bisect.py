@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bisects Chromium snapshot builds (Linux_x64) for the Chrome 159 Wayland click: a mouse event
 injected over CDP stops at the parent's <iframe> instead of entering the cross-site frame.
-  python3 -I tools/oopif-click/snapshot_bisect.py <good position> <bad position>
+  python3 -I lab/oopif-click/snapshot_bisect.py <good position> <bad position>
 Each step downloads one snapshot, runs t.mjs under a headless sway, and deletes the build."""
 import json, os, shutil, subprocess, sys, urllib.request, zipfile
 
@@ -44,7 +44,7 @@ def test(pos):
     for root, _, files in os.walk(d):
         for f in files:
             os.chmod(os.path.join(root, f), 0o755)
-    cmd = ["timeout", "150", os.path.join(REPO, "tools/automation/with-sway.sh"), "bash", "-c",
+    cmd = ["timeout", "150", os.path.join(REPO, "lab/runner/with-sway.sh"), "bash", "-c",
            f"cd {REPO}/.automation/matrix/pup && CHROME_BIN={chrome} SCRATCH=$PWD/.. bun {HERE}/click.mjs"]
     out = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO).stdout
     shutil.rmtree(d, ignore_errors=True)

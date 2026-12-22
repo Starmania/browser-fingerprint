@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Runs every client in the matrix against a live server and saves each session.
-#   SCRATCH=.automation BASE=https://localhost:8443 tools/automation/run_all.sh <output dir> [target ...]
+#   SCRATCH=.automation BASE=https://localhost:8443 lab/runner/run_all.sh <output dir> [target ...]
 # Targets are launch.py specs (raw:chrome, bun:pw-chrome-headed, py:nodriver-headed, ...); with none,
 # all of them run. Each run gets a temporary profile and a headless display (sway, or Xvfb). Start the server with the
 # certificates pull.sh made, so raw browsers trust it:
-#   fp -cert $SCRATCH/ca/localhost.chain.pem,$SCRATCH/ca/ip.chain.pem -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/ip.key
+#   C=$SCRATCH/ca; go run . -checks lab/vendors -cert $C/localhost.chain.pem,$C/fp-check.chain.pem -key $C/localhost.key,$C/fp-check.key
+# -checks adds the vendor replicas; without it a run has no vendor verdicts. Its second site is
+# fp-check.localhost, on the same port as BASE.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$1; shift

@@ -30,11 +30,12 @@ const main = async (name, dir) => {
 // The results go out on a click of the widget's checkbox, which sits in a closed shadow root inside
 // a cross-site frame (web/frame.js). Each tool first tries its own way to click an element there,
 // then clicks the box's position, as a script facing a challenge widget would. Which one worked is
-// a finding, written to the log as "click: <how>" for launch.py. ?auto in the URL skips the click.
+// a finding, written to the log as "click: <how>" for launch.py. Only a
+// visit with ?click waits for one.
 const WIDGET = 'iframe[title="Browser checks"]';
 // The box: 9 px from the frame's left, 20.5 px from its top, 24 px square (web/style.css).
 const BOX = { x: 9 + 12, y: 20.5 + 12 };
-const clicks = !new URL(url).searchParams.has('auto');
+const clicks = new URL(url).searchParams.has('click');
 const armed = (page) => page.waitForFunction(() => /Tick/.test(document.getElementById('status')?.textContent || ''), { timeout: 120000 });
 
 async function clickPlaywright(p) {

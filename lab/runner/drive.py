@@ -31,14 +31,14 @@ def forever():
 # The results go out on a click of the widget's checkbox, in a closed shadow root inside a cross-site
 # frame (web/frame.js). Each framework first tries its own way to click an element there, then
 # clicks the box's position. Which one worked is written to the log as "click: <how>" for launch.py.
-# ?auto in the URL skips the click.
+# Only a visit with ?click waits for one.
 WIDGET = 'iframe[title="Browser checks"]'
 BOX = (9 + 12, 20.5 + 12)  # the box's centre in the frame: 9 px left, 20.5 px down, 24 px square
 ARMED = "return /Tick/.test(document.getElementById('status')?.textContent || '')"
 
 
 def clicks(url):
-    return "auto" not in url.split("?", 1)[-1].split("&")
+    return "click" in url.split("?", 1)[-1].split("&")
 
 
 def report(how):

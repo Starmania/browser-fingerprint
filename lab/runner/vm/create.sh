@@ -4,7 +4,7 @@
 # Docker image (Playwright's install-deps). The caller's home is shared into the guest over virtiofs
 # at the same path, for a user with the same name and uid, so the pulled browsers and environments
 # run unchanged; the test server runs inside the guest too.
-#   SCRATCH=.automation tools/automation/vm/create.sh [name]
+#   SCRATCH=.automation lab/runner/vm/create.sh [name]
 # Needs libvirt (qemu:///system), virt-install, cloud-image-utils, virtiofsd, and sudo: the guest's
 # disks go to libvirt's image directory, which the hypervisor's user can read (a home usually isn't).
 # SUDO overrides the sudo command (for example "sudo -A" with an askpass helper).

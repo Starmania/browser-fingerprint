@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds every project's recommended Docker setup (see run_official.sh for how each one is run).
-#   SCRATCH=.automation tools/automation/docker/build_official.sh
+#   SCRATCH=.automation lab/runner/docker/build_official.sh
 # Clones it needs (zendriver-docker, SeleniumBase) go to $SCRATCH/ext.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

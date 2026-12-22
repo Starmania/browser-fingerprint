@@ -2,7 +2,7 @@
 # Runs each client in its project's recommended Docker setup, with the docker run options its
 # documentation gives. One change everywhere: --network host, so the browser reaches the test
 # server on the host's loopback.
-#   SCRATCH=.automation BASE=https://localhost:8443 tools/automation/docker/run_official.sh <output dir> [name ...]
+#   SCRATCH=.automation BASE=https://localhost:8443 lab/runner/docker/run_official.sh <output dir> [name ...]
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SCRATCH=$(cd "${SCRATCH:-.automation}" && pwd)

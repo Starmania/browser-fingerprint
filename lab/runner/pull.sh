@@ -3,7 +3,7 @@
 # non-browser HTTP clients and JS runtimes. Nothing is installed system-wide; everything lands in
 # $SCRATCH (default .automation, which is gitignored). Steps are independent and skip what is
 # already there, so a rerun only fetches what failed or is missing.
-#   SCRATCH=.automation tools/automation/pull.sh [step ...]
+#   SCRATCH=.automation lab/runner/pull.sh [step ...]
 set -u
 SCRATCH=$(mkdir -p "${SCRATCH:-.automation}" && cd "${SCRATCH:-.automation}" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)

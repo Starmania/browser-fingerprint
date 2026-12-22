@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens a URL in a browser on a rooted Android phone reachable over ssh (Termux with su), for
-# manual.sh: OPEN="tools/automation/android-open.sh <phone>"
+# manual.sh: OPEN="lab/runner/android-open.sh <phone>"
 #   HOW=intent (default)  an ACTION_VIEW intent, as a link opened from another app arrives
 #   HOW=typed             types the URL into the address bar of the open tab and presses Enter
 #                         (taps at OMNIBOX, "x y" in screen pixels, default the top bar of Chrome)

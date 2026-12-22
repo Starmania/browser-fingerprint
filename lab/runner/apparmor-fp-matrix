@@ -1,7 +1,7 @@
 # Lets the browsers pull.sh extracts create user namespaces, which their sandboxes need, the way
 # Ubuntu's own profiles do for browsers in their standard install paths. Without it, Chromium-family
 # browsers only start with --no-sandbox, which shows an infobar and shrinks the viewport.
-#   sed "s|@MATRIX@|$PWD/.automation|; s|@HOME@|$HOME|" tools/automation/apparmor-fp-matrix \
+#   sed "s|@MATRIX@|$PWD/.automation|; s|@HOME@|$HOME|" lab/runner/apparmor-fp-matrix \
 #     | sudo tee /etc/apparmor.d/fp-matrix && sudo apparmor_parser -r /etc/apparmor.d/fp-matrix
 # For more than one .automation directory, install one copy per directory, with the profile names
 # made unique. A {a,b} alternation in the attachment path loads without error but attaches to

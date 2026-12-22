@@ -40,6 +40,6 @@ export TMPDIR=$S/tmp
 mkdir -p "$TMPDIR"
 unset S
 # Run as a script with a command, it runs that command with these variables:
-#   SCRATCH=.automation tools/automation/env.sh python3 tools/automation/launch.py chrome
+#   SCRATCH=.automation lab/runner/env.sh python3 lab/runner/launch.py chrome
 [ $# -gt 0 ] && exec "$@"
 true
