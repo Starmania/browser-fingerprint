@@ -15,6 +15,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/netip"
 	"regexp"
 	"strings"
 	"time"
@@ -214,6 +215,23 @@ func (a *App) dataset(w http.ResponseWriter, _ *http.Request) {
 	a.render(w, "dataset.html", nil)
 }
 
+// seenAddress is the visitor's public address, for the frame to compare with the one STUN gives it.
+// Empty without -stun, or when the visitor came over a private network or loopback.
+func (a *App) seenAddress(info *ConnInfo) string {
+	if a.stun == "" || info == nil {
+		return ""
+	}
+	from, err := netip.ParseAddrPort(info.Remote)
+	if err != nil {
+		return ""
+	}
+	addr := from.Addr().Unmap().WithZone("")
+	if !addr.IsGlobalUnicast() || addr.IsPrivate() {
+		return ""
+	}
+	return addr.String()
+}
+
 func captureOf(kind string, r *http.Request, wire *WireRequest, info *ConnInfo) *Capture {
 	c := &Capture{Kind: kind, Method: r.Method, Path: r.URL.Path, Host: r.Host, Version: r.Proto, Order: []string{}, Headers: []string{}}
 	if info != nil {
@@ -382,7 +400,7 @@ func (a *App) capture(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/c/"+sid+"/script_redirect.js", http.StatusFound)
 	case kind == "iframe":
 		h.Set("Content-Security-Policy", "frame-ancestors https://"+a.primary)
-		a.render(w, "iframe.html", map[string]any{"SID": sid, "Primary": a.primary, "STUN": a.stun})
+		a.render(w, "iframe.html", map[string]any{"SID": sid, "Primary": a.primary, "STUN": a.stun, "Address": a.seenAddress(info)})
 	case kind == "websocket":
 		a.websocket(w, r)
 	case kind == "form":

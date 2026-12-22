@@ -2,7 +2,7 @@
 // where partitioning and third-party rules apply.
 (() => {
   const boot = performance.now();
-  const { sid, primary, stun } = document.body.dataset;
+  const { sid, primary, stun, address } = document.body.dataset;
   const parentOrigin = `https://${primary}`;
   const send = (m) => parent.postMessage(m, parentOrigin);
 
@@ -54,7 +54,7 @@
     await xhr(`/c/${sid}/challenge_post`, JSON.stringify({ ua: navigator.userAgent, width: innerWidth, height: innerHeight, page: pageSignals }));
     const websocket = openWebSocket();
     const result = await window.runProbes({
-      sid, stun, pageSignals,
+      sid, stun, address, pageSignals,
       onStart: (name, done, total) => send({ type: 'progress', name, done, total }),
     });
     await websocket;

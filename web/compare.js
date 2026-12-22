@@ -471,6 +471,8 @@
     const gate = c.gate;
     if (gate && gate.agrees === false) add('engine.claim', 'the engine that runs is not the one the user agent claims', { engine: gate.engine, claimed: gate.claimed, marks: gate.marks });
 
+    if (c.second?.facts?.media?.snapshot?.stun?.address === 'different') add('webrtc.address', 'WebRTC reaches the internet from another address than this page: a VPN or proxy may cover only one of them', { address: 'different' });
+
     // Android's WebView names its app on each request, whatever user agent the app gave it.
     const app = headerOf(nav, 'x-requested-with');
     if (app && brands.length && !brands.some((b) => /WebView/.test(b.brand))) add('engine.webview', 'a WebView that the client hints name otherwise', { 'x-requested-with': app, brands });

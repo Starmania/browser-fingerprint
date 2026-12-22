@@ -83,8 +83,9 @@ visitor's address from PROXY v2, behind a TCP proxy; the visitor's SYN then has 
 IP and TCP headers. Every flag also works as `FP_<FLAG>`; `go run . -h` lists them.
 
 Reports stay in memory for 30 minutes, at most 5,000, and never reach the disk. Anyone with a report's link
-can read it, IP address included. `-stun` is off by default, because it sends visitors' addresses to the STUN
-server.
+can read it, IP address included. `-stun` asks a STUN server for the address WebRTC uses, and says whether
+it is the one the page sees, as when a VPN covers only one. It is off by default, because the STUN server then sees
+visitors' addresses; the site doesn't store what it answers.
 
 ## How it captures
 

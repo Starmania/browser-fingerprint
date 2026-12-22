@@ -175,6 +175,12 @@
     el('pre', { textContent: (r.headers ?? []).join('\n') })))));
   const probes = Object.entries(client.probes ?? {}).sort(([x], [y]) => x.localeCompare(y));
   block('probes', 'JavaScript checks', probes.length ? String(probes.length) : 'the checks did not finish', () => probes.map(([name, v]) => detail(name.replaceAll('_', ' '), v)));
+  const rtc = client.second?.facts?.media?.snapshot;
+  if (rtc) {
+    const found = { same: 'same public address as this page', different: 'another public address than this page', 'other family': 'a public address of the other IP version' }[rtc.stun?.address]
+      ?? (rtc.stun?.answered_ms != null ? 'a public address was found' : rtc.stun ? 'no answer from STUN' : rtc.connection ? 'available' : 'unavailable');
+    block('webrtc', 'WebRTC', found, () => detail('Candidates and offer', { ...rtc.connection, stun: rtc.stun, ice_state: rtc.ice_state }));
+  }
   if (client.chrome) block('chrome', 'Chrome checks', client.chrome.top?.skipped ?? 'page and frame', () => Object.entries(client.chrome).map(([k, v]) => detail(k, v)));
 
   // A visit with ?click runs some checks before the click and again after it.

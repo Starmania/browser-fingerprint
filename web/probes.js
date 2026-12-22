@@ -47,30 +47,55 @@
     return parts.join(' ');
   }
 
-  async function connectionSnapshot(stun) {
+  // IPv6 has many addresses per device and changes them, so only the network half counts.
+  function network(address) {
+    if (!address.includes(':')) return address;
+    const [head, tail = ''] = new URL(`http://[${address}]`).hostname.slice(1, -1).split('::');
+    const left = head ? head.split(':') : [], right = tail ? tail.split(':') : [];
+    return [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right].slice(0, 4).join(':');
+  }
+
+  // Whether the public addresses WebRTC found are the one this site sees. Only the answer is kept:
+  // the addresses stay in this page. A visit over IPv6 and an IPv4 answer can't be compared.
+  function sameAddress(seen, found) {
+    const family = found.filter((x) => x.includes(':') === seen.includes(':'));
+    if (!seen || !found.length) return null;
+    if (!family.length) return 'other family';
+    return family.some((x) => network(x) === network(seen)) ? 'same' : 'different';
+  }
+
+  async function connectionSnapshot(stun, address) {
     if (!self.RTCPeerConnection) return { connection: null, outcome: 'unavailable' };
     const started_ms = Date.now();
     const pc = new RTCPeerConnection({ iceServers: stun ? [{ urls: stun }] : [] });
     const channel = pc.createDataChannel('');
     const pub_candidates = [];
+    const found = []; // public addresses, never stored
+    let first = null, onFound;
+    const answered = new Promise((r) => { onFound = r; });
     pc.onicecandidate = (e) => {
+      const parts = e.candidate?.candidate?.split(' ');
+      if (parts?.[7] === 'srflx') { found.push(parts[4]); first ??= Date.now(); onFound(); }
       if (e.candidate?.candidate) pub_candidates.push({ candidate: redactCandidate(e.candidate.candidate), observed_ms: Date.now() });
     };
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     await Promise.race([
       new Promise((r) => { pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && r(); }),
+      // Chrome goes on gathering long after the answer. The wait is for one of the other IP version.
+      answered.then(() => sleep(300)),
       sleep(1500),
     ]);
     const snapshot = {
       connection: { pub_candidates, data_channel: !!channel, sdp: offer.sdp },
       started_ms, finished_ms: Date.now(), ice_state: pc.iceGatheringState,
+      ...(stun && { stun: { answered_ms: first && first - started_ms, address: sameAddress(address, found) } }),
     };
     pc.close();
     return snapshot;
   }
 
-  async function mediaFacts(stun) {
+  async function mediaFacts(stun, address) {
     const receiver = self.RTCRtpReceiver?.getCapabilities
       ? {
         outcome: 'observed',
@@ -104,7 +129,7 @@
         video_decoding: decoding ? await Promise.all(VIDEO_TYPES.map((t) => decode(t, 'video'))) : null,
         message_length: length,
       },
-      snapshot: await connectionSnapshot(stun),
+      snapshot: await connectionSnapshot(stun, address),
     };
   }
 
@@ -135,7 +160,7 @@
     ctx.fillText('Fingerprint, 1.23 ✓ 🦊', 4, 6);
   }
 
-  async function runProbes({ stun, pageSignals, onStart }) {
+  async function runProbes({ stun, address, pageSignals, onStart }) {
     const worker = new Worker('/static/worker.js');
     const call = (op, ...args) => callWorker(worker, op, args);
     const sid = document.body.dataset.sid;
@@ -245,7 +270,7 @@
       },
       math: () => Object.fromEntries(['acos', 'acosh', 'asin', 'asinh', 'atan', 'atanh', 'cbrt', 'cos', 'cosh', 'exp', 'expm1', 'log1p', 'sin', 'sinh', 'tan', 'tanh'].map((f) => [f, Math[f](f === 'acosh' ? 1.5 : 0.5)])),
       media: async () => {
-        facts.media = await mediaFacts(stun);
+        facts.media = await mediaFacts(stun, address);
         const p = facts.media.preparation;
         return { canPlay: [...AUDIO_TYPES, ...VIDEO_TYPES].map((t) => document.createElement('video').canPlayType(t)), message_length: p.message_length };
       },

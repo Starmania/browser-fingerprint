@@ -347,6 +347,11 @@ group('headers', () => {
     expect(differs(compare(real, windows))).toContain('page.probes.environment.platform');
   });
 
+  test('another WebRTC address than the page is a contradiction, no answer or another IP version is not', () => {
+    const ids = (address) => selfCheck(changed((s) => { s.client.second.facts.media.snapshot.stun = { answered_ms: 90, address }; })).map((x) => x.id);
+    expect(['different', 'same', 'other family', null].map(ids)).toEqual([['webrtc.address'], [], [], []]);
+  });
+
   test('a Mac user agent without the touch measurement may be an iPad', () => {
     const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
     const os = (client) => describe({ user_agent: ua, requests: {}, client }).os.name;
