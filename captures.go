@@ -9,56 +9,16 @@ import (
 	"time"
 )
 
-// Browsing saved captures (-captures DIR): the client matrix's runs, ranked by
-// tools/results_site.py into DIR/results.json, and each saved session opened as a live report.
+// Saved sessions (-captures DIR) opened as live reports: DIR/<run>/<client>-session.json.
 
 // captureName is what a run directory or a client may be called: no separators, no dot-dot.
 var captureName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
-// captureCSP lets the runs pages run this site's own scripts and nothing else, as the report does.
-const captureCSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-
-func (a *App) capturesOn(w http.ResponseWriter) bool {
-	if a.captures == "" {
-		http.Error(w, "this server was started without -captures", http.StatusNotFound)
-		return false
-	}
-	return true
-}
-
-// runs serves /runs and /runs/{run}: the same page, which reads /api/results and shows one run when
-// the path names it.
-func (a *App) runs(w http.ResponseWriter, r *http.Request) {
-	if !a.capturesOn(w) {
-		return
-	}
-	run := r.PathValue("run")
-	if run != "" && !captureName.MatchString(run) {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Content-Security-Policy", captureCSP)
-	a.render(w, "runs.html", map[string]any{"Run": run})
-}
-
-// apiResults serves DIR/results.json, written by tools/results_site.py.
-func (a *App) apiResults(w http.ResponseWriter, r *http.Request) {
-	if !a.capturesOn(w) {
-		return
-	}
-	b, err := os.ReadFile(filepath.Join(a.captures, "results.json"))
-	if err != nil {
-		http.Error(w, "no results.json in the captures directory; run tools/results_site.py", http.StatusNotFound)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(b)
-}
-
 // captureReport serves /runs/{run}/{client}: it loads the saved session into the store, under its own
 // id, and sends the browser to that session's report.
 func (a *App) captureReport(w http.ResponseWriter, r *http.Request) {
-	if !a.capturesOn(w) {
+	if a.captures == "" {
+		http.Error(w, "this server was started without -captures", http.StatusNotFound)
 		return
 	}
 	run, client := r.PathValue("run"), r.PathValue("client")
@@ -76,7 +36,7 @@ func (a *App) captureReport(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unreadable session: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/report/"+v.ID+"?from="+run+"&client="+client, http.StatusSeeOther)
+	http.Redirect(w, r, "/report/"+v.ID, http.StatusSeeOther)
 }
 
 // Load puts a saved session (what /api/session served) back in the store under its own id, or

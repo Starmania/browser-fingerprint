@@ -32,7 +32,7 @@ func main() {
 	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
-	captures := flag.String("captures", "", "a directory of saved runs (captures/matrix) to browse at /runs, ranked by tools/results_site.py")
+	captures := flag.String("captures", "", "a directory of saved runs: /runs/<run>/<client> opens <dir>/<run>/<client>-session.json as a report")
 	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as lab/vendors. Empty runs none")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
@@ -75,7 +75,7 @@ func main() {
 	srv.ProxyProtocol = *proxyProto
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)
 	if *captures != "" {
-		log.Printf("saved runs from %s at https://%s/runs", *captures, *primary)
+		log.Printf("saved runs from %s at https://%s/runs/<run>/<client>", *captures, *primary)
 	}
 	log.Fatal(srv.Serve(ln))
 }

@@ -73,7 +73,7 @@ type App struct {
 	cross   string
 	pages   *template.Template
 	stun    string
-	// captures is the directory -captures names: saved runs to browse at /runs. Empty turns that off.
+	// captures is the directory -captures names: saved runs to open at /runs/<run>/<client>. Empty turns that off.
 	captures string
 	// checks are the extra scripts -checks adds to the page (checks.go), nil without it.
 	checks *Checks
@@ -82,14 +82,11 @@ type App struct {
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
-	mux.HandleFunc("GET /runs", a.runs)
-	mux.HandleFunc("GET /runs/{run}", a.runs)
 	mux.HandleFunc("GET /runs/{run}/{client}", a.captureReport)
-	mux.HandleFunc("GET /api/results", a.apiResults)
 	mux.HandleFunc("GET /api/docs", a.docs)
 	mux.HandleFunc("GET /api/all", a.apiAll)
 	mux.HandleFunc("GET /api/clean", a.apiClean)
