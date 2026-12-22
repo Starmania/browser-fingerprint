@@ -358,6 +358,18 @@ group('headers', () => {
     expect(describe({ ...laptop, client: { collector: 2 } }).partial).toEqual(['probes']);
   });
 
+  test("Firefox's cookie protection setting is the user's: a real visit with it off", () => {
+    const off = fixture('firefox-cookies-off'), base = capture('firefox-162-linux-20261220-laptop');
+    const r = compare(off, base);
+    expect(differs(r)).toEqual([]);
+    expect(row(r, 'headers.cors_script.referer').status).toBe('device');
+    expect(differs(compare(off, base, { fresh: true })).length).toBeGreaterThan(8);
+    // The same moves without the rest of the setting's effects are not explained by it.
+    const alone = structuredClone(off);
+    alone.client.partition = structuredClone(base.session.client.partition);
+    expect(differs(compare(alone, base))).toContain('headers.cors_script');
+  });
+
   test('a click just before the form is sent is not the browser', () => {
     const r = against((s) => { s.requests.form.order.push('sec-fetch-user: ?1'); });
     expect([differs(r), row(r, 'headers.form.sec-fetch-user').status]).toEqual([[], 'setup']);

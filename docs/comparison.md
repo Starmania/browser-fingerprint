@@ -40,6 +40,9 @@ window); `noise` (changes between runs); `setup` (follows the display, network, 
 `fresh` says that both sides ran on fresh profiles, as in the lab: what a user or an extension could have
 changed then counts.
 
+Two visits of one version can differ by a setting that changes several fields at once, such as Firefox's cookie
+protection. The engine then needs the setting's other effects before it puts them down to the user.
+
 Which status a field can get comes from a table, `web/fields.js`, checked against repeat captures. A field that
 differs between two genuine noise-related captures can't be `differs`.
 

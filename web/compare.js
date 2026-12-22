@@ -318,16 +318,29 @@
   // Headers a user turns on in the settings. Brave sends sec-gpc by default, so there it is the browser's.
   const PRIVACY = ['dnt', 'sec-gpc'];
 
+  // Firefox with its cookie protection off or strict (network.cookie.cookieBehavior 0 or 1 instead of 5)
+  // sends no sec-fetch-storage-access, and leaves referer where it was first set: with the protection it
+  // sets it again, last. Both follow the setting, seen here as a cross-site frame without the header.
+  const COOKIE_SETTING = "Firefox's cookie protection setting";
+  function cookieSettingDiffers(a, b, meta, other) {
+    if (meta.engine?.name !== 'gecko' || other.engine?.name !== 'gecko') return false;
+    const sent = [a, b].map((s) => s.requests?.iframe?.order?.some((h) => nameOf(h) === 'sec-fetch-storage-access'));
+    const split = [a, b].map((s) => s.client?.partition?.partitioned);
+    return sent.includes(true) && sent.includes(false) && split[sent.indexOf(false)] === false;
+  }
+
   function headerRows(kind, orderA, orderB, ctx, rows) {
     const id = `headers.${kind}`;
     const push = (suffix, status, a, b, why) => rows.push({ id: id + suffix, layer: 'headers', status, a, b, why });
     if (!orderA || !orderB) return void push('', 'skipped', orderA, orderB, `not measured on side ${orderA ? 'b' : 'a'}`);
     const a = unhost(orderA), b = unhost(orderB);
+    const slot = (list, name) => list.find((s) => nameOf(s) === name) ?? null;
     const reached = REACHED_BY[kind] ?? [];
     const oneBrave = [ctx.a, ctx.b].filter((m) => m.browser?.name === 'brave').length === 1;
     const privacy = PRIVACY.filter((name) => !(name === 'sec-gpc' && oneBrave));
-    const keep = (list) => list.filter((s) => !reached.includes(nameOf(s)) && !privacy.includes(nameOf(s)));
-    const slot = (list, name) => list.find((s) => nameOf(s) === name) ?? null;
+    // Without referer on one side only, that isn't the setting: it is compared as usual.
+    const byCookies = !ctx.cookieSetting ? [] : slot(a, 'referer') && slot(b, 'referer') ? ['sec-fetch-storage-access', 'referer'] : ['sec-fetch-storage-access'];
+    const keep = (list) => list.filter((s) => !reached.includes(nameOf(s)) && !privacy.includes(nameOf(s)) && !byCookies.includes(nameOf(s)));
     const r = self.compareHeaders(keep(a), keep(b));
 
     // Priority is left out when it would be the default u=3: its absence is an urgency too.
@@ -352,6 +365,14 @@
     };
     for (const name of reached) aside(name, 'setup', 'follows how the request started: typed, by a link, reloaded or after a click');
     if (cookies && ![...extra, ...missing].includes('sec-fetch-storage-access')) aside('sec-fetch-storage-access', 'device', 'the user can block third-party cookies');
+    if (ctx.cookieSetting) {
+      const after = (list) => list.map(nameOf).filter((n) => n !== 'sec-fetch-storage-access' && !privacy.includes(n)).indexOf('referer');
+      if (byCookies.includes('referer') && !reached.includes('referer')) {
+        const x = slot(a, 'referer'), y = slot(b, 'referer');
+        if (x !== y) push('.referer', 'differs', x, y, 'another value');
+        else if (after(a) !== after(b)) push('.referer', 'device', x, y, `another place, from ${COOKIE_SETTING}`);
+      }
+    }
     for (const name of privacy) aside(name, 'device', "the user's privacy setting");
     if (!extra.includes('accept-language') && !missing.includes('accept-language')) aside('accept-language', 'device', "the user's languages");
     if (![...extra, ...missing].includes('x-requested-with')) aside('x-requested-with', 'setup', 'the app that holds the WebView');
@@ -382,7 +403,7 @@
     if (kind === 'none' && !force) return { kind, reasons, caveats, counts, rows: [] };
     const s = a.session, t = b.session;
     const reachable = (m) => m.network === 'lan' || m.network === 'internet';
-    const ctx = { a: a.meta, b: b.meta, kind, fresh, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
+    const ctx = { a: a.meta, b: b.meta, kind, fresh, cookieSetting: kind === 'noise' && !fresh && cookieSettingDiffers(s, t, a.meta, b.meta), tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
     const rows = [];
     walk('tls', [], tlsFields(s), tlsFields(t), ctx, rows);
     walk('http2', [], http2Fields(s), http2Fields(t), ctx, rows);

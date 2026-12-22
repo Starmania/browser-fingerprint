@@ -76,6 +76,9 @@
   const setting = (why) => (a, b, ctx) => (ctx.kind === 'noise' && !ctx.fresh ? { status: 'device', why } : null);
   const blocked = setting('the user can block storage and cookies, in every frame or only in cross-site ones');
 
+  // A setting in Firefox's preferences page. In Chrome only a flag or a driver changes it.
+  const partition = (a, b, ctx) => (ctx.a.engine?.name === 'gecko' ? setting("Firefox's cookie protection setting")(a, b, ctx) : null);
+
   // Windows, macOS and iOS browsers give one fixed name, whatever the processor.
   const platform = (a, b, ctx) => (['windows', 'macos', 'ios'].includes(ctx.a.os?.name) && ctx.a.os.name === ctx.b.os?.name
     ? { status: 'differs', why: 'fixed on this system, so another one was set or betrays another system' } : null);
@@ -211,6 +214,7 @@
     // Page: the browser itself
     ['page.probes.audio.**', 'browser', ''],
     ['page.probes.clock_resolution.**', 'browser', ''],
+    ['page.probes.computed_style_hash.properties', 'browser', '', setting('an experimental feature switched on or off adds or removes CSS properties')],
     ['page.probes.computed_style_hash.**', 'browser', ''],
     ['page.probes.console.**', 'browser', ''],
     ['page.probes.dom_mutation', 'browser', ''],
@@ -258,7 +262,7 @@
     [`${CHROME}.skipped`, 'browser', ''],
     [`${CHROME}.engine`, 'browser', ''],
 
-    ['page.partition.**', 'browser', "storage partitioning, or the user's choice on third-party cookies"],
+    ['page.partition.**', 'browser', "storage partitioning, or the user's choice on third-party cookies", partition],
     ['page.gate.**', 'browser', ''],
   ].map(([path, scope, why, compare]) => ({ path, parts: path.split('.'), scope, why, compare }));
 
