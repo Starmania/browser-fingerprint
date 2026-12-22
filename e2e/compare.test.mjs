@@ -156,7 +156,7 @@ group('relate and pick', () => {
     expect(relate(meta({ browser: { channel: null } }), meta(testing)).kind).toBe('difference');
   });
 
-  test('pick: noise, then the same channel, then complete, then new; one version away at most', () => {
+  test('pick: noise, then the same channel, then complete, then new; two versions away at most', () => {
     const away = entry('158', { browser: { version: '158.0' }, engine: { version: '158.0' }, captured: '2026-12-30' });
     const beta = entry('beta', { browser: { channel: 'beta' }, captured: '2026-12-29' });
     const partial = entry('partial', { partial: ['tls'], captured: '2026-12-28' });
@@ -165,7 +165,13 @@ group('relate and pick', () => {
     const order = [];
     while (list.length) { const p = pick(meta(), list); order.push(`${p.entry.id} ${p.kind}`); list.splice(list.indexOf(p.entry), 1); }
     expect(order).toEqual(['older noise', 'old noise', 'partial noise', 'beta noise', '158 evolution']);
-    expect(pick(meta(), [entry('157', { browser: { version: '157.0' }, engine: { version: '157.0' } })])).toBeNull();
+    const v = (n) => entry(n, { browser: { version: `${n}.0` }, engine: { version: `${n}.0` }, captured: `2026-11-${n - 140}` });
+    expect(pick(meta(), [v('157'), v('158'), v('161')])).toMatchObject({ entry: { id: '158' }, kind: 'evolution' });
+    expect(pick(meta(), [v('157')])).toMatchObject({ entry: { id: '157' }, kind: 'evolution' });
+    expect(pick(meta(), [v('156')])).toBeNull();
+    const unknown = meta({ browser: { channel: null } });
+    expect(pick(unknown, [beta, older]).entry.id).toBe('older');
+    expect(pick(unknown, [entry('playwright', { browser: { package: 'playwright' }, captured: '2026-12-30' }), older]).entry.id).toBe('older');
     expect(pick(meta(), [])).toBeNull();
   });
 
@@ -318,10 +324,32 @@ group('headers', () => {
     expect([row.status, row.why.includes('sec-gpc')]).toEqual(['differs', true]);
   });
 
-  test('an extension adding a global is not the browser, unless there is none', () => {
+  test('an extension adding a global is not the browser, unless both profiles are fresh', () => {
     const wallet = changed((s) => { const a = s.client.probes.environment_audit; a.window_properties += 1; a.hash = '0'; });
     expect(differs(compare(laptop, wallet))).toEqual([]);
-    expect(differs(compare(laptop, wallet, { extensions: false }))).toEqual(['page.probes.environment_audit.window_properties', 'page.probes.environment_audit.hash']);
+    expect(differs(compare(laptop, wallet, { fresh: true }))).toEqual(['page.probes.environment_audit.window_properties', 'page.probes.environment_audit.hash']);
+  });
+
+  test('blocked storage and cookies are the user\'s, unless both profiles are fresh', () => {
+    const strict = changed((s) => { s.client.probes.storage.local = 'threw SecurityError'; s.client.probes.environment.cookieEnabled = false; });
+    setHeader(strict.requests.iframe, 'sec-fetch-storage-access', 'none');
+    expect(differs(compare(laptop, strict))).toEqual([]);
+    expect(differs(compare(laptop, strict, { fresh: true }))).toHaveLength(3);
+  });
+
+  test('navigator.platform names the system on Windows, macOS and iOS', () => {
+    const windows = JSON.parse(JSON.stringify(firefox).replaceAll('X11; Linux x86_64', 'Windows NT 10.0; Win64; x64'));
+    expect(selfCheck(windows).map((x) => x.id)).toContain('system.platform');
+    const real = JSON.parse(JSON.stringify(windows).replaceAll('Linux x86_64', 'Win32'));
+    expect(selfCheck(real)).toEqual([]);
+    expect(differs(compare(real, windows))).toContain('page.probes.environment.platform');
+  });
+
+  test('a Mac user agent without the touch measurement may be an iPad', () => {
+    const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+    const os = (client) => describe({ user_agent: ua, requests: {}, client }).os.name;
+    const touch = (maxTouchPoints) => ({ probes: { environment: { userAgent: ua, maxTouchPoints } } });
+    expect([os(undefined), os(touch(0)), os(touch(5))]).toEqual([null, 'macos', 'ios']);
   });
 
   test('a visit without measurements is partial', () => {
@@ -365,7 +393,10 @@ group('page fields', () => {
     const set = (name, v) => against((s) => { s.client.chrome.top.permissions.states[name] = v; });
     expect(row(set('notifications', 'denied'), 'page.chrome.top.permissions.states.notifications').status).toBe('setup');
     expect(differs(set('notifications', 'threw TypeError'))).toHaveLength(1);
-    expect(differs(set('background-sync', 'denied'))).toHaveLength(1);
+    expect(differs(set('background-sync', 'denied'))).toEqual([]);
+    expect(differs(set('background-sync', 'timed out'))).toHaveLength(1);
+    // Between two browsers it is their defaults.
+    expect(differs(compare(capture('chrome-159-linux-20261219-laptop'), capture('brave-159-linux-20261220-laptop')))).toContain('page.chrome.top.permissions.states.background-sync');
   });
 
   test('hardware codecs, script positions and Brave\'s random values are not the browser', () => {

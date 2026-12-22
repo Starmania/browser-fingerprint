@@ -47,9 +47,8 @@ var captureIDs = func() map[string]bool {
 
 // clientSections are the only top-level keys a page may store.
 var clientSections = map[string]bool{
-	"collector": true, "engine": true, "transport": true, "browser": true, "timeline": true, "challenge_page_timeline": true,
-	"intervals": true, "orchestrator": true, "interaction": true, "resource_timing": true, "second": true,
-	"probes": true, "provenance": true, "gate": true, "click": true, "before_click": true, "after_click": true, "chrome": true, "vendors": true, "partition": true,
+	"collector": true, "engine": true, "transport": true, "browser": true, "interaction": true, "resource_timing": true, "second": true,
+	"probes": true, "gate": true, "click": true, "before_click": true, "after_click": true, "chrome": true, "vendors": true, "partition": true,
 }
 
 const maxClientBody = 2 << 20

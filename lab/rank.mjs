@@ -135,7 +135,7 @@ function client(name, session, control) {
   const metaA = describe(control.session);
   out.gap = versionGap(metaA, meta);
   if (out.gap) return out;
-  const { rows, counts } = compare(control.session, session, { force: true, extensions: false });
+  const { rows, counts } = compare(control.session, session, { force: true, fresh: true });
   out.differences = counts.differs;
   out.compared = rows.length - counts.skipped;
   const cut = ({ id, why, a, b }) => ({ id, why: brief(why, 300), a: brief(a), b: brief(b) });
@@ -207,7 +207,7 @@ function text(run) {
 }
 
 export function clickText(c) {
-  if (!c.click) return 'not tested (?auto)';
+  if (!c.click) return 'not tested (no click)';
   const { how, via, held_ms: held, moves } = c.click;
   return `${how ?? via}${held == null ? '' : `, held ${held} ms`}, ${moves} move${moves === 1 ? '' : 's'} before it`;
 }

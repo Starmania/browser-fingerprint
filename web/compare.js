@@ -82,14 +82,15 @@
 
   function osOf(session, { ua, data, high }) {
     const platform = data.platform || /"([^"]*)"/.exec(headerOf(session.requests?.navigation, 'sec-ch-ua-platform') ?? '')?.[1];
-    const touch = session.client?.probes?.environment?.maxTouchPoints ?? 0;
+    const touch = session.client?.probes?.environment?.maxTouchPoints;
     let name = null;
     if (platform) name = OS[platform] ?? null;
     else if (/iPhone|iPad|iPod/.test(ua)) name = 'ios';
     else if (/Android/.test(ua)) name = 'android';
     else if (/Windows NT/.test(ua)) name = 'windows';
     // An iPad asks for desktop sites under a Mac user agent; no Mac has a touch screen.
-    else if (/Macintosh/.test(ua)) name = touch > 1 ? 'ios' : 'macos';
+    // Without that measurement, either is possible.
+    else if (/Macintosh/.test(ua)) name = touch == null ? null : touch > 1 ? 'ios' : 'macos';
     else if (/CrOS/.test(ua)) name = null;
     else if (/Linux/.test(ua)) name = 'linux';
     // The user agent's own version is frozen (Android 10, Windows NT 10.0), so it is never used.
@@ -191,14 +192,18 @@
   }
 
   function pick(meta, index) {
-    const channel = (r) => (meta.browser.channel != null && r.entry.meta.browser.channel === meta.browser.channel ? 0 : 1);
+    // A visit rarely shows its channel. It is then taken for a stable one, not for a beta.
+    const wanted = meta.browser.channel ?? 'stable';
+    const channel = (r) => ((r.entry.meta.browser.channel ?? 'stable') === wanted ? 0 : 1);
+    // Playwright's Chromium follows a testing configuration that no other build has.
+    const testBuild = (r) => (r.entry.meta.browser.package === 'playwright' && meta.browser.package !== 'playwright' ? 1 : 0);
+    const distance = (r) => Math.abs(major(meta.browser.version) - major(r.entry.meta.browser.version));
     const lacking = (r) => r.entry.meta.partial?.length ?? 0;
     const day = (r) => String(r.entry.meta.captured ?? '');
-    const first = (list) => list.sort((x, y) => channel(x) - channel(y) || lacking(x) - lacking(y)
+    const first = (list) => list.sort((x, y) => distance(x) - distance(y) || channel(x) - channel(y) || testBuild(x) - testBuild(y) || lacking(x) - lacking(y)
       || day(y).localeCompare(day(x)) || x.entry.id.localeCompare(y.entry.id))[0];
     const related = index.map((entry) => ({ entry, ...relate(meta, entry.meta) }));
-    const near = (r) => Math.abs(major(meta.browser.version) - major(r.entry.meta.browser.version)) === 1;
-    const best = first(related.filter((r) => r.kind === 'noise')) ?? first(related.filter((r) => r.kind === 'evolution' && near(r)));
+    const best = first(related.filter((r) => r.kind === 'noise')) ?? first(related.filter((r) => r.kind === 'evolution' && distance(r) <= 2));
     return best ? { entry: best.entry, kind: best.kind, caveats: best.caveats } : null;
   }
 
@@ -328,7 +333,10 @@
     // Priority is left out when it would be the default u=3: its absence is an urgency too.
     const idle = (name) => name === 'priority' && urgency(slot(a, name) ?? slot(b, name)) === 'priority: ';
     const extra = r.extra.filter((n) => !idle(n)), missing = r.missing.filter((n) => !idle(n));
-    const values = r.values.filter((v) => !v.name.startsWith('x-fp-') && v.name !== 'x-requested-with' && (v.name === 'priority'
+    // Its value says whether cross-site frames get their cookies, which the user can block. That it is
+    // sent at all is the browser's.
+    const cookies = ctx.kind === 'noise' && !ctx.fresh;
+    const values = r.values.filter((v) => !v.name.startsWith('x-fp-') && !(cookies && v.name === 'sec-fetch-storage-access') && v.name !== 'x-requested-with' && (v.name === 'priority'
       ? urgency(`priority: ${v.mine}`) !== urgency(`priority: ${v.theirs}`) : !v.note));
     const why = [
       extra.length && `only in a: ${extra.join(', ')}`,
@@ -343,6 +351,7 @@
       if (x !== y) push(`.${name}`, status, x, y, reason);
     };
     for (const name of reached) aside(name, 'setup', 'follows how the request started: typed, by a link, reloaded or after a click');
+    if (cookies && ![...extra, ...missing].includes('sec-fetch-storage-access')) aside('sec-fetch-storage-access', 'device', 'the user can block third-party cookies');
     for (const name of privacy) aside(name, 'device', "the user's privacy setting");
     if (!extra.includes('accept-language') && !missing.includes('accept-language')) aside('accept-language', 'device', "the user's languages");
     if (![...extra, ...missing].includes('x-requested-with')) aside('x-requested-with', 'setup', 'the app that holds the WebView');
@@ -366,14 +375,14 @@
   // How many scripts the widget's page had, which tells apart the versions of this site's page.
   const scriptsOf = (session) => session.client?.probes?.document_structure?.tags?.split(' ').filter((t) => t === 'script').length ?? null;
 
-  function compare(x, y, { force = false, extensions = true } = {}) {
+  function compare(x, y, { force = false, fresh = false } = {}) {
     const a = captureOf(x), b = captureOf(y);
     const { kind, reasons, caveats } = relate(a.meta, b.meta);
     const counts = { same: 0, differs: 0, device: 0, noise: 0, setup: 0, skipped: 0 };
     if (kind === 'none' && !force) return { kind, reasons, caveats, counts, rows: [] };
     const s = a.session, t = b.session;
     const reachable = (m) => m.network === 'lan' || m.network === 'internet';
-    const ctx = { a: a.meta, b: b.meta, kind, extensions, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
+    const ctx = { a: a.meta, b: b.meta, kind, fresh, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
     const rows = [];
     walk('tls', [], tlsFields(s), tlsFields(t), ctx, rows);
     walk('http2', [], http2Fields(s), http2Fields(t), ctx, rows);
@@ -409,6 +418,10 @@
       if (brands.length && hint !== named) add('hints.brand', `the user agent and the client hints disagree on ${brand}`, { user_agent: ua, brands });
     }
     if (data.mobile != null && ua && data.mobile !== /Mobile/.test(ua)) add('hints.mobile', 'the user agent and the client hints disagree on mobile', { user_agent: ua, mobile: data.mobile });
+    // Without client hints, the only other place where the page names the system.
+    const NAVIGATOR = [[/iPhone/, /^iPhone/], [/iPad/, /^iPad/], [/Macintosh/, /^Mac/], [/Windows NT/, /^Win/], [/Android|Linux|CrOS/, /^(Linux|Android)/]];
+    const expected = NAVIGATOR.find(([re]) => re.test(ua))?.[1];
+    if (expected && typeof env.platform === 'string' && env.platform && !expected.test(env.platform)) add('system.platform', 'navigator.platform names another system than the user agent', { user_agent: ua, platform: env.platform });
     const PLATFORM = { Linux: /X11; .*Linux/, Android: /Android/, Windows: /Windows NT/, macOS: /Macintosh/ };
     if (ua && PLATFORM[data.platform] && !PLATFORM[data.platform].test(ua)) add('hints.platform', 'the user agent and the client hints name another system', { user_agent: ua, platform: data.platform });
 

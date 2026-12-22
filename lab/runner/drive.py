@@ -1,7 +1,7 @@
 """Python automation frameworks, run the way drive.mjs runs the JavaScript ones: open the page with the
 framework's defaults, click the widget's checkbox, and keep it open, while launch.py waits for the
 results through the ?run= tag. pydoll, DrissionPage, botasaurus and selenium-driverless don't click
-yet: launch.py gives them ?auto.
+yet: launch.py opens a plain visit for them.
 
 No target passes --ignore-certificate-errors: Chrome shows an "unsupported command-line flag" bar
 for it, which shortens the viewport. launch.py makes Chrome trust the test CA instead (see there);

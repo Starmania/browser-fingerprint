@@ -155,7 +155,7 @@ func TestSessionFlow(t *testing.T) {
 	}
 
 	// Only known sections are stored.
-	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"collector":2,"engine":"webkit","evil":1,"second":{"startup_ms":5},"challenge_page_timeline":{"sent":7}}`))
+	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"collector":2,"engine":"webkit","evil":1,"second":{"startup_ms":5},"timeline":{"sent":7}}`))
 	if err != nil || stored.StatusCode != http.StatusNoContent {
 		t.Fatalf("store: %v %v", stored, err)
 	}
@@ -194,8 +194,8 @@ func TestSessionFlow(t *testing.T) {
 	if prof["second"].(map[string]any)["startup_ms"] != float64(5) {
 		t.Errorf("profile second = %v", prof["second"])
 	}
-	if cpt, _ := prof["challenge_page_timeline"].(map[string]any); cpt["sent"] != float64(7) {
-		t.Errorf("profile challenge_page_timeline = %v", prof["challenge_page_timeline"])
+	if prof["timeline"] != nil {
+		t.Errorf("stored a retired section: %v", prof["timeline"])
 	}
 	nav := prof["transport"].(map[string]any)["requests"].(map[string]any)["headers"].(map[string]any)["navigation"]
 	if nav == nil {

@@ -44,7 +44,7 @@ The page and tables are generated; don't commit them.
 - **Vendor verdicts** are what each replica concludes. They have false positives: BotRefund flags Tor, Mullvad
   and Chrome for Testing, and epsilonscan.to finds Brave unfocused. Server-side checks are not reproduced.
 - **Zero means these checks saw nothing**, not that a tool can't be detected. jsdom, happy-dom and Lightpanda,
-  and pydoll, DrissionPage, botasaurus and selenium-driverless, run with `?auto`: they never click, so
+  and pydoll, DrissionPage, botasaurus and selenium-driverless, never click, so
   their click is unknown. Those visits no longer record the page's activation before sending either.
 - Playwright's Firefox and Camoufox are patched builds. Compared with themselves they differ little, though
   Playwright's says `navigator.webdriver` is true even with no driver.

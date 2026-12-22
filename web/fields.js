@@ -66,14 +66,25 @@
   // 162 has 994 names on one machine and 996 on the others, whichever its package.
   function windowNames(a, b, ctx) {
     if (!ctx.samePage) return { status: 'setup', why: "this site's scripts add names, and the two pages had not the same ones" };
-    if (ctx.kind === 'noise' && ctx.extensions) return { status: 'device', why: 'for one version, extensions decide it: they add names, and which was not recorded' };
+    if (ctx.kind === 'noise' && !ctx.fresh) return { status: 'device', why: 'for one version, extensions decide it: they add names, and which was not recorded' };
     return ctx.a.engine?.name === 'gecko' && ctx.b.engine?.name === 'gecko'
       ? { status: 'device', why: 'the count varies between machines on Firefox; which names was not recorded' } : null;
   }
 
+  // Between two visits of one version, what the user can set in the browser is the user's. Between two
+  // browsers it is their defaults, and two fresh profiles (the lab's) have nothing set.
+  const setting = (why) => (a, b, ctx) => (ctx.kind === 'noise' && !ctx.fresh ? { status: 'device', why } : null);
+  const blocked = setting('the user can block storage and cookies, in every frame or only in cross-site ones');
+
+  // Windows, macOS and iOS browsers give one fixed name, whatever the processor.
+  const platform = (a, b, ctx) => (['windows', 'macos', 'ios'].includes(ctx.a.os?.name) && ctx.a.os.name === ctx.b.os?.name
+    ? { status: 'differs', why: 'fixed on this system, so another one was set or betrays another system' } : null);
+
   // The browser decides which permissions exist, the user the state of these.
   const permission = (a, b) => ([a, b].every((s) => ['granted', 'denied', 'prompt', 'default'].includes(s))
     ? null : { status: 'differs', why: 'one side does not know this permission' });
+
+  const blockable = (a, b, ctx) => permission(a, b) ?? setting('the user can change this state')(a, b, ctx);
 
   // Where the page's scripts are and at which line says nothing of the browser.
   function stack(a, b) {
@@ -139,7 +150,8 @@
     ['page.probes.emoji_color.*', 'device', 'the emoji font'],
     ['page.probes.environment.language', 'device', 'the locale'],
     ['page.probes.environment.languages', 'device', 'the locale'],
-    ['page.probes.environment.platform', 'device', 'the processor'],
+    ['page.probes.environment.platform', 'device', 'the processor', platform],
+    ['page.probes.environment.cookieEnabled', 'browser', '', blocked],
     ['page.probes.environment.hardwareConcurrency', 'device', 'the processor'],
     ['page.probes.environment.deviceMemory', 'device', 'the memory'],
     ['page.probes.environment.maxTouchPoints', 'device', 'the screen'],
@@ -164,7 +176,8 @@
     ['page.probes.svg_geometry.*', 'device', 'the fonts and the screen scale'],
     ['page.probes.storage.quota', 'device', 'the free disk space'],
     ['page.probes.storage.persisted', 'setup', 'whether this site was visited before'],
-    ['page.probes.storage.*', 'browser', ''],
+    ['page.probes.storage.indexed_db', 'browser', ''],
+    ['page.probes.storage.*', 'browser', '', blocked],
     ['page.probes.stylesheets.media', 'device', "the screen and the user's preferences"],
     ['page.probes.stylesheets.supports', 'browser', ''],
     ['page.probes.summarizer_availability', 'device', 'needs a capable machine and a downloaded model; apis.missing says if it exists'],
@@ -172,7 +185,7 @@
     ['page.probes.worker_navigator.language', 'device', 'the locale'],
     ['page.probes.worker_navigator.languages', 'device', 'the locale'],
     ['page.probes.worker_navigator.timeZone', 'device', 'the time zone'],
-    ['page.probes.worker_navigator.platform', 'device', 'the processor'],
+    ['page.probes.worker_navigator.platform', 'device', 'the processor', platform],
     ['page.probes.worker_navigator.hardwareConcurrency', 'device', 'the processor'],
     ['page.probes.worker_navigator.deviceMemory', 'device', 'the memory'],
     ['page.probes.worker_navigator.**', 'browser', ''],
@@ -201,10 +214,10 @@
     ['page.probes.computed_style_hash.**', 'browser', ''],
     ['page.probes.console.**', 'browser', ''],
     ['page.probes.dom_mutation', 'browser', ''],
-    ['page.probes.empty', 'browser', ''],
     ['page.probes.environment_audit.window_properties', 'browser', '', windowNames],
     ['page.probes.environment_audit.hash', 'browser', '', windowNames],
     ['page.probes.environment_audit.**', 'browser', ''],
+    ['page.probes.empty', 'noise', 'an old check that measured nothing'],
     ['page.probes.error_message_length', 'browser', ''],
     ['page.probes.image.**', 'browser', ''],
     ['page.probes.isolation.**', 'browser', ''],
@@ -230,6 +243,7 @@
     ...['camera', 'clipboard-read', 'geolocation', 'microphone', 'midi', 'notifications', 'push'].map((name) => [`${CHROME}.permissions.states.${name}`, 'setup', USER_PERMISSION, permission]),
     [`${CHROME}.permissions.states.persistent-storage`, 'setup', 'whether this site was visited before', permission],
     [`${CHROME}.permissions.notification`, 'setup', USER_PERMISSION, permission],
+    [`${CHROME}.permissions.states.*`, 'browser', '', blockable],
     [`${CHROME}.permissions.**`, 'browser', ''],
     [`${CHROME}.plugins.plugins`, 'browser', '', farbled],
     [`${CHROME}.plugins.mime_types`, 'browser', '', farbled],

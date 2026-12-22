@@ -36,8 +36,8 @@ shows three comparisons:
 - **evolution**: one browser and system, version after version;
 - **differences**: browsers with the same engine version, on the same system.
 
-A report uses the newest capture of the same browser, version and system, or one a single version away and
-says so. With neither, it compares nothing. You can pick another capture, load a file, or save a visit as
+A report uses the newest capture of the same browser, version and system, or one at most two versions
+away, and says so. With neither, it compares nothing. You can pick another capture, load a file, or save a visit as
 your own reference in this browser.
 
 To add a capture, copy the command at the end of its report, or:

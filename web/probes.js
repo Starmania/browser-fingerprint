@@ -143,7 +143,6 @@
     let image = { effective_type: navigator.connection?.effectiveType ?? '', online: navigator.onLine };
 
     const probes = {
-      empty: () => null,
       audio: async () => {
         const Offline = self.OfflineAudioContext || self.webkitOfflineAudioContext;
         if (!Offline) return 'unavailable';

@@ -37,11 +37,14 @@ ALLOWED = {
     "display": ("desktop", "phone", "virtual", "headless"),
     "network": ("loopback", "tunnel", "lan", "internet"),
     "launch": ("manual", "script"),
+    "profile": ("fresh", "used", "private"),
+    "package": ("official", "deb", "distro", "snap", "flatpak", "playwright"),
+    "arch": ("x86_64", "x86", "arm64", "arm"),
     "click": ("pointer", "touch", "keyboard", "auto", "none"),
 }
 UNKNOWN_OK = ("form", "display", "network", "launch", "click")
-META_KEYS = ("browser", "engine", "os", "form", "device", "machine", "display", "network", "launch", "click",
-             "captured", "partial", "caveats", "source")
+META_KEYS = ("browser", "engine", "os", "form", "device", "machine", "display", "network", "launch", "profile",
+             "click", "captured", "collector", "partial", "caveats", "source")
 BRANDS = {"Google Chrome": "chrome", "Microsoft Edge": "edge", "Brave": "brave", "Opera": "opera",
           "Vivaldi": "vivaldi", "Android WebView": "webview"}
 # What the page measures or did. A capture without one of these has it in meta.partial, but for what
@@ -278,6 +281,20 @@ def click_kind(session):
     return "auto" if not click and re.search(r"[?&]auto(&|$)", session.get("path") or "") else None
 
 
+def architecture(session):
+    """The processor, where the browser tells it. Outside Linux, navigator.platform is a fixed name."""
+    high = dig(session, "client", "probes", "high_entropy_user_agent", "high")
+    named = {("x86", "64"): "x86_64", ("x86", "32"): "x86", ("arm", "64"): "arm64", ("arm", "32"): "arm"}.get(
+        (dig(high, "architecture"), dig(high, "bitness")))
+    platform = dig(session, "client", "probes", "environment", "platform")
+    return named or {"Linux x86_64": "x86_64", "Linux aarch64": "arm64"}.get(platform)
+
+
+def collector(session):
+    """The version of the page's checks. Sessions from before version 2 don't say it."""
+    return dig(session, "client", "collector") or 1
+
+
 def facts(session):
     """Every field of meta the session proves by itself; None for the others."""
     ua, engine = user_agent(session), dig(session, "client", "gate", "engine") or dig(session, "client", "engine")
@@ -300,7 +317,7 @@ def facts(session):
             os_version = "11" if int(platform.split(".")[0]) >= 13 else "10"
     elif "Macintosh" in ua:
         # An iPad asks for desktop sites with a Mac's user agent, but has a touch screen.
-        if not dig(session, "client", "probes", "environment", "maxTouchPoints"):
+        if dig(session, "client", "probes", "environment", "maxTouchPoints") == 0:
             os_name, form, os_version = "macos", "desktop", platform or None
     elif re.search(r"\bLinux\b", ua):
         os_name, form = "linux", "desktop"
@@ -310,7 +327,7 @@ def facts(session):
     address = client_address(session)
     return {
         "browser": name, "version": version, "engine": engine, "engine_version": engine_version,
-        "os": os_name, "os_version": os_version, "form": form, "device": dig(high, "model") or None,
+        "os": os_name, "os_version": os_version, "arch": architecture(session), "form": form, "device": dig(high, "model") or None,
         "display": "headless" if "Headless" in ua else None,
         "network": "internet" if address and address.is_global else None,
         "click": click_kind(session), "captured": captured(session),
@@ -446,7 +463,7 @@ def build(raw, given):
     # Firefox gives only its major version, Brave zeroes the rest: a flag may complete those.
     short = proven["version"] and not re.search(r"\.[1-9]\d*(\.\d+)?$", proven["version"])
     for field in ("browser", "channel", "version", "engine", "engine_version", "os", "os_version", "form", "device",
-                  "machine", "display", "network", "launch", "click", "captured", "source"):
+                  "package", "arch", "machine", "display", "network", "launch", "profile", "click", "captured", "source"):
         flag, fact = given.get(field), proven.get(field)
         completes = field in ("version", "engine_version") and flag and fact and (
             renamed and field == "version" or short and flag.split(".")[0] == fact.split(".")[0])
@@ -474,10 +491,13 @@ def build(raw, given):
     if not source:
         raise Refused("missing --source: the file has no report id")
     meta = {
-        "browser": {"name": value["browser"], "channel": value["channel"], "version": value["version"]},
+        "browser": {"name": value["browser"], "channel": value["channel"], "version": value["version"],
+                    "package": value["package"]},
         "engine": {"name": value["engine"], "version": value["engine_version"]},
-        "os": {"name": value["os"], "version": value["os_version"]},
-        **{k: value[k] for k in ("form", "device", "machine", "display", "network", "launch", "click", "captured")},
+        "os": {"name": value["os"], "version": value["os_version"], "arch": value["arch"]},
+        **{k: value[k] for k in ("form", "device", "machine", "display", "network", "launch", "profile", "click",
+                                 "captured")},
+        "collector": collector(session),
         "partial": lacking(session),
         "caveats": oddities(session, value["browser"]) + list(given.get("caveat") or []),
         "source": source,
@@ -500,8 +520,8 @@ def check(doc, name):
     if not isinstance(session, dict):
         return errors + ["session must be an object"], []
     errors += driven(session)
-    for part, keys in (("browser", {"name", "channel", "version"}), ("engine", {"name", "version"}),
-                       ("os", {"name", "version"})):
+    for part, keys in (("browser", {"name", "channel", "version", "package"}), ("engine", {"name", "version"}),
+                       ("os", {"name", "version", "arch"})):
         if not isinstance(meta[part], dict) or set(meta[part]) != keys:
             return errors + [f"meta.{part} must have exactly: {', '.join(sorted(keys))}"], []
 
@@ -513,6 +533,11 @@ def check(doc, name):
     allowed("browser.channel", meta["browser"]["channel"], ALLOWED["channel"], True)
     allowed("engine.name", meta["engine"]["name"], ALLOWED["engine"], True)
     allowed("os.name", meta["os"]["name"], ALLOWED["os"], False)
+    allowed("browser.package", meta["browser"]["package"], ALLOWED["package"], True)
+    allowed("os.arch", meta["os"]["arch"], ALLOWED["arch"], True)
+    allowed("profile", meta["profile"], ALLOWED["profile"], True)
+    if meta["collector"] != collector(session):
+        errors.append(f"meta.collector: {meta['collector']!r}, the session has {collector(session)}")
     for field in UNKNOWN_OK:
         allowed(field, meta[field], ALLOWED[field], True)
     if not re.fullmatch(r"\d+(\.\d+)*", str(meta["browser"]["version"])):

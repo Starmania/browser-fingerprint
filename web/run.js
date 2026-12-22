@@ -3,7 +3,7 @@
 (() => {
   // The collector's version, stored as the session's "collector". Raise it when a change here or in
   // the probes changes what a session holds. Sessions without it are version 1.
-  const COLLECTOR = 2;
+  const COLLECTOR = 3;
   const { sid, cross } = document.body.dataset;
   const frameOrigin = `https://${cross}`;
   const status = document.getElementById('status');
@@ -89,17 +89,6 @@
     };
   }
 
-  // The engine from web/engine.js, which reads what the engine does. Without it, the older test.
-  function engine() {
-    const gate = self.fpEngine?.();
-    if (gate && gate.engine !== 'unknown') return gate.engine;
-    // V8 has its own wording for this error. A Gecko-only CSS property separates the other two.
-    let message = '';
-    try { String.fromCodePoint(-1); } catch (e) { message = e.message; }
-    if (message === 'Invalid code point -1') return 'chromium';
-    return CSS.supports('-moz-appearance', 'none') ? 'gecko' : 'webkit';
-  }
-
   function emulationName() {
     const ua = navigator.userAgent;
     const m = ua.match(/Version\/(\d+)\.(\d+).*Safari/) || [];
@@ -160,9 +149,8 @@
   }
 
   // The page sends its results by itself. With ?click in the URL it waits for a trusted click on the
-  // widget's checkbox, which the frame reports (web/frame.js). ?auto asks for the default, and wins.
-  const query = new URLSearchParams(location.search);
-  const wantsClick = query.has('click') && !query.has('auto');
+  // widget's checkbox, which the frame reports (web/frame.js).
+  const wantsClick = new URLSearchParams(location.search).has('click');
   let clickedAt = -Infinity;
   let click = null;
   let onClicked;
@@ -221,11 +209,12 @@
     status.textContent = 'Saving results';
     await orchestratorPost();
     await chromeTop; // It waits for the speech voices, which some extra checks read.
+    const gate = self.fpEngine();
     const body = {
       collector: COLLECTOR,
-      engine: engine(),
       // What the engine checks found, and what the user agent claims (web/engine.js).
-      gate: self.fpEngine ? self.fpEngine() : null,
+      engine: gate.engine,
+      gate,
       transport: { profile: emulationName(), platform: platformName() },
       browser: { inner_width: innerWidth, inner_height: innerHeight, challenge_page: null },
       ...fromFrame,

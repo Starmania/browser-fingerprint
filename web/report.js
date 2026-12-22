@@ -211,6 +211,7 @@
       choice('Display', 'display', ['desktop', 'phone', 'virtual', 'headless', 'unknown'], meta.display ?? 'desktop'),
       choice('Network', 'network', ['loopback', 'tunnel', 'lan', 'internet', 'unknown'], meta.network ?? (local ? 'loopback' : 'unknown')),
       choice('Launch', 'launch', ['manual', 'script', 'unknown'], 'manual'),
+      choice('Profile', 'profile', ['', 'fresh', 'used', 'private'], ''),
     ];
     const command = el('code', { id: 'command' });
     const status = el('span', { role: 'status', className: 'meta' });

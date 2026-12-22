@@ -76,7 +76,9 @@ group('custom references', () => {
     const odd = (f) => { const c = structuredClone(chrome158); f(c); return read(c).warnings.join(' '); };
     expect(odd((c) => { c.session.client.probes.environment.webdriver = true; })).toContain('driven by a script');
     expect(odd((c) => { delete c.meta.browser; })).toContain('read from the session');
-    expect(odd((c) => { c.format = 9; })).toContain('format number');
+    expect(() => odd((c) => { c.format = 9; })).toThrow('only format 1');
+    const dropped = structuredClone(chrome158); dropped.session.tls = 'x';
+    expect(read(dropped).capture.meta.partial).toContain('tls');
     expect(odd((c) => { c.session.tls = 'x'; })).toContain('malformed: tls. It has no TLS');
     expect(odd((c) => { c.session.requests.image = { order: 3 }; })).toContain('request image');
     expect(odd((c) => { c.meta.browser.name = {}; })).toContain('browser is unknown');

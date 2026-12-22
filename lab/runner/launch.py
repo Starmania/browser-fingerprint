@@ -1,12 +1,12 @@
 """Runs one client through the test page and prints its session id.
 
-A bare browser opens /?auto&run=<tag> and the page sends its results by itself; the server says
+A bare browser opens /?run=<tag> and the page sends its results by itself; the server says
 which visit the tag opened (GET /api/run/<tag>). So this runner never looks inside the browser, and
 a browser can be collected with no automation attached at all: no WebDriver, no DevTools protocol,
 no debugging port. A driver opens /?click&run=<tag>, where the page waits for a click on the
 widget's checkbox, as a script facing a challenge widget must, and launch.py prints how it clicked
 ("click <target>: <how>") on stderr. A driver's visit whose session holds no click fails.
-Targets in NO_CLICK, and every target with AUTO=1, get ?auto instead. With CLICK=1 a bare browser
+Targets in NO_CLICK, and every target with AUTO=1, get a plain visit instead. With CLICK=1 a bare browser
 gets ?click too, and waits for a person to tick the box.
 
   launch.py <kind>:<name>[:headless] [--keep]
@@ -183,7 +183,7 @@ def raw(name, profile, url, headless, env):
     return [binary, "--profile", profile, "about:blank"], [binary, "--profile", profile, url]
 
 
-# Targets whose driver doesn't click the widget's checkbox (yet): they get ?auto, like a browser
+# Targets whose driver doesn't click the widget's checkbox (yet): they get a plain visit, like a browser
 # launched with no driver. DOM runtimes can't click at all.
 NO_CLICK = {"jsdom", "happy-dom", "lightpanda-puppeteer", "pydoll-headed", "drissionpage-headed", "botasaurus-headed",
             "selenium-driverless-headed"}
@@ -206,8 +206,7 @@ def driver(kind, name, url):
 
 
 def visit_url(run, click):
-    """?auto is what a plain visit does, asked for by name: it wins over ?click."""
-    return f"{BASE}/?{'click' if click else 'auto'}&run={run}"
+    return f"{BASE}/?{'click&' if click else ''}run={run}"
 
 
 def fetch(path):

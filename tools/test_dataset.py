@@ -97,8 +97,8 @@ class Add(unittest.TestCase):
         _, doc, warnings = D.add(load(PHONE), dict(SETUP, machine="phone", display="phone", network="tunnel"), self.dir)
         meta = doc["meta"]
         self.assertEqual(doc["id"], "chrome-159-android-20261220-phone")
-        self.assertEqual(meta["browser"], {"name": "chrome", "channel": None, "version": "159.0.8154.107"})
-        self.assertEqual(meta["os"], {"name": "android", "version": "16"})
+        self.assertEqual(meta["browser"], {"name": "chrome", "channel": None, "version": "159.0.8154.107", "package": None})
+        self.assertEqual(meta["os"], {"name": "android", "version": "16", "arch": None})
         self.assertEqual((meta["device"], meta["click"], meta["form"]), ("2412DPC0AG", "touch", "phone"))
         self.assertEqual(meta["caveats"], ["no speech voices at load, 92 after the click"])
         self.assertEqual((meta["partial"], warnings), ([], []))

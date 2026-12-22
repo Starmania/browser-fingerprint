@@ -9,7 +9,7 @@ const comparePeet = process.argv.includes('--compare-peet');
 const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : null;
 const KINDS = ['navigation', 'iframe', 'script', 'cors_script', 'script_redirect', 'orchestrator', 'page_image', 'orchestrator_post', 'challenge_post', 'image', 'worker_fetch', 'worker_fetch_without_credentials', 'form', 'websocket'];
-const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../dataset/captures/chrome-159-linux-20261219-laptop.json', import.meta.url))).session.client.probes);
+const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../dataset/captures/chrome-159-linux-20261219-laptop.json', import.meta.url))).session.client.probes).filter((f) => f !== 'empty');
 let failures = 0;
 const skipped = [];
 const check = (ok, what) => { if (!ok) { failures++; console.log(`  FAIL ${what}`); } else console.log(`  ok   ${what}`); };
@@ -85,16 +85,6 @@ for (const [name, type] of Object.entries(browsers)) {
   check(!(await p.locator('#click-diff').isVisible()), 'report hides the before and after section');
   const state = await p.locator('#compare').getAttribute('data-state');
   check(['match', 'differs', 'none'].includes(state), `report: ${await p.locator('#title').innerText()}: ${await p.locator('#result').innerText()}. ${await p.locator('#reason').innerText()}`);
-  {
-    // Scripts still open ?auto: the same visit as with no query, even beside ?click.
-    const q = await ctx.newPage();
-    await q.goto(`${BASE}/?auto&click`);
-    await q.waitForURL('**/report/*', { timeout: 60000 });
-    const as = await (await ctx.request.get(`${BASE}/api/session/${q.url().split('/').pop()}`)).json();
-    check(as.client.click?.mode === 'auto' && Object.keys(as.client).sort().join() === Object.keys(c).sort().join(), '?auto is the default visit');
-    await q.close();
-  }
-
   // With ?click, only a trusted click on the widget's checkbox sends the results. The checkbox is
   // in a closed shadow root, which Playwright's locators can't enter, so it clicks by position.
   {

@@ -76,7 +76,7 @@ test('a finding the plain launch has too is marked', () => {
 });
 
 test('a visit without a click says the click was not tested', () => {
-  expect(clickText(ranked('py-botasaurus-headed'))).toBe('not tested (?auto)');
+  expect(clickText(ranked('py-botasaurus-headed'))).toBe('not tested (no click)');
   expect(clickText(ranked('py-selenium-chrome-headed'))).toBe('shadow_root, held 1 ms, 1 move before it');
 });
 

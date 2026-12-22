@@ -16,7 +16,7 @@ TIMEOUT=${TIMEOUT:-120}
 mkdir -p "$OUT"
 run=$(openssl rand -hex 16)
 container=fp-$NAME-${run:0:8}
-docker run -d --name "$container" "${OPTS[@]}" -e FP_URL="$BASE/?auto&run=$run" "$@" >/dev/null || { echo "FAIL $NAME: docker run"; exit 1; }
+docker run -d --name "$container" "${OPTS[@]}" -e FP_URL="$BASE/?run=$run" "$@" >/dev/null || { echo "FAIL $NAME: docker run"; exit 1; }
 end=$((SECONDS + TIMEOUT)) sid= sent_at=
 while [ $SECONDS -lt $end ]; do
   got=$(curl -s --cacert "$CA" "$BASE/api/run/$run")

@@ -62,7 +62,7 @@ export function page(runs, { server, clickText }) {
 <title>Automation lab results</title><style>${CSS}</style></head><body>
 <h1>Automation tools against the browsers they drive</h1>
 <p>Each tool is compared with a plain launch of the same browser in the same run. The number counts the fields that differ and that belong to the browser; window size, screen, fonts and timing are left out. Tells and vendor verdicts stand beside it and never change it.</p>
-<p>Zero means these checks saw nothing, not that nothing can be seen. A tool marked <q>not tested (?auto)</q> never clicked, so its click and what it does to find the box are unknown.</p>
+<p>Zero means these checks saw nothing, not that nothing can be seen. A tool marked <q>not tested (no click)</q> never clicked, so its click and what it does to find the box are unknown.</p>
 <ul>${runs.map((r) => `<li><a href="#${esc(r.name)}">${esc(r.name)}</a></li>`).join('')}</ul>
 ${runs.map(section).join('\n')}
 </body></html>
