@@ -135,6 +135,12 @@ group('relate and pick', () => {
     }
   });
 
+  test('another collector is a caveat, and none given is the first', () => {
+    const r = against((s) => { s.client.collector = 2; });
+    expect(r.caveats).toEqual(['collector: 1 against 2']);
+    expect(against(() => {}).caveats).toEqual([]);
+  });
+
   test('channel, full version and system version are caveats', () => {
     const r = relate(meta({ os: { version: '16' } }), meta({ browser: { channel: 'beta', version: '159.0.9.9' }, os: { version: '15' } }));
     expect(r.kind).toBe('noise');
