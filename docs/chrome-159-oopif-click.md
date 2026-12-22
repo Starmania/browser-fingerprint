@@ -52,6 +52,8 @@ A fix would propagate the emulated screen to remote frames but keep the real dev
 which emulation already handles for the main frame: the intent of the commit (screen size,
 orientation and colour emulation reaching cross-origin iframes) doesn't need the scale.
 
+[Waiting on Chromium CL 8459645](https://chromium-review.googlesource.com/c/chromium/src/+/8459645) to land a fix.
+
 ## Consequences here
 
 - The matrix runs Chrome 158 (`.automation/matrix/chrome-deb` is 158.0.8127.88, 159 is kept in
