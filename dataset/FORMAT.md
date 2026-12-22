@@ -41,7 +41,8 @@ for repeats. A new capture never replaces an old one.
 - `network`: loopback, tunnel, lan, internet. TCP is comparable only on lan and internet.
 - `launch`: manual or script (started plainly, no driver). Driven browsers don't belong here.
   A session with `navigator.webdriver` true or automation globals is refused.
-- `click`: pointer, touch, keyboard, auto (sent without one), none.
+- `click`: pointer, touch, keyboard, auto (sent without one, as a normal visit is), none (not recorded).
+- `session.client.collector` is the version of the page's checks; absent means before version 2.
 - `partial`: the sections a capture lacks (`tls`, `http2`, `tcpip`, ...), when only an old profile survives.
 
 `dataset/index.json` is generated: a list of `{id, meta}`.

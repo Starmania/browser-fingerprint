@@ -312,6 +312,11 @@ group('headers', () => {
     expect([row.status, row.why.includes('sec-gpc')]).toEqual(['differs', true]);
   });
 
+  test('a click just before the form is sent is not the browser', () => {
+    const r = against((s) => { s.requests.form.order.push('sec-fetch-user: ?1'); });
+    expect([differs(r), row(r, 'headers.form.sec-fetch-user').status]).toEqual([[], 'setup']);
+  });
+
   test('a request kind only one side has is skipped', () => {
     const r = against((s) => { delete s.requests.websocket; });
     expect([row(r, 'headers.websocket').status, differs(r)]).toEqual(['skipped', []]);

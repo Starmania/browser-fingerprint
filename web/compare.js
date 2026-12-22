@@ -306,7 +306,8 @@
   // ---- Headers ----
 
   // How the navigation started: a typed address, a link or a reload.
-  const REACHED = ['sec-fetch-site', 'sec-fetch-user', 'referer', 'cache-control', 'pragma'];
+  // The form is sent by script, and a click on the page shortly before adds sec-fetch-user to it.
+  const REACHED_BY = { navigation: ['sec-fetch-site', 'sec-fetch-user', 'referer', 'cache-control', 'pragma'], form: ['sec-fetch-user'] };
   const nameOf = (slot) => slot.split(': ', 1)[0].toLowerCase();
   const urgency = (slot) => slot.replace(/^(priority: )u=\d(, )?/i, '$1');
 
@@ -318,7 +319,7 @@
     const push = (suffix, status, a, b, why) => rows.push({ id: id + suffix, layer: 'headers', status, a, b, why });
     if (!orderA || !orderB) return void push('', 'skipped', orderA, orderB, `not measured on side ${orderA ? 'b' : 'a'}`);
     const a = unhost(orderA), b = unhost(orderB);
-    const reached = kind === 'navigation' ? REACHED : [];
+    const reached = REACHED_BY[kind] ?? [];
     const oneBrave = [ctx.a, ctx.b].filter((m) => m.browser?.name === 'brave').length === 1;
     const privacy = PRIVACY.filter((name) => !(name === 'sec-gpc' && oneBrave));
     const keep = (list) => list.filter((s) => !reached.includes(nameOf(s)) && !privacy.includes(nameOf(s)));
@@ -342,7 +343,7 @@
       const x = slot(a, name), y = slot(b, name);
       if (x !== y) push(`.${name}`, status, x, y, reason);
     };
-    for (const name of reached) aside(name, 'setup', 'follows how the page was reached: typed, by a link or reloaded');
+    for (const name of reached) aside(name, 'setup', 'follows how the request started: typed, by a link, reloaded or after a click');
     for (const name of privacy) aside(name, 'device', "the user's privacy setting");
     if (!extra.includes('accept-language') && !missing.includes('accept-language')) aside('accept-language', 'device', "the user's languages");
     if (![...extra, ...missing].includes('x-requested-with')) aside('x-requested-with', 'setup', 'the app that holds the WebView');
