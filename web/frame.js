@@ -2,7 +2,7 @@
 // where partitioning and third-party rules apply.
 (() => {
   const boot = performance.now();
-  const { sid, primary, stun, address } = document.body.dataset;
+  const { sid, primary, stun, address, rtc } = document.body.dataset;
   const parentOrigin = `https://${primary}`;
   const send = (m) => parent.postMessage(m, parentOrigin);
 
@@ -53,6 +53,7 @@
     // The "challenge_post" request kind: a same-origin XHR from the cross-site frame.
     await xhr(`/c/${sid}/challenge_post`, JSON.stringify({ ua: navigator.userAgent, width: innerWidth, height: innerHeight, page: pageSignals }));
     const websocket = openWebSocket();
+    const hello = self.webrtcHello(sid, rtc);
     const result = await window.runProbes({
       sid, stun, address, pageSignals,
       onStart: (name, done, total) => send({ type: 'progress', name, done, total }),
@@ -74,7 +75,7 @@
           touch: navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches,
         },
         second: {
-          facts: result.facts,
+          facts: { ...result.facts, webrtc: await hello },
           document: { shadow_root: result.shadowRoot },
           image: result.image,
         },

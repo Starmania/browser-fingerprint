@@ -36,6 +36,7 @@ func main() {
 	dataset := flag.String("dataset", "", "a directory of genuine captures to compare visits with, such as a checkout of browser-dataset. Empty compares with none")
 	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as automation-lab's vendors. Empty runs none")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
+	webrtc := flag.String("webrtc", "", "HOST:PORT where browsers reach this server over UDP, to record how they open WebRTC. It listens on PORT. Empty turns that off")
 	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
 		log.Fatal(err)
 	}
@@ -78,6 +79,15 @@ func main() {
 		if app.checks, err = LoadChecks(*checks); err != nil {
 			log.Fatalf("-checks: %v", err)
 		}
+	}
+	if *webrtc != "" {
+		rtc, conn, err := NewWebRTC(store, *webrtc)
+		if err != nil {
+			log.Fatalf("-webrtc: %v", err)
+		}
+		app.webrtc = rtc
+		go func() { log.Fatalf("webrtc: %v", rtc.Serve(conn)) }()
+		log.Printf("webrtc on udp port %d, reached as %s", rtc.port, *webrtc)
 	}
 	srv := NewServer(tlsConf, handler, ln.Addr())
 	srv.ProxyProtocol = *proxyProto

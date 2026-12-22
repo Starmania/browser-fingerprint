@@ -6,12 +6,13 @@
 <title>Browser checks</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="frame" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-stun="{{.STUN}}" data-address="{{.Address}}">
+<body class="frame" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-stun="{{.STUN}}" data-address="{{.Address}}"{{with .RTC}} data-rtc="{{.}}"{{end}}>
 <div id="widget-host"></div>
 <img src="/c/{{.SID}}/image.png" alt="" width="1" height="1" class="offscreen">
 <script src="/static/probes.js"></script>
 <script src="/static/engine.js"></script>
 <script src="/static/chrome.js"></script>
+<script src="/static/webrtc.js"></script>
 <script src="/static/frame.js"></script>
 </body>
 </html>{{end}}

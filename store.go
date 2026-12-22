@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"strings"
 	"sync"
 	"time"
@@ -66,6 +67,7 @@ type Session struct {
 	base    map[string]any
 	reqs    map[string]*Capture
 	client  map[string]json.RawMessage
+	webrtc  map[string]any
 }
 
 // Store keeps sessions in memory only. Nothing is written to disk, and sessions expire.
@@ -192,6 +194,9 @@ func (v *Session) View() map[string]any {
 	out := map[string]any{"id": v.ID, "requests": reqs, "kinds": requestKinds, "client": client}
 	for k, val := range v.base {
 		out[k] = val
+	}
+	if v.webrtc != nil {
+		out["webrtc"] = maps.Clone(v.webrtc)
 	}
 	return out
 }

@@ -43,6 +43,8 @@ type App struct {
 	captures string
 	// captureSet is the directory -dataset names (dataset.go), nil without it.
 	captureSet *Dataset
+	// webrtc answers the frame's WebRTC connection (webrtc.go), nil without -webrtc.
+	webrtc *WebRTC
 	// checks are the extra scripts -checks adds to the page (checks.go), nil without it.
 	checks *Checks
 }
@@ -400,7 +402,7 @@ func (a *App) capture(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/c/"+sid+"/script_redirect.js", http.StatusFound)
 	case kind == "iframe":
 		h.Set("Content-Security-Policy", "frame-ancestors https://"+a.primary)
-		a.render(w, "iframe.html", map[string]any{"SID": sid, "Primary": a.primary, "STUN": a.stun, "Address": a.seenAddress(info)})
+		a.render(w, "iframe.html", map[string]any{"SID": sid, "Primary": a.primary, "STUN": a.stun, "Address": a.seenAddress(info), "RTC": a.webrtc.offerTo(sid)})
 	case kind == "websocket":
 		a.websocket(w, r)
 	case kind == "form":

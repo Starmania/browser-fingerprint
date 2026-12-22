@@ -21,6 +21,7 @@ type ClientHello struct {
 	Ciphers       []uint16
 	Compression   []byte
 	Extensions    []Extension
+	Datagram      bool // DTLS, whose version numbers go down
 }
 
 // Extension is one ClientHello extension, in wire order.
@@ -236,7 +237,7 @@ func (h *ClientHello) JA4() (ja4, raw string) {
 	if vs := h.versions(); len(vs) > 0 {
 		best = 0
 		for _, v := range vs {
-			if !isGrease(v) && v > best {
+			if !isGrease(v) && (best == 0 || v > best != h.Datagram) {
 				best = v
 			}
 		}
@@ -252,6 +253,16 @@ func (h *ClientHello) JA4() (ja4, raw string) {
 		ver = "10"
 	case 0x0300:
 		ver = "s3"
+	case 0xfefc:
+		ver = "d3"
+	case 0xfefd:
+		ver = "d2"
+	case 0xfeff:
+		ver = "d1"
+	}
+	proto := "t"
+	if h.Datagram {
+		proto = "d"
 	}
 	sni := "i"
 	if h.sni() != "" {
@@ -277,7 +288,7 @@ func (h *ClientHello) JA4() (ja4, raw string) {
 		f := a[0]
 		alpn = string(f[0]) + string(f[len(f)-1])
 	}
-	a := fmt.Sprintf("t%s%s%02d%02d%s", ver, sni, min(len(ciphers), 99), min(len(exts), 99), alpn)
+	a := fmt.Sprintf("%s%s%s%02d%02d%s", proto, ver, sni, min(len(ciphers), 99), min(len(exts), 99), alpn)
 	sort.Slice(ciphers, func(i, j int) bool { return ciphers[i] < ciphers[j] })
 	sort.Slice(extsForHash, func(i, j int) bool { return extsForHash[i] < extsForHash[j] })
 	var sigs []uint16
@@ -419,6 +430,12 @@ func versionName(v uint16) string {
 		return fmt.Sprintf("TLS_GREASE (0x%04x)", v)
 	}
 	switch v {
+	case 0xfefc:
+		return "DTLS 1.3"
+	case 0xfefd:
+		return "DTLS 1.2"
+	case 0xfeff:
+		return "DTLS 1.0"
 	case 0x0304:
 		return "TLS 1.3"
 	case 0x0303:
