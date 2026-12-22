@@ -383,6 +383,8 @@
     walk('page', [], pageFields(s), pageFields(t), ctx, rows);
     for (const r of rows) counts[r.status]++;
     if (kind === 'none') caveats.push('not comparable: the rows were forced');
+    const collector = (v) => (v.client ? v.client.collector ?? 1 : null);
+    if (!a.meta.collector && !b.meta.collector && collector(s) && collector(t) && collector(s) !== collector(t)) caveats.push(`collector: ${collector(s)} against ${collector(t)}`);
     if (!ctx.samePage) caveats.push("collector: the two visits had not the same version of this site's page");
     return { kind, reasons, caveats, counts, rows };
   }

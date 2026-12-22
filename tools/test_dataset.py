@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Tests for dataset.py: uv run python tools/test_dataset.py"""
 import copy
+import http.server
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -176,6 +180,91 @@ class Add(unittest.TestCase):
         self.assertEqual(subprocess.run(cmd + ["validate"], capture_output=True).returncode, 1)
         self.assertEqual(subprocess.run(cmd + ["index"], capture_output=True).returncode, 0)
         self.assertEqual(subprocess.run(cmd + ["validate"], capture_output=True).returncode, 0)
+
+
+class Collector2(unittest.TestCase):
+    """Sections collector 2 no longer records aren't missing; the others still are."""
+
+    def session(self, **client):
+        raw = load(CHROME)
+        for k in ("timeline", "challenge_page_timeline", "intervals", "orchestrator", "vendors", "before_click", "after_click"):
+            raw["client"].pop(k, None)
+        raw["client"].update(collector=2, click={"mode": "auto"})
+        raw["client"].update(client)
+        return raw
+
+    def test_partial(self):
+        self.assertEqual(D.lacking(self.session()), [])
+        self.assertEqual(D.lacking(self.session(click={"mode": "click", "via": "pointer"})), ["after_click", "before_click"])
+        self.assertEqual(D.lacking(self.session(probes=None)), ["probes"])
+        self.assertEqual(len(D.lacking(self.session(collector=None))), 7)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, doc, _ = D.add(self.session(), SETUP, tmp)
+            self.assertEqual(doc["meta"]["partial"], [])
+            self.assertEqual(D.validate(tmp)[0], [])
+
+
+class Fetch(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cert, key = (os.path.join(cls.tmp.name, n) for n in ("cert.pem", "key.pem"))
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
+                        "-keyout", key, "-out", cert], check=True, capture_output=True)
+        with open(CHROME, "rb") as f:
+            body = f.read()
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                good = self.path == f"/api/session/{'a' * 32}"
+                moved = self.path == f"/api/session/{'b' * 32}"
+                self.send_response(200 if good else 302 if moved else 404)
+                if moved:
+                    self.send_header("Location", f"/api/session/{'a' * 32}")
+                self.end_headers()
+                self.wfile.write(body if good else b"no")
+
+            def log_message(self, *_):
+                pass
+
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        cls.server.socket = context.wrap_socket(cls.server.socket, server_side=True)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(cls.server.server_close)
+        cls.addClassCleanup(cls.server.shutdown)
+        cls.port = cls.server.server_address[1]
+
+    def test_local_report(self):
+        for host in ("127.0.0.1", "localhost", "fp-check.localhost"):
+            for path in (f"/report/{'a' * 32}", f"/report/{'a' * 32}?ref=x", f"/api/session/{'a' * 32}"):
+                self.assertEqual(D.fetch(f"https://{host}:{self.port}{path}"), load(CHROME))
+
+    def test_command_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, os.path.join(HERE, "dataset.py"), "--dataset", tmp, "add",
+                                f"https://localhost:{self.port}/report/{'a' * 32}",
+                                *[f"--{k}={v}" for k, v in SETUP.items()]], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(D.validate(tmp)[2], 1)
+
+    def test_refused(self):
+        for url in (f"http://localhost:{self.port}/report/{'a' * 32}", f"https://localhost:{self.port}/",
+                    f"https://localhost:{self.port}/report/../x", f"https://localhost:{self.port}/report/{'c' * 32}",
+                    f"https://localhost:{self.port}/report/{'b' * 32}"):
+            with self.assertRaises(D.Refused, msg=url):
+                D.fetch(url)
+
+    def test_only_loopback_may_be_self_signed(self):
+        for host, local in (("localhost", True), ("fp-check.localhost", True), ("127.0.0.2", True), ("::1", True),
+                            ("10.0.0.5", False), ("localhost.example", False), ("fp.example", False)):
+            self.assertEqual(D.is_loopback(host), local, host)
+        # The same server, under a name taken for another machine's.
+        with unittest.mock.patch.object(D, "is_loopback", return_value=False):
+            with self.assertRaises(ssl.SSLCertVerificationError):
+                D.fetch(f"https://localhost:{self.port}/report/{'a' * 32}")
 
 
 class Check(unittest.TestCase):
