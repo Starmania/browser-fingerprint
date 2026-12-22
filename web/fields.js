@@ -61,9 +61,13 @@
   const farbled = (a, b, ctx) => ([ctx.a, ctx.b].some((m) => m.browser?.name === 'brave')
     ? { status: 'noise', why: 'Brave randomizes it' } : null);
 
-  // Firefox 162 has 994 window properties on one machine and 996 on the others, whichever its package.
-  const windowNames = (a, b, ctx) => (ctx.a.engine?.name === 'gecko' && ctx.b.engine?.name === 'gecko'
-    ? { status: 'device', why: 'the count varies between machines on Firefox; which names was not recorded' } : null);
+  // This site's own scripts add a name each, so pages with other scripts can't be compared. And Firefox
+  // 162 has 994 names on one machine and 996 on the others, whichever its package.
+  function windowNames(a, b, ctx) {
+    if (!ctx.samePage) return { status: 'setup', why: "this site's scripts add names, and the two pages had not the same ones" };
+    return ctx.a.engine?.name === 'gecko' && ctx.b.engine?.name === 'gecko'
+      ? { status: 'device', why: 'the count varies between machines on Firefox; which names was not recorded' } : null;
+  }
 
   // The browser decides which permissions exist, the user the state of these.
   const permission = (a, b) => ([a, b].every((s) => ['granted', 'denied', 'prompt', 'default'].includes(s))
@@ -205,6 +209,7 @@
     ['page.probes.math.**', 'browser', ''],
     ['page.probes.media.canPlay', 'browser', '', canPlay],
     ['page.probes.media.**', 'browser', ''],
+    ['page.probes.native_inspection.checked', 'setup', "how many this site's page checked"],
     ['page.probes.native_inspection.**', 'browser', ''],
     ['page.probes.network_information', 'browser', ''],
     ['page.probes.private_token.**', 'browser', ''],
@@ -214,6 +219,7 @@
     // Page: the Chrome checks, in the top page and in the cross-site frame
     [`${CHROME}.elapsed_ms`, 'noise', 'load'],
     [`${CHROME}.apis.heap_limit`, 'device', 'the memory'],
+    [`${CHROME}.apis.checked`, 'setup', "how many this site's page checked"],
     [`${CHROME}.apis.**`, 'browser', ''],
     [`${CHROME}.chrome_object.**`, 'browser', ''],
     [`${CHROME}.devtools.size_gap`, 'device', 'the window'],

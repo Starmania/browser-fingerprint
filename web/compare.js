@@ -149,6 +149,9 @@
 
   // ---- Which captures may be compared ----
 
+  // Chrome for Testing counts as another browser than Chrome. An unknown channel isn't taken for it.
+  const productOf = (meta) => (meta.browser?.name && meta.browser.channel === 'testing' ? `${meta.browser.name} for testing` : meta.browser?.name);
+
   function relate(a, b) {
     const reasons = [];
     const need = (what, x, y) => {
@@ -158,7 +161,7 @@
     need('operating system', a.os?.name, b.os?.name);
     need('form', a.form, b.form);
     need('engine', a.engine?.name, b.engine?.name);
-    const nameA = a.browser?.name, nameB = b.browser?.name;
+    const nameA = productOf(a), nameB = productOf(b);
     const vA = major(a.browser?.version), vB = major(b.browser?.version);
     const eA = major(a.engine?.version), eB = major(b.engine?.version);
     let kind = 'none';
@@ -180,7 +183,7 @@
     const version = (what, x, y) => {
       if (x != null && y != null && !`${x}.`.startsWith(`${y}.`) && !`${y}.`.startsWith(`${x}.`)) note(what, x, y);
     };
-    note('channel', a.browser.channel, b.browser.channel);
+    if (kind !== 'difference') note('channel', a.browser.channel, b.browser.channel);
     if (kind === 'noise') version('full version', a.browser.version, b.browser.version);
     if (kind === 'difference') version('engine version', a.engine.version, b.engine.version);
     version('operating system version', a.os.version, b.os.version);
@@ -189,12 +192,15 @@
   }
 
   function pick(meta, index) {
-    const newest = (list) => list.sort((x, y) => String(y.entry.meta.captured ?? '').localeCompare(String(x.entry.meta.captured ?? ''))
-      || x.caveats.length - y.caveats.length || String(x.entry.id).localeCompare(String(y.entry.id)))[0] ?? null;
+    const channel = (r) => (meta.browser.channel != null && r.entry.meta.browser.channel === meta.browser.channel ? 0 : 1);
+    const lacking = (r) => r.entry.meta.partial?.length ?? 0;
+    const day = (r) => String(r.entry.meta.captured ?? '');
+    const first = (list) => list.sort((x, y) => channel(x) - channel(y) || lacking(x) - lacking(y)
+      || day(y).localeCompare(day(x)) || x.entry.id.localeCompare(y.entry.id))[0];
     const related = index.map((entry) => ({ entry, ...relate(meta, entry.meta) }));
     const near = (r) => Math.abs(major(meta.browser.version) - major(r.entry.meta.browser.version)) === 1;
-    const best = newest(related.filter((r) => r.kind === 'noise')) ?? newest(related.filter((r) => r.kind === 'evolution' && near(r)));
-    return best && { entry: best.entry, kind: best.kind, caveats: best.caveats };
+    const best = first(related.filter((r) => r.kind === 'noise')) ?? first(related.filter((r) => r.kind === 'evolution' && near(r)));
+    return best ? { entry: best.entry, kind: best.kind, caveats: best.caveats } : null;
   }
 
   // ---- What is compared ----
@@ -317,7 +323,7 @@
     // Priority is left out when it would be the default u=3: its absence is an urgency too.
     const idle = (name) => name === 'priority' && urgency(slot(a, name) ?? slot(b, name)) === 'priority: ';
     const extra = r.extra.filter((n) => !idle(n)), missing = r.missing.filter((n) => !idle(n));
-    const values = r.values.filter((v) => !v.name.startsWith('x-fp-') && (v.name === 'priority'
+    const values = r.values.filter((v) => !v.name.startsWith('x-fp-') && v.name !== 'x-requested-with' && (v.name === 'priority'
       ? urgency(`priority: ${v.mine}`) !== urgency(`priority: ${v.theirs}`) : !v.note));
     const why = [
       extra.length && `only in a: ${extra.join(', ')}`,
@@ -333,6 +339,7 @@
     };
     for (const name of reached) aside(name, 'setup', 'follows how the page was reached: typed, by a link or reloaded');
     if (!extra.includes('accept-language') && !missing.includes('accept-language')) aside('accept-language', 'device', "the user's languages");
+    if (![...extra, ...missing].includes('x-requested-with')) aside('x-requested-with', 'setup', 'the app that holds the WebView');
     if (![...extra, ...missing, ...values.map((v) => v.name)].includes('priority')) aside('priority', 'noise', 'the urgency follows load timing');
   }
 
@@ -350,22 +357,27 @@
 
   // ---- The comparison ----
 
+  // How many scripts the widget's page had, which tells apart the versions of this site's page.
+  const scriptsOf = (session) => session.client?.probes?.document_structure?.tags?.split(' ').filter((t) => t === 'script').length ?? null;
+
   function compare(x, y, { force = false } = {}) {
     const a = captureOf(x), b = captureOf(y);
     const { kind, reasons, caveats } = relate(a.meta, b.meta);
     const counts = { same: 0, differs: 0, device: 0, noise: 0, setup: 0, skipped: 0 };
     if (kind === 'none' && !force) return { kind, reasons, caveats, counts, rows: [] };
-    const reachable = (m) => m.network === 'lan' || m.network === 'internet';
-    const ctx = { a: a.meta, b: b.meta, kind, tcp: reachable(a.meta) && reachable(b.meta) };
-    const rows = [];
     const s = a.session, t = b.session;
+    const reachable = (m) => m.network === 'lan' || m.network === 'internet';
+    const ctx = { a: a.meta, b: b.meta, kind, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
+    const rows = [];
     walk('tls', [], tlsFields(s), tlsFields(t), ctx, rows);
     walk('http2', [], http2Fields(s), http2Fields(t), ctx, rows);
     walk('tcp', [], tcpFields(s), tcpFields(t), ctx, rows);
     compareAllHeaders(s, t, ctx, rows);
     walk('page', [], pageFields(s), pageFields(t), ctx, rows);
     for (const r of rows) counts[r.status]++;
-    return { kind, reasons, caveats: kind === 'none' ? ['not comparable: rows were forced'] : caveats, counts, rows };
+    if (kind === 'none') caveats.push('not comparable: the rows were forced');
+    if (!ctx.samePage) caveats.push("collector: the two visits had not the same version of this site's page");
+    return { kind, reasons, caveats, counts, rows };
   }
 
   // ---- What one session contradicts by itself ----
@@ -412,6 +424,10 @@
 
     const gate = c.gate;
     if (gate && gate.agrees === false) add('engine.claim', 'the engine that runs is not the one the user agent claims', { engine: gate.engine, claimed: gate.claimed, marks: gate.marks });
+
+    // Android's WebView names its app on each request, whatever user agent the app gave it.
+    const app = headerOf(nav, 'x-requested-with');
+    if (app && brands.length && !brands.some((b) => /WebView/.test(b.brand))) add('engine.webview', 'a WebView that the client hints name otherwise', { 'x-requested-with': app, brands });
 
     const audit = p.environment_audit ?? {};
     if (env.webdriver === true) add('automation.webdriver', 'navigator.webdriver is true', { webdriver: true });

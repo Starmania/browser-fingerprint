@@ -2,7 +2,8 @@
 // Checks web/fields.js against repeat captures: groups captures by the noise relation, compares every
 // pair of a group, and reports what varied.
 //
-//   stability.mjs [--json] [FILE or DIRECTORY ...]     captures/matrix without arguments
+//   stability.mjs [--json] [FILE or DIRECTORY ...]     dataset/captures and
+//                                                      captures/matrix without arguments
 //
 // Everything given must be a genuine browser started without a driver. In a directory of
 // <client>-session.json files, only the clients in PLAIN are read; its subdirectories are too.
@@ -13,12 +14,13 @@
 //
 // Exits with 1 on a contradiction or an unclassified field.
 import { readdirSync, statSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { brief, isMain, load, readJson } from './compare.mjs';
 
-const MATRIX = fileURLToPath(new URL('../captures/matrix', import.meta.url));
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const EVIDENCE = ['dataset/captures', 'captures/matrix'].map((d) => join(ROOT, d));
 
 // The matrix's browsers started as a person would. Its chromium and cft are left out: unbranded
 // builds apply Chromium's field-trial test configuration, which adds a TLS extension.
@@ -71,16 +73,24 @@ export function stability(captures) {
 
 export function read(paths) {
   const { fpCompare } = load();
-  return paths.flatMap(filesIn).map((path) => {
+  const all = paths.flatMap(filesIn).map((path) => {
     const x = readJson(path);
-    const name = join(basename(dirname(path)), basename(path).replace(/(-session)?\.json$/, ''));
-    return x.meta && x.session ? { ...x, name } : { meta: fpCompare.describe(x), session: x, name };
+    const client = basename(path).replace(/(-session)?\.json$/, '');
+    const name = join(basename(dirname(path)), client);
+    if (x.meta && x.session) return { ...x, name };
+    const meta = fpCompare.describe(x);
+    // Vivaldi's client hints say Google Chrome; the matrix knows what it launched.
+    if (client === 'vivaldi') meta.browser.name = client;
+    return { meta, session: x, name, path: relative(ROOT, path) };
   });
+  // A session imported into the dataset is evidence once.
+  const imported = new Set(all.map((c) => c.meta.source?.split(' ')[0]));
+  return all.filter((c) => !c.path || !imported.has(c.path));
 }
 
 function main() {
   const { values: opt, positionals } = parseArgs({ allowPositionals: true, options: { json: { type: 'boolean' } } });
-  const r = stability(read(positionals.length ? positionals : [MATRIX]));
+  const r = stability(read(positionals.length ? positionals : EVIDENCE));
   if (r.contradictions.length || r.unclassified.length) process.exitCode = 1;
   if (opt.json) return void console.log(JSON.stringify(r, null, 2));
   for (const g of r.groups) console.log(`${g.browser} ${g.major}, ${g.os}, ${g.form}: ${g.captures.length > 1 ? g.captures.join(', ') : `${g.captures[0]} only, so no evidence`}`);
