@@ -1,0 +1,9 @@
+{
+  "2026-12-19-laptop-realdisplay-baseline": {"machine": "the laptop", "display": "its own GNOME desktop, maximized, text scaling 1.25", "note": "Chrome 159, ticked by hand: the chrome-159-linux baseline"},
+  "2026-12-20-laptop-sway": {"machine": "the laptop (Intel Iris Xe, Raptor Lake)", "display": "headless sway, 1920x1080"},
+  "2026-12-20-phone-android": {"machine": "a Xiaomi 2412DPC0AG, Android 16, through an ssh tunnel", "display": "its screen, tapped by hand", "note": "the chrome-159-android baseline, and Firefox 162"},
+  "2026-12-20-remote-docker-generic": {"machine": "winfo, an Ubuntu 26.04 container (docker/run.sh) without the browser sandbox", "display": "Xvfb"},
+  "2026-12-20-remote-docker-official": {"machine": "winfo, each project's recommended container (docker/run_official.sh)", "display": "as each sets it up"},
+  "2026-12-20-remote-sway": {"machine": "winfo, the second laptop (Intel UHD, Raptor Lake, 12 cores)", "display": "headless sway"},
+  "2026-12-20-remote-vm-sway": {"machine": "a KVM guest on winfo (6 vCPUs, no GPU)", "display": "headless sway"}
+}

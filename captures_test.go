@@ -23,9 +23,6 @@ func TestSavedRunsOpenAsReports(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(run, "chrome-session.json"), []byte(saved), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "results.json"), []byte(`{"runs":[]}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
 	app, h := NewApp(NewStore(time.Minute, 10), "fp.example", "cross.example", "")
 	get := func(path string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
@@ -33,15 +30,10 @@ func TestSavedRunsOpenAsReports(t *testing.T) {
 		return w
 	}
 
-	if w := get("/runs"); w.Code != http.StatusNotFound {
-		t.Fatalf("/runs without -captures: %d", w.Code)
+	if w := get("/runs/2026-01-01-test/chrome"); w.Code != http.StatusNotFound {
+		t.Fatalf("a saved client without -captures: %d", w.Code)
 	}
 	app.captures = dir
-	for _, p := range []string{"/runs", "/runs/2026-01-01-test", "/api/results"} {
-		if w := get(p); w.Code != http.StatusOK {
-			t.Fatalf("%s: %d", p, w.Code)
-		}
-	}
 	for _, p := range []string{"/runs/..%2F..%2Fetc/passwd", "/runs/2026-01-01-test/..%2Fx", "/runs/2026-01-01-test/missing"} {
 		if w := get(p); w.Code != http.StatusNotFound {
 			t.Fatalf("%s: %d, want 404", p, w.Code)
@@ -49,11 +41,11 @@ func TestSavedRunsOpenAsReports(t *testing.T) {
 	}
 
 	w := get("/runs/2026-01-01-test/chrome")
-	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/report/0123456789abcdef0123456789abcdef?from=2026-01-01-test&client=chrome" {
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/report/0123456789abcdef0123456789abcdef" {
 		t.Fatalf("open a client: %d %q", w.Code, w.Header().Get("Location"))
 	}
-	if w := get(w.Header().Get("Location")); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `href="/runs/2026-01-01-test"`) {
-		t.Fatalf("report of a saved client: %d, links back: %v", w.Code, strings.Contains(w.Body.String(), "/runs/"))
+	if w := get(w.Header().Get("Location")); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "0123456789abcdef0123456789abcdef") {
+		t.Fatalf("report of a saved client: %d", w.Code)
 	}
 	var view map[string]any
 	if err := json.Unmarshal(get("/api/session/0123456789abcdef0123456789abcdef").Body.Bytes(), &view); err != nil {

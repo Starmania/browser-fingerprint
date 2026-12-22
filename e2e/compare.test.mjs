@@ -1,8 +1,7 @@
 // bun test: the comparison engine in web/compare.js and its table in web/fields.js, on the real
-// sessions of dataset/cases.json and dataset/captures, then on changed copies of them for each rule.
+// sessions of dataset/cases.json, dataset/captures and e2e/fixtures, then on changed copies of them for each rule.
 import { test, expect, describe as group } from 'bun:test';
 import { execFile } from 'node:child_process';
-import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { load, readJson } from '../tools/compare.mjs';
@@ -13,9 +12,10 @@ const { fpCompare, fpFields } = load();
 const { describe, relate, pick, compare, selfCheck } = fpCompare;
 const cases = readJson(`${ROOT}dataset/cases.json`);
 const index = readJson(`${ROOT}dataset/index.json`);
-const session = (name) => readJson(`${ROOT}${cases.captures[name].path}`);
+// A case names a raw session or a capture, which holds one.
+const session = (name) => { const x = readJson(`${ROOT}${cases.captures[name].path}`); return x.meta ? x.session : x; };
 const capture = (id) => readJson(`${ROOT}dataset/captures/${id}.json`);
-const matrix = (path) => readJson(`${ROOT}captures/matrix/${path}-session.json`);
+const fixture = (path) => readJson(`${ROOT}e2e/fixtures/${path}-session.json`);
 const major = (v) => Number(v.split('.')[0]);
 const row = (r, id) => r.rows.find((x) => x.id === id);
 const differs = (r) => r.rows.filter((x) => x.status === 'differs').map((x) => x.id);
@@ -86,14 +86,14 @@ group('real comparisons', () => {
   });
 
   test('a driven Chrome is still seen', () => {
-    const r = compare(laptop, matrix('2026-12-20-laptop-sway/bun-pw-chrome-headed'));
+    const r = compare(laptop, fixture('2026-12-20-laptop-sway/bun-pw-chrome-headed'));
     expect(r.kind).toBe('noise');
     for (const id of ['page.probes.environment.webdriver', 'page.partition.partitioned', 'page.chrome.top.voices.google', 'headers.worker_fetch']) expect(differs(r)).toContain(id);
     expect(row(r, 'headers.worker_fetch').why).toBe('only in b: sec-fetch-storage-access');
   });
 
   test('no field contradicts the table, and all have a line', () => {
-    const r = stability(read(['dataset/captures', 'captures/matrix'].map((d) => ROOT + d)));
+    const r = stability(read(['dataset/captures', 'e2e/fixtures'].map((d) => ROOT + d)));
     expect(r.pairs).toBeGreaterThan(70);
     expect(r.contradictions).toEqual([]);
     expect(r.unclassified).toEqual([]);
@@ -365,7 +365,7 @@ group('page fields', () => {
     expect([stack('    at stack (https://fp-check.example/static/probes.js:9:9)'), stack('    at evaluate (pptr:1:1)')]).toEqual(['setup', 'differs']);
     const plugins = (s) => { s.client.chrome.top.plugins.plugins = []; };
     expect(differs(against(plugins))).toEqual(['page.chrome.top.plugins.plugins']);
-    expect(differs(against(plugins, matrix('2026-12-20-laptop-sway/brave')))).toEqual([]);
+    expect(differs(against(plugins, capture('brave-159-linux-20261220-laptop').session))).toEqual([]);
   });
 
   test('every line of the table has a known scope, and every hidden one a reason', () => {
@@ -381,7 +381,7 @@ group('selfCheck', () => {
   const env = (s) => s.client.probes.environment, worker = (s) => s.client.probes.worker_navigator;
 
   test('stays silent on every genuine session', () => {
-    for (const { name, session: s } of read([`${ROOT}captures/matrix`])) expect([name, selfCheck(s)]).toEqual([name, []]);
+    for (const { name, session: s } of read([`${ROOT}e2e/fixtures`, `${ROOT}dataset/captures`])) expect([name, selfCheck(s)]).toEqual([name, []]);
   });
 
   test('each contradiction', () => {
@@ -399,9 +399,8 @@ group('selfCheck', () => {
   });
 
   test('real cases: Selenium, a WebView that says it is Chrome, an empty session', () => {
-    expect(selfCheck(matrix('2026-12-20-laptop-sway/py-selenium-chrome-headed')).map((x) => x.id)).toEqual(['automation.webdriver', 'automation.globals']);
-    const mihon = readdirSync(`${ROOT}captures`).find((f) => /^mihon.*-session\.json$/.test(f));
-    expect(selfCheck(readJson(`${ROOT}captures/${mihon}`)).map((x) => x.id)).toEqual(['engine.webview']);
+    expect(selfCheck(fixture('2026-12-20-laptop-sway/py-selenium-chrome-headed')).map((x) => x.id)).toEqual(['automation.webdriver', 'automation.globals']);
+    expect(selfCheck(fixture('mihon-webview')).map((x) => x.id)).toEqual(['engine.webview']);
     expect(selfCheck({})).toEqual([]);
   });
 });

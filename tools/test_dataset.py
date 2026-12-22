@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dataset as D  # noqa: E402
 
-RUNS = os.path.join(os.path.dirname(HERE), "captures", "matrix")
+RUNS = os.path.join(os.path.dirname(HERE), "e2e", "fixtures")
 CHROME = os.path.join(RUNS, "2026-12-20-laptop-sway", "chrome-session.json")
 PHONE = os.path.join(RUNS, "2026-12-20-phone-android", "android-chrome159-session.json")
 VIVALDI = os.path.join(RUNS, "2026-12-20-laptop-sway", "vivaldi-session.json")
@@ -187,7 +187,7 @@ class Collector2(unittest.TestCase):
 
     def session(self, **client):
         raw = load(CHROME)
-        for k in ("timeline", "challenge_page_timeline", "intervals", "orchestrator", "before_click", "after_click"):
+        for k in ("timeline", "challenge_page_timeline", "intervals", "orchestrator", "vendors", "before_click", "after_click"):
             raw["client"].pop(k, None)
         raw["client"].update(collector=2, click={"mode": "auto"})
         raw["client"].update(client)
@@ -197,7 +197,7 @@ class Collector2(unittest.TestCase):
         self.assertEqual(D.lacking(self.session()), [])
         self.assertEqual(D.lacking(self.session(click={"mode": "click", "via": "pointer"})), ["after_click", "before_click"])
         self.assertEqual(D.lacking(self.session(probes=None)), ["probes"])
-        self.assertEqual(len(D.lacking(self.session(collector=None))), 6)
+        self.assertEqual(len(D.lacking(self.session(collector=None))), 7)
         with tempfile.TemporaryDirectory() as tmp:
             _, doc, _ = D.add(self.session(), SETUP, tmp)
             self.assertEqual(doc["meta"]["partial"], [])

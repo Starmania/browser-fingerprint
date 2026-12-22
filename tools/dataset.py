@@ -49,8 +49,8 @@ BRANDS = {"Google Chrome": "chrome", "Microsoft Edge": "edge", "Brave": "brave",
 CLIENT_SECTIONS = ("after_click", "before_click", "browser", "challenge_page_timeline", "chrome", "click", "engine",
                    "gate", "interaction", "intervals", "orchestrator", "partition", "probes", "resource_timing",
                    "second", "timeline", "transport", "vendors")
-# Not recorded since collector 2.
-RETIRED_SECTIONS = ("challenge_page_timeline", "intervals", "orchestrator", "timeline")
+# Not recorded since collector 2: the widget timings, and the vendor checks but on a server with -checks.
+RETIRED_SECTIONS = ("challenge_page_timeline", "intervals", "orchestrator", "timeline", "vendors")
 CLICK_SECTIONS = ("after_click", "before_click")
 MACHINE = re.compile(r"[a-z][a-z0-9]*")
 
@@ -318,8 +318,8 @@ def facts(session):
 
 
 def expected_sections(client):
-    """The sections a visit records: from collector 2 on, no widget timings, and the checks around the
-    click only on a visit that waited for one."""
+    """The sections a visit records: from collector 2 on, not RETIRED_SECTIONS, and the checks around
+    the click only on a visit that waited for one."""
     version = client.get("collector")
     if not isinstance(version, int) or version < 2:
         return CLIENT_SECTIONS

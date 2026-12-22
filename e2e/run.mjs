@@ -53,7 +53,7 @@ for (const [name, type] of Object.entries(browsers)) {
     check(hdr('worker_fetch_without_credentials', 'pragma') === 'no-cache', 'worker_fetch_without_credentials: no-store sends pragma');
   }
   const c = s.client;
-  for (const section of ['engine', 'browser', 'interaction', 'resource_timing', 'second', 'probes', 'vendors', 'click']) check(c[section] != null, `client section ${section}`);
+  for (const section of ['engine', 'browser', 'interaction', 'resource_timing', 'second', 'probes', 'click']) check(c[section] != null, `client section ${section}`);
   check(Number.isInteger(c.collector), `collector version ${c.collector}`);
   const removed = ['timeline', 'challenge_page_timeline', 'intervals', 'orchestrator'].filter((k) => k in c)
     .concat(['durations', 'startup_ms', 'pending_ms'].filter((k) => k in c.second), ['proof_worker', 'benchmark_worker'].filter((k) => k in c.second.facts));
@@ -62,9 +62,9 @@ for (const [name, type] of Object.entries(browsers)) {
   const engine = { chromium: 'chromium', firefox: 'gecko', webkit: 'webkit' }[name];
   check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
   check(typeof c.partition === 'object' && c.partition != null, 'all engines: partition');
-  for (const v of ['epsilon', 'botrefund']) check(typeof c.vendors?.[v] === 'object' && c.vendors[v] != null, `all engines: vendors.${v}`);
-  const brotector = (when, br) => check(Array.isArray(br?.detections) && typeof br.avg_score === 'number', `brotector ${when}: ${JSON.stringify(br?.names ?? br)}`);
-  brotector('on a passive visit', c.vendors?.brotector);
+  // Extra checks run only when the server was started with -checks; lab/ tests what they hold.
+  const extra = (await (await ctx.request.get(`${BASE}/`)).text()).includes(' data-checks=');
+  check(extra ? Object.values(c.vendors ?? {}).filter((v) => v != null).length > 0 : !('vendors' in c), `extra checks ${extra ? 'on' : 'off'}: ${Object.keys(c.vendors ?? {})}`);
   for (const ctx of ['top', 'frame']) {
     const ch = c.chrome?.[ctx];
     check(engine === 'chromium' ? ch?.permissions != null && !ch.skipped : ch?.skipped === 'not chromium', `chrome checks (${ctx}) ${engine === 'chromium' ? 'ran' : 'skipped'}: ${JSON.stringify(ch)?.slice(0, 80)}`);
@@ -115,10 +115,10 @@ for (const [name, type] of Object.entries(browsers)) {
     check(k?.at?.[0] > 0 && k.at[0] < 24 && k.at[1] > 0 && k.at[1] < 24 && k.moves_before > 0, `click inside the box, after a move: at ${k?.at}, ${k?.moves_before} moves`);
     // The checks a click can change run before it and again after (web/run.js).
     const { before_click: b, after_click: a, vendors } = cs.client;
-    check(typeof b?.vendors?.epsilon === 'object' && typeof b?.vendors?.botrefund === 'object' && typeof b?.focus?.has_focus === 'boolean'
+    check(typeof b?.focus?.has_focus === 'boolean'
       && typeof b?.frame_focus?.has_focus === 'boolean', `before-click checks stored: ${Object.keys(b || {})}`);
-    brotector('before the click', b?.vendors?.brotector);
-    brotector('after the click', vendors?.brotector);
+    const names = (v) => Object.keys(v ?? {}).sort().join();
+    check(names(b?.vendors) === names(vendors) && names(vendors) === names(c.vendors), `the same extra checks before and after the click: ${names(vendors) || 'none'}`);
     check(typeof a?.focus?.has_focus === 'boolean' && a?.chrome_top != null, `after-click checks stored: ${Object.keys(a || {})}`);
     const formUser = cs.requests.form?.headers.some((h) => /^sec-fetch-user:/i.test(h));
     check(!formUser, 'the form waits for the click activation to expire');

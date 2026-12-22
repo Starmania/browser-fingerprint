@@ -3,7 +3,7 @@
 // pair of a group, and reports what varied.
 //
 //   stability.mjs [--json] [FILE or DIRECTORY ...]     dataset/captures and
-//                                                      captures/matrix without arguments
+//                                                      e2e/fixtures without arguments
 //
 // Everything given must be a genuine browser started without a driver. In a directory of
 // <client>-session.json files, only the clients in PLAIN are read; its subdirectories are too.
@@ -14,13 +14,13 @@
 //
 // Exits with 1 on a contradiction or an unclassified field.
 import { readdirSync, statSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { brief, isMain, load, readJson } from './compare.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const EVIDENCE = ['dataset/captures', 'captures/matrix'].map((d) => join(ROOT, d));
+const EVIDENCE = ['dataset/captures', 'e2e/fixtures'].map((d) => join(ROOT, d));
 
 // The matrix's browsers started as a person would. Its chromium and cft are left out: unbranded
 // builds apply Chromium's field-trial test configuration, which adds a TLS extension.
@@ -81,11 +81,11 @@ export function read(paths) {
     const meta = fpCompare.describe(x);
     // Vivaldi's client hints say Google Chrome; the matrix knows what it launched.
     if (client === 'vivaldi') meta.browser.name = client;
-    return { meta, session: x, name, path: relative(ROOT, path) };
+    return { meta, session: x, name, raw: true };
   });
-  // A session imported into the dataset is evidence once.
-  const imported = new Set(all.map((c) => c.meta.source?.split(' ')[0]));
-  return all.filter((c) => !c.path || !imported.has(c.path));
+  // A session imported into the dataset is evidence once, wherever its run's directory is now.
+  const imported = new Set(all.map((c) => c.meta.source?.split(' ')[0].split('/').slice(-2).join('/')));
+  return all.filter((c) => !c.raw || !imported.has(`${c.name}-session.json`));
 }
 
 function main() {

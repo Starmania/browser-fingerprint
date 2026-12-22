@@ -1,6 +1,6 @@
 // Drives the report and the dataset's pages in Chromium, on sessions taken from the dataset.
 //   BASE=https://localhost:8443 [CHROMIUM=/path] bun e2e/interface.mjs [--out dir]
-// Expects a running server. Exits non-zero on any failure.
+// Expects a running server, with -captures e2e/fixtures to test saved sessions too. Exits non-zero on any failure.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -76,7 +76,7 @@ await page.locator('.fold-device summary').click();
 check(await page.locator('.fold-device tbody tr').count() > 1, 'a fold opens on its rows');
 check(await text('#contradictions-body') === 'None.', 'no contradiction');
 check(await page.locator('#side details').count() === 1 && await page.locator('#order svg').count() === 1, 'draws the braid and the lists side by side');
-check((await text('#vendors summary')).startsWith('Replicas'), 'vendor replicas are folded in one section');
+check((await text('#vendors summary')).startsWith('Extra checks'), 'extra checks are folded in one section');
 await fits('the report');
 await page.locator('.fold-device summary').click();
 await looks('match');
@@ -90,7 +90,7 @@ await open('none');
 check(await text('#result') === 'Nothing to compare with' && (await text('#reason')) === 'No comparable capture of Firefox 150 on Windows.', await text('#reason'));
 check(await page.locator('#rows > *').count() === 0 && await page.locator('#side details').count() === 0, 'compares nothing');
 check(await page.locator('#order svg').count() === 1 && await page.locator('#tls').count() === 1, 'still shows the raw data');
-check(await page.locator('#vendors').count() === 0, 'no vendor section without vendor results');
+check(await page.locator('#vendors').count() === 0, 'no section for extra checks without any');
 await looks('none');
 
 console.log('\n== chosen by hand');
@@ -151,6 +151,13 @@ const command = await text('#command');
 check(command === `python3 tools/dataset.py add ${page.url()} --machine desk --display desktop --network loopback --launch manual`, command);
 check(await page.locator('#download').getAttribute('download') === 'chrome-158-linux-session.json', 'the download is named after the browser');
 visit = null;
+
+console.log('\n== a saved session');
+if ((await context.request.get(`${BASE}/runs/2026-12-20-laptop-sway/chrome`)).status() === 200) {
+  await page.goto(`${BASE}/runs/2026-12-20-laptop-sway/chrome`);
+  await page.waitForFunction(() => document.querySelector('#add-body')?.children.length);
+  check(/\/report\/[0-9a-f]{32}$/.test(page.url()) && await text('#result') === 'No differences' && /Same browser and version/.test(await text('#reason')), `gets its reference like a live one: ${await text('#reason')}`);
+} else console.log('  SKIP the server runs without -captures e2e/fixtures');
 
 console.log('\n== the dataset');
 await page.goto(`${BASE}/dataset`);

@@ -2,7 +2,7 @@
 // its raw data. The reference is the dataset's closest capture, one chosen in the list (?ref=<id>),
 // one kept in this browser (?ref=saved:<key>) or a file, which has no address.
 (async () => {
-  const { sid, from, client: clientName } = document.body.dataset;
+  const { sid } = document.body.dataset;
   const R = self.fpReference, C = self.fpCompare;
   const { el, plural, fold, comparison, notes, captureNotes, headerOrder, sideBySide } = self.fpView;
   const $ = (id) => document.getElementById(id);
@@ -183,14 +183,12 @@
     ]);
   }
 
-  // Replicas of other sites' and products' checks.
-  const vendors = Object.entries(client.vendors ?? {}).filter(([, v]) => v !== null);
+  // Extra checks, present when the server ran some (-checks). Their names and results are their own.
+  const extra = (list) => Object.entries(list ?? {}).filter(([, v]) => v !== null);
+  const vendors = extra(client.vendors);
   if (vendors.length) {
-    const NAMES = { epsilon: 'epsilonscan.to', botrefund: 'BotRefund', brotector: 'Brotector' };
-    const before = Object.entries(client.before_click?.vendors ?? {}).filter(([, v]) => v !== null);
-    block('vendors', 'Replicas of vendor checks', vendors.map(([k]) => NAMES[k] ?? k).join(', '), () => [
-      ...vendors.map(([k, v]) => detail(NAMES[k] ?? k, v)), ...before.map(([k, v]) => detail(`${NAMES[k] ?? k}, before the click`, v)),
-    ]);
+    block('vendors', 'Extra checks', vendors.map(([k]) => k).join(', '), () => [
+      ...vendors.map(([k, v]) => detail(k, v)), ...extra(client.before_click?.vendors).map(([k, v]) => detail(`${k}, before the click`, v))]);
   }
 
   // ---- Adding this visit to the dataset ----
@@ -233,42 +231,6 @@
       el('pre', { className: 'command' }, command),
       el('div', { className: 'controls' }, copy, el('a', { id: 'download', className: 'button', href: `/api/session/${sid}`, download: name, textContent: 'Download the session' }), status),
       el('p', { className: 'meta', textContent: 'The download is not scrubbed: it holds your IP address.' }));
-  }
-
-  // ---- A saved client opened from its run (/runs) ----
-
-  if (from && clientName) {
-    let run, c;
-    try {
-      run = (await json('/api/results')).runs.find((x) => x.name === from);
-      c = run?.clients.find((x) => x.name === clientName);
-    } catch { /* the section stays hidden */ }
-    if (c) showFound(run, c);
-  }
-
-  // What the run's ranking counted against that run's own plain Chrome.
-  function showFound(run, c) {
-    const rows = [];
-    const add = (where, href, what, mine = '', theirs = '') => rows.push({ where, href, what, mine, theirs });
-    if (c.nav.ja4 !== run.base_nav.ja4) add('TLS', '#tls', 'JA4', c.nav.ja4, run.base_nav.ja4);
-    if (c.nav.akamai !== run.base_nav.akamai) add('HTTP/2', '#http2', 'Akamai fingerprint', c.nav.akamai, run.base_nav.akamai);
-    for (const x of c.headers || []) { const [kinds, ...rest] = x.split(': '); add('Header order', '#headers', kinds, rest.join(': ').replaceAll('`', '')); }
-    if (c.page_values) for (const v of c.page_values) add('Page', '#probes', v.key, v.client, v.chrome);
-    else for (const p of c.page || []) add('Page', '#probes', p);
-    for (const [list, where, href] of [[c.chrome_all, 'Chrome features', '#chrome'], [c.botrefund, 'BotRefund', '#vendors'], [c.identity, 'Claims disagree', '#headers'], [c.epsilon, 'epsilonscan.to', '#vendors']]) {
-      for (const x of list || []) add(where, href, x);
-    }
-    const host = $('found-body');
-    host.append(el('p', { textContent: `${plural(c.differences, 'difference')} from Chrome ${run.chromium}. ${c.caught.length ? 'Caught by:' : 'Not caught by any site check.'}` }));
-    if (c.caught.length) host.append(el('ul', { className: 'caught' }, c.caught.map((x) => el('li', { textContent: x }))));
-    if (rows.length) {
-      host.append(el('div', { className: 'scroll' }, el('table', { className: 'facts found' },
-        el('thead', {}, el('tr', {}, ['Where', 'What', 'This client', 'Plain Chrome'].map((x) => el('th', { scope: 'col', textContent: x })))),
-        el('tbody', {}, rows.map((r) => el('tr', {}, el('th', { scope: 'row' }, el('a', { href: r.href, textContent: r.where })), el('td', { className: 'what', textContent: r.what }),
-          el('td', { className: 'differs', textContent: r.mine }), el('td', { textContent: r.theirs })))))));
-    }
-    if (c.artifacts.length) host.append(el('p', { className: 'meta', textContent: `Not counted: ${c.artifacts.join(', ')} (harness artifacts).` }));
-    $('found').hidden = false;
   }
 
   // A link to a folded block opens it.
