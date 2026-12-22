@@ -76,14 +76,22 @@
   // that several kinds of request share: the others are in the row's also.
   function mergeRows(rows) {
     const seen = new Map(), out = [];
+    // Partitioning is worked out from these three: they say the same thing again.
+    const split = rows.find((r) => r.id === 'page.partition.partitioned')?.status;
     for (const row of rows) {
+      if (split && split !== 'same' && row.status === split && /^page\.partition\..*_shared$/.test(row.id)) continue;
       const m = /^page\.chrome\.(top|frame)\.(.*)$/.exec(row.id);
       const key = m && JSON.stringify([m[2], row.status, row.a, row.b]);
       const first = key && seen.get(key);
       if (first && first.where !== m[1]) { first.where = 'both'; continue; }
       const shared = row.status === 'differs' && isHeaderList(row) && JSON.stringify(['headers', headerHunks(row, 0).filter((x) => x.hot)]);
       if (shared && seen.has(shared)) { seen.get(shared).also.push(row); continue; }
-      const kept = { ...row, where: m?.[1] ?? null, also: [] };
+      // One header, with one reason and the same two values, in several requests.
+      const h = row.status !== 'same' && /^headers\.(?!identity\.)([^.]+)\.(.+)$/.exec(row.id);
+      const aside = h && JSON.stringify([h[2], row.status, row.a, row.b, row.why]);
+      if (aside && seen.has(aside)) { seen.get(aside).requests.push(h[1]); continue; }
+      const kept = { ...row, where: m?.[1] ?? null, also: [], ...(h && { header: h[2], requests: [h[1]] }) };
+      if (aside) seen.set(aside, kept);
       if (key || shared) seen.set(key || shared, kept);
       out.push(kept);
     }
@@ -91,11 +99,60 @@
   }
 
   const LAYERS = [['tls', 'TLS'], ['http2', 'HTTP/2'], ['tcp', 'TCP'], ['headers', 'Headers'], ['page', 'JavaScript']];
+  // What rows that aren't highlighted are about, in the order they are shown: a title, and which reasons
+  // or fields belong to it. The first match wins.
+  const TOPICS = [
+    ['Privacy settings', /cookie|privacy|block storage|user can change|user or whoever/, /saveData/],
+    ['Language and time zone', /locale|languages|time zone/, null],
+    ['Screen and window', /screen|window/, /environment\.(screen|window|orientation)|parent_info\.(width|height)|stylesheets\.media/],
+    ['Graphics, sound and fonts', /GPU|fonts?\b|audio|voices|decodes/, null],
+    ['Machine', /processor|memory|disk|pointing device|keyboard|model|system part/, null],
+    ['Extensions and experiments', /extension|experimental|which names was/, null],
+    ['Randomized by the browser', /randomizes? it$/, null],
+    ['Versions', /full versions/, null],
+    ['TCP', /^TCP/, null],
+    ['Load and connection', /timing|connection|load\b/, null],
+    ['How the page was opened', /request started|page was reached|focus|visited before/, null],
+    ["This site's page", /this site/, null],
+  ];
+  function byTopic(rows) {
+    const groups = new Map([...TOPICS.map(([name]) => name), 'Other'].map((name) => [name, []]));
+    for (const row of rows) {
+      const why = row.why ?? '';
+      groups.get(why.startsWith('not measured on side') ? 'Other' : (TOPICS.find(([, reason, field]) => field?.test(row.id)) ?? TOPICS.find(([, reason]) => reason.test(why)))?.[0] ?? 'Other').push(row);
+    }
+    return [...groups].map(([name, list]) => ({ name, rows: list })).filter((g) => g.rows.length);
+  }
+
+  // Names a reader knows, for the fields met most often. The others keep their path.
+  const LABELS = {
+    'partition.partitioned': 'Storage partitioned in cross-site frames',
+    'probes.intl.locale': 'Locale', 'probes.intl.number': 'Number format', 'probes.intl.date': 'Date format', 'probes.intl.plural': 'Plural forms', 'probes.intl.time_zone': 'Time zone',
+    'probes.date_parsing_offsets.text': 'Time zone name', 'probes.date_parsing_offsets.locale': 'Date and time format',
+    'probes.environment.language': 'Language', 'probes.environment.languages': 'Languages',
+    'probes.environment.screen': 'Screen', 'probes.environment.window': 'Browser window', 'probes.parent_info.width': 'Page width', 'probes.parent_info.height': 'Page height',
+    'probes.environment.hardwareConcurrency': 'CPU threads', 'probes.environment.deviceMemory': 'Memory (GB)', 'probes.environment.platform': 'navigator.platform',
+    'probes.graphics.canvas': 'Canvas hash', 'probes.graphics.webgl.vendor': 'WebGL vendor', 'probes.graphics.webgl.renderer': 'WebGL renderer', 'probes.graphics.webgl.max_texture': 'WebGL largest texture',
+    'probes.computed_style_hash.hash': 'Computed styles hash', 'probes.computed_style_hash.properties': 'CSS properties',
+    'probes.font_enumeration': 'Fonts', 'probes.storage.quota': 'Storage quota', 'probes.stylesheets.media': 'Media preferences',
+    'probes.performance_entries': 'Resources loaded', 'probes.stack.first': 'Error stack',
+  };
+  // A value in words, where the raw one needs explaining. Null leaves it as it is.
+  function valueText(id, v) {
+    const n = Array.isArray(v) && v.every(Number.isFinite) ? v : null;
+    if (id === 'page.probes.environment.screen' && n?.length === 6) return `${n[0]} × ${n[1]}, scale ${n[5]}`;
+    if (id === 'page.probes.environment.window' && n?.length === 4) return `${n[2]} × ${n[3]}`;
+    if (id === 'page.probes.storage.quota' && Number.isFinite(v)) return `${(v / 2 ** 30).toFixed(1)} GB`;
+    return null;
+  }
   const byLayer = (rows) => LAYERS.map(([layer, name]) => ({ layer, name, rows: rows.filter((r) => r.layer === layer) })).filter((g) => g.rows.length);
 
   const WHERE = { top: 'page', frame: 'frame', both: 'page and frame' };
   function rowName(row) {
+    if (row.header) return row.header;
     const path = row.id.replace(/^(tls|http2|tcp|headers|page)\.?/, '').replace(/^(probes|chrome\.(top|frame)|identity)\./, '');
+    const label = LABELS[row.id.replace(/^page\./, '')];
+    if (label) return label;
     // Header names keep their dashes and request kinds lose their underscores.
     const name = path.replaceAll('.', ' · ').replaceAll('_', ' ') || LAYERS.find(([l]) => l === row.layer)?.[1] || row.id;
     if (row.also?.length) return `${name} and ${row.also.length} more`;
@@ -274,7 +331,7 @@
   const fileName = (meta) => `${[productOf(meta) ?? 'browser', major(meta.browser.version), meta.os.name].filter(Boolean).join('-').replace(/[^\w-]/g, '')}-session.json`;
 
   self.fpReference = {
-    major, productOf, productName, engineName, systemName, browserName, titleOf, detailOf, explain, mergeRows, isHeaderList, headerHunks, headerChanges, byLayer, rowName, wording,
+    major, productOf, productName, engineName, systemName, browserName, titleOf, detailOf, explain, mergeRows, byTopic, valueText, isHeaderList, headerHunks, headerChanges, byLayer, rowName, wording,
     read, saved, choices, versions, siblings, views, addCommand, isLoopback, fileName,
   };
 })();

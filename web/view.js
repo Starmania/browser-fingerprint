@@ -28,8 +28,9 @@
   const LONG = 90, LONG_TEXT = 260, MANY = 12;
   const itemText = (v) => (v && typeof v === 'object' && 'brand' in v && 'version' in v ? `${v.brand} ${v.version}` : typeof v === 'string' && v ? v : JSON.stringify(v));
   // For two lists, only what one side lacks, unless that leaves nothing or the lists are short.
+  const isRecords = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => x && typeof x === 'object' && !('brand' in x));
   function shorten(row) {
-    if (!Array.isArray(row.a) || !Array.isArray(row.b) || row.status === 'same') return null;
+    if (!Array.isArray(row.a) || !Array.isArray(row.b) || row.status === 'same' || (row.status !== 'differs' && isRecords(row.a))) return null;
     const a = row.a.map(itemText), b = row.b.map(itemText);
     const onlyA = a.filter((v) => !b.includes(v)), onlyB = b.filter((v) => !a.includes(v));
     if (a.length + b.length <= 8) return null;
@@ -40,8 +41,9 @@
   const remainder = (row) => [/(^|; )another order/.test(row.why) && 'another order',
     self.fpFields.find(row.id.split('.'))?.why].filter(Boolean).join('. ');
 
-  function cell(v, label, partial) {
+  function cell(v, label, partial, header) {
     const td = el('td', { 'data-label': label });
+    if (header && v === null) return td.append(el('span', { className: 'none', textContent: 'not sent' })), td;
     if (partial) {
       if (!partial.length) td.append(el('span', { className: 'none', textContent: 'none of these' }));
       for (const x of partial.slice(0, MANY)) td.append(el('span', { className: 'item', textContent: x.length > 200 ? `${x.slice(0, 199)}…` : x }));
@@ -49,6 +51,8 @@
       return td;
     }
     if (v === undefined) return td.append(el('span', { className: 'none', textContent: 'not measured' })), td;
+    if (isRecords(v)) return td.append(fold(plural(v.length, 'entry', 'entries'), () => el('pre', { textContent: pretty(v) }))), td;
+    if (Array.isArray(v) && !v.length) return td.append(el('span', { className: 'none', textContent: 'none' })), td;
     const s = Array.isArray(v) && v.length ? v.map(itemText).join(', ') : typeof v === 'string' ? v || '""' : JSON.stringify(v);
     const most = typeof v === 'string' ? LONG_TEXT : LONG;
     if (s.length <= most) td.append(s);
@@ -89,9 +93,10 @@
 
   // ---- Rows, by layer ----
 
-  function rowsTable(rows, a, b, caption) {
+  // topics: grouped by what they are about, for rows that aren't highlighted, instead of by layer.
+  function rowsTable(rows, a, b, caption, topics = false) {
     const body = el('tbody');
-    for (const { name, rows: list } of ref.byLayer(rows)) {
+    for (const { name, rows: list } of topics ? ref.byTopic(rows) : ref.byLayer(rows)) {
       body.append(el('tr', { className: 'layer' }, el('th', { colSpan: 3, scope: 'colgroup', textContent: name })));
       for (const row of list) {
         if (row.status === 'differs' && ref.isHeaderList(row)) {
@@ -103,15 +108,17 @@
             el('td', { colSpan: 2 }, headerLines(ref.headerHunks(row), () => ref.headerHunks(row, Infinity), a, b))));
           continue;
         }
-        const parts = shorten(row);
+        const said = [ref.valueText(row.id, row.a), ref.valueText(row.id, row.b)];
+        const parts = said[0] || said[1] ? null : shorten(row);
         const isList = Array.isArray(row.a) && Array.isArray(row.b) && row.status !== 'same';
-        const why = parts || isList && !/brands$|sec-ch-ua$/.test(row.id) ? remainder(row) : ref.wording(row.why, a, b);
+        const inRequests = row.requests && (row.requests.length > 1 ? `${row.requests.length} requests` : row.requests[0].replaceAll('_', ' '));
+        const why = topics ? inRequests : parts || isList && !/brands$|sec-ch-ua$/.test(row.id) ? remainder(row) : ref.wording(row.why, a, b);
         body.append(el('tr', {},
-          el('th', { scope: 'row', title: row.id }, el('span', { textContent: ref.rowName(row) }), why && el('small', { textContent: why.length > 300 ? `${why.slice(0, 299)}…` : why })),
-          cell(row.a, a, parts?.[0]), cell(row.b, b, parts?.[1])));
+          el('th', { scope: 'row', title: [...row.requests ?? [row.id], ref.wording(row.why, a, b)].filter(Boolean).join('\n') }, el('span', { textContent: ref.rowName(row) }), why && el('small', { textContent: why.length > 300 ? `${why.slice(0, 299)}…` : why })),
+          cell(said[0] ?? row.a, a, parts?.[0], row.header), cell(said[1] ?? row.b, b, parts?.[1], row.header)));
       }
     }
-    return el('table', { className: 'rows' }, caption && el('caption', { className: 'offscreen', textContent: caption }),
+    return el('table', { className: topics ? 'rows compact' : 'rows' }, caption && el('caption', { className: 'offscreen', textContent: caption }),
       el('thead', {}, el('tr', {}, ['Field', a, b].map((t) => el('th', { scope: 'col', textContent: t })))), body);
   }
 
@@ -131,7 +138,7 @@
       found.length ? rowsTable(found, a, b, 'Differences') : null,
       el('div', { className: 'folded' }, el('h3', { textContent: 'Not highlighted' }),
         FOLDED.map(([status, name, reason]) => [name, reason, by(status), status]).filter(([, , list]) => list.length).map(([name, reason, list, status]) => fold(
-          el('span', {}, el('b', { textContent: `${name} ${list.length}` }), el('small', { textContent: reason })), () => rowsTable(list, a, b, name), { className: `fold-${status}` }))),
+          el('span', {}, el('b', { textContent: `${name} ${list.length}` }), el('small', { textContent: reason })), () => rowsTable(list, a, b, name, status !== 'same'), { className: `fold-${status}` }))),
     ].filter(Boolean);
   }
 

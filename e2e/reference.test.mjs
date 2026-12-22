@@ -131,6 +131,26 @@ group('the dataset views', () => {
     expect(hunks.reduce((n, x) => n + (x.skipped ?? 1), 0)).toBe(R.headerHunks(rows[0], Infinity).length);
   });
 
+  test('what is not highlighted is grouped by topic, and one setting is one line', () => {
+    const off = JSON.parse(readFileSync(new URL('./fixtures/firefox-cookies-off-session.json', import.meta.url), 'utf8'));
+    for (const r of Object.values(off.requests)) r.order.push('sec-gpc: 1');
+    const rows = R.mergeRows(C.compare(off, capture('firefox-162-linux-20261220-laptop')).rows).filter((x) => x.status === 'device');
+    const privacy = R.byTopic(rows).find((g) => g.name === 'Privacy settings').rows;
+    expect(privacy.map(R.rowName).sort()).toEqual(['Storage partitioned in cross-site frames', 'referer', 'sec-fetch-storage-access', 'sec-gpc']);
+    expect(privacy.find((x) => x.header === 'sec-gpc').requests).toHaveLength(14);
+    expect(privacy.find((x) => x.header === 'referer')).toMatchObject({ a: 'after accept-encoding', b: 'after origin' });
+  });
+
+  test('every row that is not highlighted has a topic', () => {
+    const other = new Set();
+    const all = index.map((e) => capture(e.id));
+    for (const [i, x] of all.entries()) for (const y of all.slice(i + 1)) {
+      const rows = R.mergeRows(C.compare(x, y, { force: true }).rows).filter((r) => ['device', 'noise', 'setup'].includes(r.status));
+      for (const r of R.byTopic(rows).find((g) => g.name === 'Other')?.rows ?? []) other.add(`${r.id}: ${r.why}`);
+    }
+    expect([...other]).toEqual([]);
+  }, 30000);
+
   test('only the headers a difference is about are marked', () => {
     const [chrome, edge] = ['chrome-159-linux-20261219-laptop', 'edge-159-linux-20261220-laptop'].map(capture);
     const row = R.mergeRows(C.compare(chrome, edge).rows).find((x) => x.id === 'headers.form');

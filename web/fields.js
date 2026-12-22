@@ -221,7 +221,6 @@
     ['page.probes.environment_audit.window_properties', 'browser', '', windowNames],
     ['page.probes.environment_audit.hash', 'browser', '', windowNames],
     ['page.probes.environment_audit.**', 'browser', ''],
-    ['page.probes.empty', 'noise', 'an old check that measured nothing'],
     ['page.probes.error_message_length', 'browser', ''],
     ['page.probes.image.**', 'browser', ''],
     ['page.probes.isolation.**', 'browser', ''],

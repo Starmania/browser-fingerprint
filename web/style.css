@@ -113,6 +113,12 @@ footer p { max-width: 44rem; margin: 0; }
 .aligned .gap button { padding: 0; border: 0; background: none; color: var(--soft); font: .8rem var(--sans); text-decoration: underline; cursor: pointer; }
 .rows tbody th small.change { color: var(--mark); }
 
+table.compact { margin: 0 0 1rem; }
+.compact tbody tr:not(.layer) > * { padding-top: .2rem; padding-bottom: .2rem; border-top: 0; }
+.compact tr.layer th { padding: .9rem 0 .2rem; border-bottom: 1px solid var(--rule); font-size: .85rem; }
+.rows.compact tbody th small { display: inline; margin-left: .5rem; }
+.rows.compact tbody th span { display: inline; }
+
 /* Report and dataset: the comparison */
 .report h1 { margin: 0; font-size: clamp(1.7rem, 4.5vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 p.ja4 { margin: .75rem 0 0; font-size: clamp(.95rem, 2vw, 1.4rem); overflow-wrap: anywhere; }
@@ -183,6 +189,10 @@ ul.plain { margin: 0; padding: 0; list-style: none; }
   .rows tbody td { margin-top: .3rem; padding-left: .75rem; }
   .rows tbody td::before { content: attr(data-label); display: block; font: .75rem var(--sans); color: var(--soft); }
   .side td { font-size: .75rem; }
+  .rows.compact tbody tr:not(.layer) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; padding: .35rem 0; }
+  .rows.compact tbody tr:not(.layer) > th { grid-column: 1 / -1; }
+  .rows.compact tbody td { margin-top: 0; padding-left: 0; }
+  .rows.compact tbody td::before { content: none; }
   .rows .aligned { display: table; }
   .rows .aligned tbody { display: table-row-group; }
   .rows .aligned tbody tr:not(.layer) { display: table-row; }

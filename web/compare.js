@@ -292,6 +292,7 @@
     // An extension only one side sends is in tls.extensions already.
     if (layer === 'tls' && path[0] === 'extension' && (a === undefined || b === undefined)) return;
     const id = [layer, ...path].join('.');
+    if (id === 'page.probes.empty') return; // an old check that measured nothing
     const push = (status, why) => rows.push({ id, layer, status, a, b, why });
     if (a === undefined || b === undefined) return void push('skipped', `not measured on side ${a === undefined ? 'a' : 'b'}`);
     if (failed(a) || failed(b)) return void push('skipped', `the probe failed: ${(failed(a) ? a : b).failed}`);
@@ -300,8 +301,8 @@
       return;
     }
     const rule = find([layer, ...path]);
-    if (layer === 'tcp' && !ctx.tcp) return void push('setup', 'TCP is comparable only when both sides came over a lan or the internet');
     if (equal(a, b)) return void push('same', '');
+    if (layer === 'tcp' && !ctx.tcp) return void push('setup', 'TCP is comparable only when both sides came over a lan or the internet');
     if (!rule) return void push('noise', self.fpFields.UNCLASSIFIED);
     const verdict = rule.compare?.(a, b, ctx) ?? {};
     push(verdict.status ?? SCOPE_STATUS[rule.scope], [verdict.why ?? (rule.scope === 'browser' ? listDiff(a, b) : ''), rule.why].filter(Boolean).join('. '));
@@ -364,13 +365,16 @@
       if (x !== y) push(`.${name}`, status, x, y, reason);
     };
     for (const name of reached) aside(name, 'setup', 'follows how the request started: typed, by a link, reloaded or after a click');
-    if (cookies && ![...extra, ...missing].includes('sec-fetch-storage-access')) aside('sec-fetch-storage-access', 'device', 'the user can block third-party cookies');
+    if (cookies && ![...extra, ...missing].includes('sec-fetch-storage-access')) aside('sec-fetch-storage-access', 'device', ctx.cookieSetting ? COOKIE_SETTING : 'the user can block third-party cookies');
     if (ctx.cookieSetting) {
-      const after = (list) => list.map(nameOf).filter((n) => n !== 'sec-fetch-storage-access' && !privacy.includes(n)).indexOf('referer');
+      const after = (list) => {
+        const names = list.map(nameOf).filter((n) => n !== 'sec-fetch-storage-access' && !privacy.includes(n));
+        return `after ${names[names.indexOf('referer') - 1] ?? 'nothing'}`;
+      };
       if (byCookies.includes('referer') && !reached.includes('referer')) {
         const x = slot(a, 'referer'), y = slot(b, 'referer');
         if (x !== y) push('.referer', 'differs', x, y, 'another value');
-        else if (after(a) !== after(b)) push('.referer', 'device', x, y, `another place, from ${COOKIE_SETTING}`);
+        else if (after(a) !== after(b)) push('.referer', 'device', after(a), after(b), COOKIE_SETTING);
       }
     }
     for (const name of privacy) aside(name, 'device', "the user's privacy setting");
