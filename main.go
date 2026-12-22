@@ -26,7 +26,7 @@ import (
 func main() {
 	addr := flag.String("addr", ":8443", "HTTPS listen address")
 	primary := flag.String("primary", "localhost:8443", "host[:port] of the main site")
-	cross := flag.String("cross", "127.0.0.1:8443", "host[:port] of a second site, cross-site to -primary")
+	cross := flag.String("cross", "fp-check.localhost:8443", "host[:port] of a second site, cross-site to -primary. Browsers resolve every .localhost name to this machine; an IP address works too, but connections to one carry no SNI")
 	certFile := flag.String("cert", "", "TLS certificates, comma-separated, one for each host (default: generate a self-signed one for each). One certificate covering both hosts lets browsers send the cross-site requests over the main site's connection")
 	keyFile := flag.String("key", "", "TLS private keys, in the order of -cert")
 	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")

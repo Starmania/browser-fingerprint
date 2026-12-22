@@ -20,7 +20,7 @@ import (
 // startServer runs the real listener, TLS and tap stack on a loopback port.
 func startServer(t *testing.T) (addr string, store *Store) {
 	t.Helper()
-	certs, err := loadCerts("", "", "localhost", "127.0.0.1")
+	certs, err := loadCerts("", "", "localhost", "fp-check.localhost", "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +217,8 @@ func TestEachHostHasItsOwnCertificate(t *testing.T) {
 	addr, _ := startServer(t)
 	_, port, _ := net.SplitHostPort(addr)
 	for _, tc := range []struct{ sni, want, other string }{
-		{"localhost", "localhost", "127.0.0.1"},
+		{"localhost", "localhost", "fp-check.localhost"},
+		{"fp-check.localhost", "fp-check.localhost", "localhost"},
 		{"", "127.0.0.1", "localhost"}, // a client connecting to an IP address sends no SNI
 	} {
 		conn, err := tls.Dial("tcp", "127.0.0.1:"+port, &tls.Config{ServerName: tc.sni, InsecureSkipVerify: true})
