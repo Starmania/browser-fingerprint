@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Trusts the test CA (pull.sh's "ca" step) on this machine, so the local server's pages open with no
+# Trusts the test CA (make_ca.sh) on this machine, so the local server's pages open with no
 # certificate warning:
 #   - the system store (/usr/local/share/ca-certificates), for curl, Go, Python and the rest;
 #   - the user's NSS database (~/.pki/nssdb), which Chrome and Chromium read on Linux;
 #   - a Firefox enterprise policy (/etc/firefox/policies/policies.json), since Firefox on Linux reads
 #     neither of the above. Restart Firefox afterwards.
 # sudo asks for the password through zenity. Only a CA limited to the test hosts (X.509 name
-# constraints, as pull.sh makes it) is accepted: an unconstrained one trusted system-wide would let
+# constraints, as make_ca.sh makes it) is accepted: an unconstrained one trusted system-wide would let
 # its key impersonate any site.
-#   SCRATCH=.automation tools/automation/trust_ca.sh [ca.pem]
-#   tools/automation/trust_ca.sh --remove
+#   tools/trust_ca.sh [ca.pem]        default .automation/ca/ca.pem
+#   tools/trust_ca.sh --remove
 set -eu
 NAME=browser-fingerprint-test-ca
 SYS=/usr/local/share/ca-certificates/$NAME.crt
@@ -48,9 +48,9 @@ if [ "${1:-}" = --remove ]; then
 fi
 
 CA=${1:-${SCRATCH:-.automation}/ca/ca.pem}
-[ -f "$CA" ] || { echo "no CA at $CA: run SCRATCH=... tools/automation/pull.sh ca" >&2; exit 1; }
+[ -f "$CA" ] || { echo "no CA at $CA: run tools/make_ca.sh" >&2; exit 1; }
 openssl x509 -in "$CA" -noout -ext nameConstraints 2>/dev/null | grep -q Permitted ||
-  { echo "$CA has no name constraints; refusing to trust it system-wide (rerun pull.sh ca)" >&2; exit 1; }
+  { echo "$CA has no name constraints; refusing to trust it system-wide (rerun make_ca.sh)" >&2; exit 1; }
 
 sudo -A install -m 644 "$CA" "$SYS"
 sudo -A update-ca-certificates >/dev/null

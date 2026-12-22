@@ -7,6 +7,7 @@
 set -u
 SCRATCH=$(mkdir -p "${SCRATCH:-.automation}" && cd "${SCRATCH:-.automation}" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
+FP_ROOT=${FP_ROOT:-$(cd "$HERE/../.." && pwd)}
 export PLAYWRIGHT_BROWSERS_PATH=$SCRATCH/pw/browsers
 export UV_CACHE_DIR=${UV_CACHE_DIR:-$HOME/.cache/uv}
 export TMPDIR=$SCRATCH/tmp
@@ -183,40 +184,8 @@ step_undetected_js() {
 }
 
 step_ca() {
-  # A local CA for the test server, so plain browser launches can trust it inside their own
-  # temporary profile instead of running with --ignore-certificate-errors. Each host gets its own
-  # certificate: one covering both lets browsers coalesce the cross-site requests onto the main
-  # site's connection, since both hosts reach the same address.
-  #   fp -cert $SCRATCH/ca/localhost.chain.pem,$SCRATCH/ca/fp-check.chain.pem \
-  #      -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/fp-check.key
-  # The ip certificate is for -cross 127.0.0.1:<port>.
-  local dir=$SCRATCH/ca
-  mkdir -p "$dir" && cd "$dir" || return
-  # Name constraints limit the CA to the test hosts, so trusting it system-wide (trust_ca.sh) can't
-  # let its key impersonate any other site. DNS:localhost covers fp-check.localhost too, so a CA made
-  # before that name was used stays valid.
-  if [ ! -f ca.pem ]; then
-    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA (localhost only)" \
-      -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
-      -addext "nameConstraints=critical,permitted;DNS:localhost,permitted;IP:127.0.0.1/255.255.255.255,permitted;IP:::1/ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" \
-      -keyout ca.key -out ca.pem 2>/dev/null || { fail ca openssl; return; }
-  fi
-  local name san
-  for pair in localhost:DNS:localhost fp-check:DNS:fp-check.localhost ip:IP:127.0.0.1; do
-    name=${pair%%:*} san=${pair#*:}
-    [ -f "$name.chain.pem" ] && continue
-    # The IP certificate has no common name: with no DNS name in its SAN, verifiers check a CN
-    # against the CA's DNS constraint, and "127.0.0.1" isn't localhost.
-    local subj="/CN=${san#*:}"
-    [ "${san%%:*}" = IP ] && subj="/O=browser-fingerprint test server"
-    openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "$subj" -keyout "$name.key" -out "$name.csr" 2>/dev/null &&
-      printf 'subjectAltName=%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature\nbasicConstraints=CA:FALSE\n' "$san" >"$name.cnf" &&
-      openssl x509 -req -in "$name.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 825 -extfile "$name.cnf" -out "$name.pem" 2>/dev/null &&
-      cat "$name.pem" ca.pem >"$name.chain.pem" && rm "$name.csr" "$name.cnf" || { fail ca "openssl ($name)"; return; }
-  done
-  # The single certificate for both hosts that earlier pulls made.
-  rm -f server.pem server.key chain.pem ext.cnf
-  ok ca "$(openssl x509 -in ca.pem -noout -fingerprint -sha256 | cut -d= -f2)"
+  # The test server's CA and certificates, which the main project makes.
+  local print; print=$("$FP_ROOT/tools/make_ca.sh" "$SCRATCH/ca" 2>&1) && ok ca "$print" || fail ca "$print"
 }
 
 ALL=(ca js pw_browsers cft chrome chrome_beta edge brave vivaldi opera firefox firefox_deb tor mullvad lightpanda geckodriver node deno py undetected_py undetected_js)
