@@ -73,21 +73,20 @@ type App struct {
 	cross   string
 	pages   *template.Template
 	stun    string
-	// captures is the directory -captures names: saved runs to browse at /runs. Empty turns that off.
+	// captures is the directory -captures names: saved runs to open at /runs/<run>/<client>. Empty turns that off.
 	captures string
+	// checks are the extra scripts -checks adds to the page (checks.go), nil without it.
+	checks *Checks
 }
 
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
-	mux.HandleFunc("GET /runs", a.runs)
-	mux.HandleFunc("GET /runs/{run}", a.runs)
 	mux.HandleFunc("GET /runs/{run}/{client}", a.captureReport)
-	mux.HandleFunc("GET /api/results", a.apiResults)
 	mux.HandleFunc("GET /api/docs", a.docs)
 	mux.HandleFunc("GET /api/all", a.apiAll)
 	mux.HandleFunc("GET /api/clean", a.apiClean)
@@ -102,8 +101,8 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("POST /api/session/{sid}", a.apiStore)
 	mux.HandleFunc("OPTIONS /api/session/{sid}", a.preflight)
 	mux.HandleFunc("/c/{sid}/{file}", a.capture)
-	// Brotector loads its test PDF relative to the page it runs in, the widget frame (web/vendors/brotector).
-	mux.HandleFunc("GET /c/{sid}/assets/test.pdf", a.brotectorPDF)
+	mux.HandleFunc("GET /checks/{file...}", a.checkFile)
+	mux.HandleFunc("GET /c/{sid}/assets/{asset}", a.checkFile)
 	mux.HandleFunc("GET /ws/echo", a.websocketEcho)
 	sub, err := fs.Sub(webFS, "web")
 	if err != nil {
@@ -268,7 +267,7 @@ func (a *App) index(w http.ResponseWriter, r *http.Request) {
 	if run := r.URL.Query().Get("run"); runTag.MatchString(run) {
 		s.Tag(run)
 	}
-	a.render(w, "run.html", map[string]any{"SID": s.ID, "Primary": a.primary, "Cross": a.cross, "STUN": a.stun})
+	a.render(w, "run.html", map[string]any{"SID": s.ID, "Primary": a.primary, "Cross": a.cross, "STUN": a.stun, "Checks": a.checks})
 }
 
 func (a *App) report(w http.ResponseWriter, r *http.Request) {
@@ -564,16 +563,4 @@ func writeFrame(w io.Writer, op byte, payload []byte) error {
 	}
 	_, err := w.Write(append(h, payload...))
 	return err
-}
-
-// brotectorPDF serves the PDF Brotector opens in a hidden frame to read the viewer's style
-// (web/vendors/brotector/brotector.js, test_pdfStyle).
-func (a *App) brotectorPDF(w http.ResponseWriter, _ *http.Request) {
-	b, err := webFS.ReadFile("web/vendors/brotector/test.pdf")
-	if err != nil {
-		http.Error(w, "missing", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/pdf")
-	_, _ = w.Write(b)
 }
