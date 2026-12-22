@@ -14,8 +14,10 @@ cd "$DIR"
 # Name constraints limit the CA to the test hosts, so trusting it system-wide can't let its key
 # impersonate any other site. DNS:localhost covers fp-check.localhost too, so a CA made before that
 # name was used stays valid.
+# Each CA has a name of its own: Firefox refuses, for good, a certificate whose issuer has the name of
+# another CA it trusts.
 if [ ! -f ca.pem ]; then
-  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA (localhost only)" \
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA (localhost only) $(openssl rand -hex 4)" \
     -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
     -addext "nameConstraints=critical,permitted;DNS:localhost,permitted;IP:127.0.0.1/255.255.255.255,permitted;IP:::1/ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" \
     -keyout ca.key -out ca.pem 2>/dev/null || { echo "make_ca.sh: openssl could not make the CA" >&2; exit 1; }
