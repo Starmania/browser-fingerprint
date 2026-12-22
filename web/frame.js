@@ -95,19 +95,19 @@
     user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
   });
 
-  // Vendor replicas that watch the frame while a driver works in it (web/vendors/): loaded only now,
-  // after this frame's own checks, because they patch built-ins those checks read.
+  // Extra checks for this frame (-checks, see checks.go): loaded only once its own are done, because
+  // they may patch built-ins those read. They can then watch a driver work in the frame.
   const loadScript = (src) => new Promise((resolve) => {
     const s = document.createElement('script');
     s.src = src;
     s.onload = s.onerror = resolve;
     document.head.append(s);
   });
-  async function startVendors() {
-    await loadScript('/static/vendors/brotector/run.js');
-    if (self.brotectorStart) await self.brotectorStart();
+  async function startVendors(files) {
+    for (const file of files) await loadScript(`/checks/${file}`);
+    for (const check of Object.values(self.fpChecks ?? {})) await check.start?.();
   }
-  const frameVendors = () => ({ brotector: self.brotectorChecks ? self.brotectorChecks() : null });
+  const frameVendors = () => Object.fromEntries(Object.entries(self.fpChecks ?? {}).map(([name, check]) => [name, check.read()]));
 
   // With ?click, once the checks are done, the checkbox takes the click that sends the results. Only a
   // trusted click counts: a script calling click() or dispatching an event is recorded and ignored.
@@ -153,9 +153,9 @@
 
   addEventListener('message', (e) => {
     if (e.origin !== parentOrigin || !['params', 'arm', 'vendors'].includes(e.data.type)) return;
-    // Vendors that watch the frame start first (startVendors), then the box takes the click if the
-    // parent wants one. The parent asks for the vendors' findings at the end.
-    if (e.data.type === 'arm') { startVendors().then(e.data.click ? armCheckbox : () => send({ type: 'armed' })); return; }
+    // Extra checks start first (startVendors), then the box takes the click if the parent wants
+    // one. The parent asks for their findings at the end.
+    if (e.data.type === 'arm') { startVendors(e.data.checks ?? []).then(e.data.click ? armCheckbox : () => send({ type: 'armed' })); return; }
     if (e.data.type === 'vendors') { send({ type: 'vendors', vendors: frameVendors() }); return; }
     run(e.data.page);
   });

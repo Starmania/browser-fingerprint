@@ -33,6 +33,7 @@ func main() {
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
 	captures := flag.String("captures", "", "a directory of saved runs (captures/matrix) to browse at /runs, ranked by tools/results_site.py")
+	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as lab/vendors. Empty runs none")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
 		log.Fatal(err)
@@ -65,6 +66,11 @@ func main() {
 	store := NewStore(30*time.Minute, 5000)
 	app, handler := NewApp(store, *primary, *cross, *stun)
 	app.captures = *captures
+	if *checks != "" {
+		if app.checks, err = LoadChecks(*checks); err != nil {
+			log.Fatalf("-checks: %v", err)
+		}
+	}
 	srv := NewServer(tlsConf, handler, ln.Addr())
 	srv.ProxyProtocol = *proxyProto
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)

@@ -133,15 +133,19 @@
   // the widget is done and before its checkbox is enabled, and again when the results are sent. What a
   // driver injects while it looks for the box, and the focus a click brings, show in the difference.
   const before = {};
-  // Replicas of other sites' and products' checks (web/vendors/), each with its exact output.
-  // epsilonscan.to's runs first, then BotRefund's, in the order they were added.
+  // Extra checks the server was started with (-checks, see checks.go): those of this page, in the
+  // order they were loaded. data-checks lists the frame's scripts, and is absent without -checks.
+  const extra = document.body.dataset.checks !== undefined;
+  const frameChecks = (document.body.dataset.checks ?? '').split(' ').filter(Boolean);
+  let started = null;
   async function vendorChecks() {
-    return {
-      epsilon: self.epsilonChecks ? await self.epsilonChecks() : null,
-      botrefund: self.botrefundChecks ? await self.botrefundChecks() : null,
-    };
+    const checks = Object.entries(self.fpChecks ?? {});
+    await (started ??= Promise.all(checks.map(([, check]) => check.start?.())));
+    const out = {};
+    for (const [name, check] of checks) out[name] = await check.read();
+    return out;
   }
-  // Brotector's runs in the widget frame (web/vendors/brotector/), which reports it when asked.
+  // The frame's own extra checks, which it reports when asked.
   let onFrameVendors = () => {};
   const frameVendors = () => new Promise((resolve) => {
     const done = setTimeout(() => resolve({}), 2000);
@@ -150,9 +154,9 @@
   });
   async function beforeClick() {
     status.textContent = 'Running the last checks';
-    await chromeTop; // It waits for the speech voices, which some vendor checks read.
+    await chromeTop; // It waits for the speech voices, which some extra checks read.
     before.focus = focusState();
-    before.vendors = await vendorChecks();
+    if (extra) before.vendors = await vendorChecks();
   }
 
   // The page sends its results by itself. With ?click in the URL it waits for a trusted click on the
@@ -163,12 +167,12 @@
   let click = null;
   let onClicked;
   const clicked = new Promise((resolve) => { onClicked = resolve; });
-  // The frame says when its vendor checks have started and, with ?click, its checkbox is ready.
+  // The frame says when its extra checks have started and, with ?click, its checkbox is ready.
   let onArmed;
   const armed = new Promise((resolve) => { onArmed = resolve; });
   async function readyToSend() {
     if (wantsClick) await beforeClick();
-    iframe.contentWindow.postMessage({ type: 'arm', click: wantsClick }, frameOrigin);
+    iframe.contentWindow.postMessage({ type: 'arm', click: wantsClick, checks: frameChecks }, frameOrigin);
     if (!wantsClick) return Promise.race([armed, new Promise((r) => setTimeout(r, 5000))]);
     // Ask for the click only once the frame has enabled the box: a click before that is lost.
     await armed;
@@ -197,7 +201,7 @@
   async function finish(fromFrame) {
     status.textContent = 'Saving results';
     await orchestratorPost();
-    await chromeTop; // It waits for the speech voices, which some vendor checks read.
+    await chromeTop; // It waits for the speech voices, which some extra checks read.
     const body = {
       collector: COLLECTOR,
       engine: engine(),
@@ -209,8 +213,8 @@
       resource_timing: resourceTiming(fromFrame.navigation),
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
       partition: await partition,
-      // Other sites' and products' checks, last as they run them: after load and settling.
-      vendors: { ...(await vendorChecks()), ...(await frameVendors()) },
+      // The extra checks, last: after load and settling.
+      ...(extra && { vendors: { ...(await vendorChecks()), ...(await frameVendors()) } }),
       // What sent the results: the page itself, or a click on the widget's checkbox.
       click: wantsClick ? { mode: 'click', ...click } : { mode: 'auto' },
     };
@@ -242,7 +246,7 @@
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
     if (m.type === 'done') readyToSend().then(() => finish(m.data));
-    if (m.type === 'armed') { if (wantsClick) { before.frame_focus = m.focus; before.vendors = { ...before.vendors, ...m.vendors }; } onArmed(); }
+    if (m.type === 'armed') { if (wantsClick) { before.frame_focus = m.focus; if (extra) before.vendors = { ...before.vendors, ...m.vendors }; } onArmed(); }
     if (m.type === 'vendors') onFrameVendors(m.vendors);
     if (m.type === 'clicked' && !click) { click = m.click; clickedAt = performance.now(); onClicked(); }
   });

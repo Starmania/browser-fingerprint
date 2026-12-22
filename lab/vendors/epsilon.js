@@ -240,7 +240,7 @@
     } catch (e) { return { state: `error ${e.name}` }; }
   }
 
-  self.epsilonChecks = async () => {
+  const read = async () => {
     const started = performance.now();
     const realm = cleanRealm();
     const out = {};
@@ -254,4 +254,5 @@
     out.elapsed_ms = Math.round(performance.now() - started);
     return out;
   };
+  (self.fpChecks ??= {}).epsilon = { read };
 })();

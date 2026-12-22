@@ -949,7 +949,7 @@
     };
   }
 
-  self.botrefundChecks = async () => {
+  const read = async () => {
     const t0 = performance.now();
     const out = {};
     for (const [k, f] of Object.entries({ automation, chrome_for_testing: chromeForTesting, integrity, chrome, engine, agents, interaction })) {
@@ -960,4 +960,5 @@
     out.elapsed_ms = Math.round(performance.now() - t0);
     return out;
   };
+  (self.fpChecks ??= {}).botrefund = { read };
 })();
