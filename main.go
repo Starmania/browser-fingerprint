@@ -26,13 +26,15 @@ import (
 func main() {
 	addr := flag.String("addr", ":8443", "HTTPS listen address")
 	primary := flag.String("primary", "localhost:8443", "host[:port] of the main site")
-	cross := flag.String("cross", "127.0.0.1:8443", "host[:port] of a second site, cross-site to -primary")
+	cross := flag.String("cross", "fp-check.localhost:8443", "host[:port] of a second site, cross-site to -primary. Browsers resolve every .localhost name to this machine; an IP address works too, but connections to one carry no SNI")
 	certFile := flag.String("cert", "", "TLS certificates, comma-separated, one for each host (default: generate a self-signed one for each). One certificate covering both hosts lets browsers send the cross-site requests over the main site's connection")
 	keyFile := flag.String("key", "", "TLS private keys, in the order of -cert")
 	acmeDir := flag.String("acme-dir", "", "get certificates for -primary and -cross from Let's Encrypt over TLS-ALPN-01 (needs :443 reachable), caching them in this directory")
 	acmeEmail := flag.String("acme-email", "", "contact address for the ACME account (optional)")
 	proxyProto := flag.Bool("proxy-protocol", false, "expect a PROXY v2 header on every connection (TCP passthrough proxy in front)")
-	captures := flag.String("captures", "", "a directory of saved runs (captures/matrix) to browse at /runs, ranked by tools/results_site.py")
+	captures := flag.String("captures", "", "a directory of saved runs: /runs/<run>/<client> opens <dir>/<run>/<client>-session.json as a report")
+	dataset := flag.String("dataset", "", "a directory of genuine captures to compare visits with, such as a checkout of browser-dataset. Empty compares with none")
+	checks := flag.String("checks", "", "a directory of extra scripts to run on the test page, listed in its checks.json (see checks.go), such as automation-lab's vendors. Empty runs none")
 	stun := flag.String("stun", "", "STUN URL for the WebRTC probe. Empty sends no STUN traffic, so no srflx candidates appear")
 	if err := flagsFromEnv(flag.CommandLine, os.LookupEnv); err != nil {
 		log.Fatal(err)
@@ -65,11 +67,23 @@ func main() {
 	store := NewStore(30*time.Minute, 5000)
 	app, handler := NewApp(store, *primary, *cross, *stun)
 	app.captures = *captures
+	if *dataset != "" {
+		if app.captureSet, err = OpenDataset(*dataset); err != nil {
+			log.Fatalf("-dataset: %v", err)
+		}
+	} else {
+		log.Print("no -dataset: reports have nothing to compare with")
+	}
+	if *checks != "" {
+		if app.checks, err = LoadChecks(*checks); err != nil {
+			log.Fatalf("-checks: %v", err)
+		}
+	}
 	srv := NewServer(tlsConf, handler, ln.Addr())
 	srv.ProxyProtocol = *proxyProto
 	log.Printf("listening on %s; open https://%s/", ln.Addr(), *primary)
 	if *captures != "" {
-		log.Printf("saved runs from %s at https://%s/runs", *captures, *primary)
+		log.Printf("saved runs from %s at https://%s/runs/<run>/<client>", *captures, *primary)
 	}
 	log.Fatal(srv.Serve(ln))
 }

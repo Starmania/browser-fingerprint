@@ -6,10 +6,10 @@
 <title>Reading your browser</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="run" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-cross="{{.Cross}}">
+<body class="run" data-sid="{{.SID}}" data-primary="{{.Primary}}" data-cross="{{.Cross}}"{{with .Checks}} data-checks="{{.FrameList}}"{{end}}>
 <main class="run-main">
   <h1>Reading your browser</h1>
-  <p>This page makes each kind of request a browser can make, then measures what the browser reports to scripts. It takes a few seconds.</p>
+  <p>This page makes each kind of request a browser can make, then measures what the browser reports to scripts. It takes a few seconds, then opens your report.</p>
   <div id="widget"></div>
   <p id="status" role="status">Starting</p>
   <noscript><p>The browser checks need JavaScript. Your TLS and HTTP/2 fingerprint is still at <a href="/api/all">/api/all</a>.</p></noscript>
@@ -21,8 +21,7 @@
 <script src="/c/{{.SID}}/orchestrator.js"></script>
 <script src="/static/engine.js"></script>
 <script src="/static/chrome.js"></script>
-<script src="/static/vendors/epsilon.js"></script>
-<script src="/static/vendors/botrefund.js"></script>
-<script src="/static/run.js"></script>
+{{with .Checks}}{{range .Page}}<script src="/checks/{{.}}"></script>
+{{end}}{{end}}<script src="/static/run.js"></script>
 </body>
 </html>{{end}}

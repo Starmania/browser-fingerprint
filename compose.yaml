@@ -19,9 +19,12 @@ services:
       - -addr=:8443
       - -acme-dir=/data
       - -proxy-protocol
+      - -dataset=/dataset
     ports:
       - "${FP_PUBLISH:-9664}:8443"
     volumes:
       - acme:/data
+      # A checkout of browser-dataset. Captures pulled into it show without a restart.
+      - ${DATASET_DIR:-../browser-dataset}:/dataset:ro
 volumes:
   acme:

@@ -5,10 +5,6 @@
   const { sid, primary, stun } = document.body.dataset;
   const parentOrigin = `https://${primary}`;
   const send = (m) => parent.postMessage(m, parentOrigin);
-  const afterBoot = performance.now();
-  // The second widget, rendered the way a challenge page's orchestrator renders one, only plays the
-  // handshake: its timestamps are all the run page measures from it.
-  const handshakeOnly = new URLSearchParams(location.search).has('handshake');
 
   // The checkbox lives in a closed shadow root, as a challenge widget's does: a page script can't
   // reach it, so an automation tool has to find its own way in, or click by position.
@@ -24,7 +20,6 @@
   check.disabled = true;
   box.append(check, Object.assign(document.createElement('span'), { textContent: 'Verify you are human' }));
   root.append(sheet, box);
-  send({ type: 'init' });
 
   // The storage partitioning check: a frame back on the main site, nested in this one (web/partition.js).
   const nested = document.createElement('iframe');
@@ -55,28 +50,14 @@
   });
 
   async function run(pageSignals) {
-    const merged = performance.now();
-    const builderEntry = performance.now();
-    const summary = JSON.stringify({ ua: navigator.userAgent, width: innerWidth, height: innerHeight, page: pageSignals });
-    const built = performance.now();
-    await xhr(`/c/${sid}/challenge_post`, summary);
-    const posted = performance.now();
-    const intervals = {
-      initialise: Math.round(afterBoot - boot), handoff: Math.round(builderEntry - merged),
-      collect: Math.round(built - builderEntry), send: Math.round(posted - builderEntry),
-    };
-
-    // "Program" here is the server's response above. The first check starts once it has returned.
-    const programArrived = performance.now();
+    // The "challenge_post" request kind: a same-origin XHR from the cross-site frame.
+    await xhr(`/c/${sid}/challenge_post`, JSON.stringify({ ua: navigator.userAgent, width: innerWidth, height: innerHeight, page: pageSignals }));
     const websocket = openWebSocket();
     const result = await window.runProbes({
       sid, stun, pageSignals,
       onStart: (name, done, total) => send({ type: 'progress', name, done, total }),
     });
-    const startup_ms = Math.round(result.firstStart - programArrived);
-    const pendingBegan = performance.now();
-    await Promise.allSettled([websocket, result.pending]);
-    const pending_ms = Math.round(performance.now() - pendingBegan);
+    await websocket;
 
     const chromeFrame = self.chromeChecks ? await self.chromeChecks() : null;
     const label = box.getBoundingClientRect();
@@ -85,7 +66,6 @@
     send({
       type: 'done',
       data: {
-        intervals,
         interaction: {
           width: innerWidth, height: innerHeight,
           checkbox: { x: label.x, y: label.y, width: label.width, height: label.height },
@@ -97,9 +77,6 @@
           facts: result.facts,
           document: { shadow_root: result.shadowRoot },
           image: result.image,
-          durations: result.durations,
-          startup_ms,
-          pending_ms,
         },
         probes: result.values,
         navigation: nav ? {
@@ -118,22 +95,22 @@
     user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
   });
 
-  // Vendor replicas that watch the frame while a driver works in it (web/vendors/): loaded only now,
-  // after this frame's own checks, because they patch built-ins those checks read.
+  // Extra checks for this frame (-checks, see checks.go): loaded only once its own are done, because
+  // they may patch built-ins those read. They can then watch a driver work in the frame.
   const loadScript = (src) => new Promise((resolve) => {
     const s = document.createElement('script');
     s.src = src;
     s.onload = s.onerror = resolve;
     document.head.append(s);
   });
-  async function startVendors() {
-    await loadScript('/static/vendors/brotector/run.js');
-    if (self.brotectorStart) await self.brotectorStart();
+  async function startVendors(files) {
+    for (const file of files) await loadScript(`/checks/${file}`);
+    for (const check of Object.values(self.fpChecks ?? {})) await check.start?.();
   }
-  const frameVendors = () => ({ brotector: self.brotectorChecks ? self.brotectorChecks() : null });
+  const frameVendors = () => Object.fromEntries(Object.entries(self.fpChecks ?? {}).map(([name, check]) => [name, check.read()]));
 
-  // Once the checks are done, the checkbox takes the click that sends the results. Only a trusted
-  // click counts: a script calling click() or dispatching an event is recorded and ignored.
+  // With ?click, once the checks are done, the checkbox takes the click that sends the results. Only a
+  // trusted click counts: a script calling click() or dispatching an event is recorded and ignored.
   function armCheckbox() {
     const armedAt = performance.now();
     let moves = 0;
@@ -176,12 +153,11 @@
 
   addEventListener('message', (e) => {
     if (e.origin !== parentOrigin || !['params', 'arm', 'vendors'].includes(e.data.type)) return;
-    // The parent runs its before-click checks, then says when the box may take the click. Vendors
-    // that watch the frame start first (startVendors); the parent asks for their findings at the end.
-    if (e.data.type === 'arm' && !handshakeOnly) { startVendors().then(armCheckbox); return; }
-    if (e.data.type === 'vendors' && !handshakeOnly) { send({ type: 'vendors', vendors: frameVendors() }); return; }
-    if (handshakeOnly) send({ type: 'handshake_done' });
-    else run(e.data.page);
+    // Extra checks start first (startVendors), then the box takes the click if the parent wants
+    // one. The parent asks for their findings at the end.
+    if (e.data.type === 'arm') { startVendors(e.data.checks ?? []).then(e.data.click ? armCheckbox : () => send({ type: 'armed' })); return; }
+    if (e.data.type === 'vendors') { send({ type: 'vendors', vendors: frameVendors() }); return; }
+    run(e.data.page);
   });
   send({ type: 'params' });
 })();

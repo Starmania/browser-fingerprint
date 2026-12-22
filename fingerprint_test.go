@@ -223,25 +223,23 @@ func TestH1TapKeepsCaseOrderAndSkipsBodies(t *testing.T) {
 	}
 }
 
-// Every slot in the reference profile must keep its form when passed through orderEntry, or orders
-// produced here would not be comparable with the baselines'.
-func TestOrderEntryAgreesWithReferenceProfile(t *testing.T) {
-	raw, err := os.ReadFile("reference/chrome-159-linux.json")
+// Every slot in a capture must keep its form when passed through orderEntry, or orders produced here
+// would not be comparable with the dataset's.
+func TestOrderEntryAgreesWithDataset(t *testing.T) {
+	raw, err := os.ReadFile(testDataset + "/captures/chrome-159-linux-20261219-laptop.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var p struct {
-		Transport struct {
-			Requests struct {
-				Headers map[string][]string `json:"headers"`
-			} `json:"requests"`
-		} `json:"transport"`
+	var doc struct {
+		Session struct {
+			Requests map[string]Capture `json:"requests"`
+		} `json:"session"`
 	}
-	if err := json.Unmarshal(raw, &p); err != nil {
+	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
-	for kind, order := range p.Transport.Requests.Headers {
-		for _, slot := range order {
+	for kind, r := range doc.Session.Requests {
+		for _, slot := range r.Order {
 			name, value, fixed := strings.Cut(slot, ": ")
 			if !fixed {
 				value = "anything"
@@ -251,7 +249,7 @@ func TestOrderEntryAgreesWithReferenceProfile(t *testing.T) {
 			}
 		}
 	}
-	if len(p.Transport.Requests.Headers) != len(requestKinds) {
-		t.Errorf("reference has %d kinds, this service captures %d", len(p.Transport.Requests.Headers), len(requestKinds))
+	if len(doc.Session.Requests) != len(requestKinds) {
+		t.Errorf("the capture has %d kinds, this service captures %d", len(doc.Session.Requests), len(requestKinds))
 	}
 }

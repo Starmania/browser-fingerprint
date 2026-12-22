@@ -17,10 +17,13 @@ import (
 	"golang.org/x/net/http2"
 )
 
+// testDataset holds a few captures of the browser-dataset repository.
+const testDataset = "testdata/dataset"
+
 // startServer runs the real listener, TLS and tap stack on a loopback port.
 func startServer(t *testing.T) (addr string, store *Store) {
 	t.Helper()
-	certs, err := loadCerts("", "", "localhost", "127.0.0.1")
+	certs, err := loadCerts("", "", "localhost", "fp-check.localhost", "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +35,10 @@ func startServer(t *testing.T) (addr string, store *Store) {
 	t.Cleanup(func() { ln.Close() })
 	store = NewStore(time.Minute, 3)
 	addr = ln.Addr().String()
-	_, handler := NewApp(store, addr, "cross.example:443", "")
+	app, handler := NewApp(store, addr, "cross.example:443", "")
+	if app.captureSet, err = OpenDataset(testDataset); err != nil {
+		t.Fatal(err)
+	}
 	srv := NewServer(&tls.Config{GetCertificate: pickCert(certs)}, handler, ln.Addr())
 	go srv.Serve(ln) //nolint:errcheck // ends with the listener
 	return addr, store
@@ -155,7 +161,7 @@ func TestSessionFlow(t *testing.T) {
 	}
 
 	// Only known sections are stored.
-	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"engine":"webkit","evil":1,"second":{"startup_ms":5},"challenge_page_timeline":{"sent":7}}`))
+	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"collector":2,"engine":"webkit","evil":1,"second":{"startup_ms":5},"timeline":{"sent":7}}`))
 	if err != nil || stored.StatusCode != http.StatusNoContent {
 		t.Fatalf("store: %v %v", stored, err)
 	}
@@ -170,6 +176,9 @@ func TestSessionFlow(t *testing.T) {
 	}
 	if _, ok := view["client"].(map[string]any)["evil"]; ok {
 		t.Error("stored an unknown section")
+	}
+	if got := view["client"].(map[string]any)["collector"]; got != float64(2) {
+		t.Errorf("collector = %v", got)
 	}
 	order := fmt.Sprint(reqs["challenge_post"].(map[string]any)["order"])
 	for _, want := range []string{"x-fp-token ", "x-fp-attempt: 0", "content-type: text/plain;charset=UTF-8"} {
@@ -191,8 +200,8 @@ func TestSessionFlow(t *testing.T) {
 	if prof["second"].(map[string]any)["startup_ms"] != float64(5) {
 		t.Errorf("profile second = %v", prof["second"])
 	}
-	if cpt, _ := prof["challenge_page_timeline"].(map[string]any); cpt["sent"] != float64(7) {
-		t.Errorf("profile challenge_page_timeline = %v", prof["challenge_page_timeline"])
+	if prof["timeline"] != nil {
+		t.Errorf("stored a retired section: %v", prof["timeline"])
 	}
 	nav := prof["transport"].(map[string]any)["requests"].(map[string]any)["headers"].(map[string]any)["navigation"]
 	if nav == nil {
@@ -217,7 +226,8 @@ func TestEachHostHasItsOwnCertificate(t *testing.T) {
 	addr, _ := startServer(t)
 	_, port, _ := net.SplitHostPort(addr)
 	for _, tc := range []struct{ sni, want, other string }{
-		{"localhost", "localhost", "127.0.0.1"},
+		{"localhost", "localhost", "fp-check.localhost"},
+		{"fp-check.localhost", "fp-check.localhost", "localhost"},
 		{"", "127.0.0.1", "localhost"}, // a client connecting to an IP address sends no SNI
 	} {
 		conn, err := tls.Dial("tcp", "127.0.0.1:"+port, &tls.Config{ServerName: tc.sni, InsecureSkipVerify: true})

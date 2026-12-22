@@ -1,0 +1,30 @@
+{{define "dataset.html"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser captures</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="report dataset">
+<header class="hero">
+  <p class="said">Dataset</p>
+  <h1 id="title">Browser captures</h1>
+  <p id="who" class="who"></p>
+  <nav class="links">
+    <a href="/dataset">All captures</a>
+    <a href="/">Run the test</a>
+    <a href="/api/dataset">Index JSON</a>
+    <a href="/api/docs">API</a>
+  </nav>
+</header>
+<main id="main"><p id="status" role="status">Loading</p></main>
+<footer><p>Genuine browsers, opened without a driver. Addresses and ids are removed.</p></footer>
+<script src="/static/headers.js"></script>
+<script src="/static/fields.js"></script>
+<script src="/static/compare.js"></script>
+<script src="/static/reference.js"></script>
+<script src="/static/view.js"></script>
+<script src="/static/dataset.js"></script>
+</body>
+</html>{{end}}
