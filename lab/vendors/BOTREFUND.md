@@ -1,7 +1,6 @@
-# One bot-detection product's checks, and how it weighs them, December 2026
+# BotRefund's checks, and how it weighs them, December 2026
 
-`web/vendors/botrefund.js` reproduces the browser checks of Seatext's BotRefund (see the README's
-"Seatext BotRefund", under "Other sites' and products' checks"). They come from `https://cdn.seatext.com/botrefund.js` and the
+`botrefund.js` beside this file reproduces the browser checks of Seatext's BotRefund. They come from `https://cdn.seatext.com/botrefund.js` and the
 scripts it loads, fetched on 2026-12-17:
 
 | Script | What it does |
@@ -85,30 +84,10 @@ under 28 000 steps/ms adds 30. On Android, 145 000 steps/ms or more is a desktop
 Android UA, such as an emulator on x86. A slice ratio (max ÷ median) of 4.5 or more, with a max
 slice of 18 ms or more, means a VM's stolen CPU time.
 
-`web/vendors/botrefund.js` scores its own findings with these weights in the `votes` part. Network votes are
+`botrefund.js` scores its own findings with these weights in the `votes` part. Network votes are
 left out, because they're scored on the product's servers. Votes from checks the reproduction
 doesn't run are left out too: the LLM dwell pattern, phone-farm touch data, keystroke cadence and
 the CPU timing. So `votes` shows what the page side alone would contribute.
-
-## The runs of 2026-12-20
-
-Automated Chromium clients BotRefund would rule BOT (direct automation):
-
-| Run | BOT | Tamper axis 0 |
-|---|---|---|
-| `2026-12-20-laptop-sway` | 14 of 24 | 10 |
-| `2026-12-20-remote-sway` | 17 of 27 | 10 |
-| `2026-12-20-remote-vm-sway` | 17 of 27 | 10 |
-| `2026-12-20-remote-docker-generic` | 3 of 10 | 7 |
-
-No client lands between: a client is either ruled BOT or scores 0 on the tamper axis. The ten at 0
-are the same everywhere: botasaurus, pydoll, DrissionPage, nodriver, zendriver, selenium-driverless,
-patchright, rebrowser-puppeteer, rebrowser-playwright and puppeteer-extra-stealth. Brotector and
-epsilonscan.to catch some of those (see `README.md`), BotRefund none.
-
-Of the browsers launched with no driver, Chrome for Testing and the unbranded Chromium reach a tamper
-axis of 90 (the Chrome for Testing brand vote), and headless Chrome 95 (HeadlessChrome in the user
-agent). Plain Chrome, the baselines and every other branded browser have no vote.
 
 BotRefund's pointer checks listen on the top page, so they see the pointer cross it on its way to
 the widget but not the click inside the cross-site frame, where a real challenge widget would be
