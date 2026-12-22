@@ -61,10 +61,12 @@
   const farbled = (a, b, ctx) => ([ctx.a, ctx.b].some((m) => m.browser?.name === 'brave')
     ? { status: 'noise', why: 'Brave randomizes it' } : null);
 
-  // This site's own scripts add a name each, so pages with other scripts can't be compared. And Firefox
+  // An extension adds names too, so between two visits of one version the count says nothing. This site's
+  // own scripts add a name each, so pages with other scripts can't be compared. And Firefox
   // 162 has 994 names on one machine and 996 on the others, whichever its package.
   function windowNames(a, b, ctx) {
     if (!ctx.samePage) return { status: 'setup', why: "this site's scripts add names, and the two pages had not the same ones" };
+    if (ctx.kind === 'noise' && ctx.extensions) return { status: 'device', why: 'for one version, extensions decide it: they add names, and which was not recorded' };
     return ctx.a.engine?.name === 'gecko' && ctx.b.engine?.name === 'gecko'
       ? { status: 'device', why: 'the count varies between machines on Firefox; which names was not recorded' } : null;
   }

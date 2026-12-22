@@ -318,6 +318,16 @@ group('headers', () => {
     expect([row.status, row.why.includes('sec-gpc')]).toEqual(['differs', true]);
   });
 
+  test('an extension adding a global is not the browser, unless there is none', () => {
+    const wallet = changed((s) => { const a = s.client.probes.environment_audit; a.window_properties += 1; a.hash = '0'; });
+    expect(differs(compare(laptop, wallet))).toEqual([]);
+    expect(differs(compare(laptop, wallet, { extensions: false }))).toEqual(['page.probes.environment_audit.window_properties', 'page.probes.environment_audit.hash']);
+  });
+
+  test('a visit without measurements is partial', () => {
+    expect(describe({ ...laptop, client: { collector: 2 } }).partial).toEqual(['probes']);
+  });
+
   test('a click just before the form is sent is not the browser', () => {
     const r = against((s) => { s.requests.form.order.push('sec-fetch-user: ?1'); });
     expect([differs(r), row(r, 'headers.form.sec-fetch-user').status]).toEqual([[], 'setup']);

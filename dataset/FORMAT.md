@@ -73,7 +73,7 @@ away, labelled as such. Failing that, there is none, and the report says so.
 - `describe(session)` gives the `meta` a session shows by itself, null where it can't tell.
 - `relate(metaA, metaB)` gives `{kind, reasons, caveats}`.
 - `pick(meta, index)` gives `{entry, kind, caveats}`, or null.
-- `compare(a, b)` takes two captures and gives `{kind, reasons, caveats, counts, rows}`. Each row is
+- `compare(a, b, {force, extensions})` takes two captures and gives `{kind, reasons, caveats, counts, rows}`. Each row is
   `{id, layer, status, a, b, why}`.
 - `selfCheck(session)` gives the contradictions a session shows with no reference: `[{id, what, values}]`.
 

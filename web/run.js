@@ -198,7 +198,26 @@
     }
   }
 
+  // The frame may never answer: its certificate not accepted, or third-party frames blocked. After this
+  // long without a word from it, say so, and offer to go on without what it measures.
+  const SILENCE = 25000;
+  let silence = null;
+  let finishing = false;
+  function heard(last) {
+    clearTimeout(silence);
+    if (!last) silence = setTimeout(stuck, SILENCE);
+  }
+  function stuck() {
+    const link = Object.assign(document.createElement('a'), { href: `${frameOrigin}/api/clean`, textContent: cross, target: '_blank', rel: 'noopener' });
+    const send = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Send a partial report', onclick: () => finish({}) });
+    status.replaceChildren('The second site, ', link, ', does not answer. Open it to accept its certificate, or allow its frame, then reload this page. ', send);
+  }
+  heard();
+
   async function finish(fromFrame) {
+    if (finishing) return;
+    finishing = true;
+    heard(true);
     status.textContent = 'Saving results';
     await orchestratorPost();
     await chromeTop; // It waits for the speech voices, which some extra checks read.
@@ -240,6 +259,8 @@
   addEventListener('message', (e) => {
     if (e.origin !== frameOrigin || e.source !== iframe.contentWindow) return;
     const m = e.data;
+    if (finishing && m.type !== 'vendors') return;
+    heard(m.type === 'done');
     if (m.type === 'params') {
       const page = { url: location.origin, width: innerWidth, height: innerHeight, visible: document.visibilityState, referrer: document.referrer };
       iframe.contentWindow.postMessage({ type: 'params', page }, frameOrigin);

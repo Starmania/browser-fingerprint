@@ -139,7 +139,7 @@
       launch: null,
       click: clickOf(session.client?.click),
       captured: null,
-      partial: ['tls', 'http2', 'tcpip', 'requests', 'client'].filter((k) => !session[k]),
+      partial: [...['tls', 'http2', 'tcpip', 'requests', 'client'].filter((k) => !session[k]), ...(session.client && !session.client.probes ? ['probes'] : [])],
       caveats: [],
       source: null,
     };
@@ -187,7 +187,6 @@
     if (kind === 'noise') version('full version', a.browser.version, b.browser.version);
     if (kind === 'difference') version('engine version', a.engine.version, b.engine.version);
     version('operating system version', a.os.version, b.os.version);
-    note('collector', a.collector, b.collector);
     return { kind, reasons, caveats };
   }
 
@@ -367,14 +366,14 @@
   // How many scripts the widget's page had, which tells apart the versions of this site's page.
   const scriptsOf = (session) => session.client?.probes?.document_structure?.tags?.split(' ').filter((t) => t === 'script').length ?? null;
 
-  function compare(x, y, { force = false } = {}) {
+  function compare(x, y, { force = false, extensions = true } = {}) {
     const a = captureOf(x), b = captureOf(y);
     const { kind, reasons, caveats } = relate(a.meta, b.meta);
     const counts = { same: 0, differs: 0, device: 0, noise: 0, setup: 0, skipped: 0 };
     if (kind === 'none' && !force) return { kind, reasons, caveats, counts, rows: [] };
     const s = a.session, t = b.session;
     const reachable = (m) => m.network === 'lan' || m.network === 'internet';
-    const ctx = { a: a.meta, b: b.meta, kind, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
+    const ctx = { a: a.meta, b: b.meta, kind, extensions, tcp: reachable(a.meta) && reachable(b.meta), samePage: scriptsOf(s) === scriptsOf(t) };
     const rows = [];
     walk('tls', [], tlsFields(s), tlsFields(t), ctx, rows);
     walk('http2', [], http2Fields(s), http2Fields(t), ctx, rows);
@@ -384,7 +383,7 @@
     for (const r of rows) counts[r.status]++;
     if (kind === 'none') caveats.push('not comparable: the rows were forced');
     const collector = (v) => (v.client ? v.client.collector ?? 1 : null);
-    if (!a.meta.collector && !b.meta.collector && collector(s) && collector(t) && collector(s) !== collector(t)) caveats.push(`collector: ${collector(s)} against ${collector(t)}`);
+    if (collector(s) && collector(t) && collector(s) !== collector(t)) caveats.push(`collector: ${collector(s)} against ${collector(t)}`);
     if (!ctx.samePage) caveats.push("collector: the two visits had not the same version of this site's page");
     return { kind, reasons, caveats, counts, rows };
   }

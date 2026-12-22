@@ -85,14 +85,16 @@
     const rows = result ? R.mergeRows(result.rows) : [];
     const count = rows.filter((r) => r.status === 'differs').length;
     const forced = relation?.kind === 'none';
-    $('result').textContent = !reference ? 'Nothing to compare with' : !result ? 'Not compared' : `${count ? plural(count, 'difference') : 'No differences'}${forced ? ', not comparable' : ''}`;
+    // With a whole layer missing on one side, no difference only speaks for the rest.
+    const missing = [meta, reference?.meta].some((m) => m?.partial.some((p) => ['tls', 'http2', 'requests', 'headers', 'client', 'probes', 'chrome'].includes(p)));
+    $('result').textContent = !reference ? 'Nothing to compare with' : !result ? 'Not compared' : `${count ? plural(count, 'difference') : missing ? 'No differences in what was measured' : 'No differences'}${forced ? ', not comparable' : ''}`;
     $('compare').dataset.state = !result ? 'none' : forced ? 'forced' : count ? 'differs' : 'match';
     $('compare').dataset.kind = relation?.kind ?? '';
     $('reason').replaceChildren(...(reference ? [
       'Compared with ', el('b', { textContent: R.titleOf(reference.meta) }), ` (${[R.detailOf(reference.meta), reference.meta.launch === 'manual' && 'opened by hand'].filter(Boolean).join(', ')}). `] : []),
     el('span', { textContent: R.explain(meta, reference?.meta, relation?.kind, relation?.reasons, chosen) }));
     const caveats = (result?.caveats ?? []).filter((c) => !c.startsWith('not comparable')).map((c) => `${c[0].toUpperCase()}${c.slice(1)}.`);
-    $('reference-notes').replaceChildren(...[notes([...warnings, ...caveats, ...(reference ? captureNotes(reference.meta, 'The reference') : [])])].filter(Boolean));
+    $('reference-notes').replaceChildren(...[notes([...warnings, ...caveats, ...captureNotes(meta, 'This visit'), ...(reference ? captureNotes(reference.meta, 'The reference') : [])])].filter(Boolean));
     $('rows').replaceChildren(...(result ? comparison(rows, 'This visit', 'Reference') : []));
     $('order').replaceChildren(...headerOrder([{ name: 'This visit', session }, ...(result ? [{ name: 'Reference', session: reference.session }] : [])]));
     $('side').replaceChildren(...(result ? [el('h3', { textContent: 'Side by side' }), ...sideBySide(result.rows, 'This visit', 'Reference')] : []));

@@ -135,7 +135,7 @@ function client(name, session, control) {
   const metaA = describe(control.session);
   out.gap = versionGap(metaA, meta);
   if (out.gap) return out;
-  const { rows, counts } = compare(control.session, session, { force: true });
+  const { rows, counts } = compare(control.session, session, { force: true, extensions: false });
   out.differences = counts.differs;
   out.compared = rows.length - counts.skipped;
   const cut = ({ id, why, a, b }) => ({ id, why: brief(why, 300), a: brief(a), b: brief(b) });
