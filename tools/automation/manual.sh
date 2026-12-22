@@ -3,10 +3,11 @@
 #   BASE=https://<lan name>:8445 CA_PEM=<ca.pem> tools/automation/manual.sh <output dir> <name> ...
 # Each name gets its own tagged URL, printed with a QR code when qrencode is installed. Open each one
 # in the browser it names (scan it, or paste it into the address bar: both arrive as a typed
-# navigation, as a link from another app does) and tap "Send results". Each session is saved as
-# <output dir>/<name>-session.json as it arrives; TIMEOUT (default 1800) bounds the wait.
-# With OPEN set, the URL carries ?auto and "$OPEN <url>" opens it, one name at a time, so the page
-# sends by itself. For a rooted Android phone reachable over ssh:
+# navigation, as a link from another app does); the page sends its results by itself. Each session is
+# saved as <output dir>/<name>-session.json as it arrives; TIMEOUT (default 1800) bounds the wait.
+# With CLICK=1 the URL carries ?click, and the page waits for a tap on "Verify you are human".
+# With OPEN set, "$OPEN <url>" opens each URL, one name at a time. For a rooted Android phone reachable
+# over ssh:
 #   OPEN="tools/automation/android-open.sh <phone>"
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -16,9 +17,10 @@ mkdir -p "$OUT"
 for name in "$@"; do
   (
     err=$OUT/$name.err
-    python3 "$HERE/launch.py" manual ${OPEN:+--auto} 2>"$err" >"$OUT/$name.sid" &
+    python3 "$HERE/launch.py" manual 2>"$err" >"$OUT/$name.sid" &
     while ! grep -q '^open ' "$err" 2>/dev/null; do sleep 0.2; done
     url=$(sed -n 's/^open \(\S*\) .*/\1/p' "$err")
+    [ "${CLICK:-}" = 1 ] && url="${url%%\?*}?click&${url#*\?}"
     echo "$name: $url"
     if [ -n "${OPEN:-}" ]; then
       $OPEN "$url" >/dev/null

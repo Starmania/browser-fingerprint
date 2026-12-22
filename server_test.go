@@ -155,7 +155,7 @@ func TestSessionFlow(t *testing.T) {
 	}
 
 	// Only known sections are stored.
-	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"engine":"webkit","evil":1,"second":{"startup_ms":5},"challenge_page_timeline":{"sent":7}}`))
+	stored, err := c.Post(base+"/api/session/"+sid, "application/json", strings.NewReader(`{"collector":2,"engine":"webkit","evil":1,"second":{"startup_ms":5},"challenge_page_timeline":{"sent":7}}`))
 	if err != nil || stored.StatusCode != http.StatusNoContent {
 		t.Fatalf("store: %v %v", stored, err)
 	}
@@ -170,6 +170,9 @@ func TestSessionFlow(t *testing.T) {
 	}
 	if _, ok := view["client"].(map[string]any)["evil"]; ok {
 		t.Error("stored an unknown section")
+	}
+	if got := view["client"].(map[string]any)["collector"]; got != float64(2) {
+		t.Errorf("collector = %v", got)
 	}
 	order := fmt.Sprint(reqs["challenge_post"].(map[string]any)["order"])
 	for _, want := range []string{"x-fp-token ", "x-fp-attempt: 0", "content-type: text/plain;charset=UTF-8"} {

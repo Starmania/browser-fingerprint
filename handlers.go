@@ -59,7 +59,7 @@ var baselines = func() []Baseline {
 
 // clientSections are the only top-level keys a page may store.
 var clientSections = map[string]bool{
-	"engine": true, "transport": true, "browser": true, "timeline": true, "challenge_page_timeline": true,
+	"collector": true, "engine": true, "transport": true, "browser": true, "timeline": true, "challenge_page_timeline": true,
 	"intervals": true, "orchestrator": true, "interaction": true, "resource_timing": true, "second": true,
 	"probes": true, "provenance": true, "gate": true, "click": true, "before_click": true, "after_click": true, "chrome": true, "vendors": true, "partition": true,
 }

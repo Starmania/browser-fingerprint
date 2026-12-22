@@ -1,18 +1,16 @@
-// Top-level page. Plays the part a widget loader and a challenge page's orchestrator play, so that
-// each profile timing has something real to measure, and triggers the requests only a top-level
-// document can make.
+// Top-level page. Makes the requests only a top-level document can make, collects what the widget frame
+// measured, and sends the results.
 (() => {
-  const loaderStart = Date.now();
+  // The collector's version, stored as the session's "collector". Raise it when a change here or in
+  // the probes changes what a session holds. Sessions without it are version 1.
+  const COLLECTOR = 2;
   const { sid, cross } = document.body.dataset;
   const frameOrigin = `https://${cross}`;
   const status = document.getElementById('status');
-  const since = () => Date.now() - loaderStart;
-  const timeline = { implicit_render: since() };
   // Chrome-specific checks on the top-level page (web/chrome.js); the frame runs the same ones.
   const chromeTop = self.chromeChecks ? self.chromeChecks() : Promise.resolve(null);
 
   const entry = (kind) => performance.getEntriesByType('resource').find((e) => e.name.includes(`/c/${sid}/${kind}`));
-  timeline.script_fetch = entry('script.js')?.startTime ?? null;
 
   // Storage partitioning (web/partition.js): this page stores a value and listens on a channel; a frame
   // on this same site, nested inside the cross-site frame, reports whether it can see either.
@@ -51,23 +49,9 @@
     });
   }
 
-  async function orchestrator() {
-    const begun = performance.now();
-    const a = performance.now();
-    const summary = JSON.stringify({ title: document.title, nodes: document.getElementsByTagName('*').length });
-    const b = performance.now();
-    const built = performance.now();
-    await post(`/c/${sid}/orchestrator_post`, summary, 'p' + sid.slice(0, 8));
-    const sent = performance.now();
-    const created = performance.now();
-    return {
-      intervals: {
-        initialise: Math.round(a - begun), handoff: Math.round(b - a),
-        collect: Math.round(built - b), send: Math.round(sent - b),
-      },
-      program_startup_ms: Math.round(performance.now() - created),
-    };
-  }
+  // A same-origin XHR from the top-level page: the "orchestrator_post" request kind.
+  const orchestratorPost = () => post(`/c/${sid}/orchestrator_post`,
+    JSON.stringify({ title: document.title, nodes: document.getElementsByTagName('*').length }), 'p' + sid.slice(0, 8));
 
   function phases(list) {
     const usable = list.filter((e) => e && e.duration > 0 && e.requestStart > 0);
@@ -103,47 +87,6 @@
       request_lead_ms: leads.length ? round1(median(leads)) : null,
       sizes_exposed: !!cors && (cors.encodedBodySize > 0 || cors.transferSize > 0),
     };
-  }
-
-  // A challenge page's orchestrator renders its widget only once its first response has arrived.
-  // This plays that order: the clock starts with the orchestrator, and a second widget frame, which
-  // only does the handshake, is rendered when the orchestrator's POST returns.
-  async function challengePage() {
-    const begun = Date.now();
-    const at = () => Date.now() - begun;
-    const orch = await orchestrator();
-    const t = { script_fetch: timeline.script_fetch, implicit_render: at() };
-    t.render_start = at();
-    const frame = document.createElement('iframe');
-    frame.src = `${frameOrigin}/c/${sid}/iframe.html?handshake`;
-    frame.width = 300;
-    frame.height = 65;
-    frame.title = 'Browser checks, as on a challenge page';
-    // Off screen: it only times its handshake, and a second checkbox on the page would be confusing.
-    frame.className = 'offscreen';
-    frame.setAttribute('aria-hidden', 'true');
-    frame.tabIndex = -1;
-    await new Promise((resolve) => {
-      const done = setTimeout(resolve, 3000);
-      const on = (e) => {
-        if (e.origin !== frameOrigin || e.source !== frame.contentWindow) return;
-        const m = e.data;
-        if (m.type === 'init') t.init_start = at();
-        if (m.type === 'params') {
-          t.params_start = at();
-          t.collect_start = at();
-          frame.contentWindow.postMessage({ type: 'params', page: { url: location.origin, width: innerWidth, height: innerHeight, visible: document.visibilityState, referrer: document.referrer } }, frameOrigin);
-          t.sent = at();
-        }
-        if (m.type === 'handshake_done') { clearTimeout(done); removeEventListener('message', on); resolve(); }
-      };
-      addEventListener('message', on);
-      document.getElementById('widget').append(frame);
-      t.render_end = at();
-    });
-    // Its timings are taken; it has nothing to show.
-    frame.remove();
-    return { orch, timeline: t };
   }
 
   // The engine from web/engine.js, which reads what the engine does. Without it, the older test.
@@ -186,8 +129,8 @@
     user_activation: navigator.userActivation ? { has_been_active: navigator.userActivation.hasBeenActive, is_active: navigator.userActivation.isActive } : null,
   });
 
-  // The checks a driver's own activity or the click itself can change run twice: here, once the
-  // widget is done and before its checkbox is enabled, and again when the results are sent. What a
+  // With ?click, the checks a driver's own activity or the click itself can change run twice: here, once
+  // the widget is done and before its checkbox is enabled, and again when the results are sent. What a
   // driver injects while it looks for the box, and the focus a click brings, show in the difference.
   const before = {};
   // Replicas of other sites' and products' checks (web/vendors/), each with its exact output.
@@ -207,40 +150,44 @@
   });
   async function beforeClick() {
     status.textContent = 'Running the last checks';
+    await chromeTop; // It waits for the speech voices, which some vendor checks read.
     before.focus = focusState();
     before.vendors = await vendorChecks();
   }
 
-  // Results leave the browser only with consent: a trusted click on the widget's checkbox, which the
-  // frame reports (web/frame.js), or ?auto in the URL for unattended runs.
-  const auto = new URLSearchParams(location.search).has('auto');
+  // The page sends its results by itself. With ?click in the URL it waits for a trusted click on the
+  // widget's checkbox, which the frame reports (web/frame.js). ?auto asks for the default, and wins.
+  const query = new URLSearchParams(location.search);
+  const wantsClick = query.has('click') && !query.has('auto');
   let clickedAt = -Infinity;
   let click = null;
   let onClicked;
   const clicked = new Promise((resolve) => { onClicked = resolve; });
-  // The frame says when its checkbox is ready, with what its vendors saw by then.
+  // The frame says when its vendor checks have started and, with ?click, its checkbox is ready.
   let onArmed;
   const armed = new Promise((resolve) => { onArmed = resolve; });
-  function whenAllowed() {
-    // With no click to wait for, wait for the frame to be ready, so its vendors have started.
-    if (auto) return Promise.race([armed, new Promise((r) => setTimeout(r, 5000))]);
+  async function readyToSend() {
+    if (wantsClick) await beforeClick();
+    iframe.contentWindow.postMessage({ type: 'arm', click: wantsClick }, frameOrigin);
+    if (!wantsClick) return Promise.race([armed, new Promise((r) => setTimeout(r, 5000))]);
     // Ask for the click only once the frame has enabled the box: a click before that is lost.
-    return armed.then(askForClick);
+    await armed;
+    return askForClick();
   }
   function askForClick() {
     const note = document.createElement('small');
     note.className = 'auto-note';
-    note.append('Add ', Object.assign(document.createElement('code'), { textContent: '?auto' }), ' to the URL to send results without this click.');
+    note.append('Remove ', Object.assign(document.createElement('code'), { textContent: '?click' }), ' from the URL to send results without this click.');
     status.replaceChildren('Checks finished. Nothing has been saved yet. Tick “Verify you are human” to send them.', note);
     return clicked;
   }
 
   // A navigation made while the click's transient activation lasts carries Sec-Fetch-User: ?1, which
-  // an unattended run's form never does. Wait it out so both runs record the same form request.
+  // a run without a click never does. Wait it out so both record the same form request.
   async function activationExpired() {
     const ua = navigator.userActivation;
     const deadline = performance.now() + 10000; // Browsers keep activation for about 5 seconds.
-    while (ua ? ua.isActive : !auto && performance.now() < clickedAt + 6000) {
+    while (ua ? ua.isActive : performance.now() < clickedAt + 6000) {
       if (performance.now() > deadline) break;
       status.textContent = 'Saving results';
       await new Promise((r) => setTimeout(r, 100));
@@ -249,34 +196,32 @@
 
   async function finish(fromFrame) {
     status.textContent = 'Saving results';
-    const { orch, timeline: challengeTimeline } = await challengePage();
-    const callbackBegan = performance.now();
-    await new Promise((r) => setTimeout(r, 0));
-    orch.callback_ms = Math.round(performance.now() - callbackBegan);
+    await orchestratorPost();
+    await chromeTop; // It waits for the speech voices, which some vendor checks read.
     const body = {
+      collector: COLLECTOR,
       engine: engine(),
       // What the engine checks found, and what the user agent claims (web/engine.js).
       gate: self.fpEngine ? self.fpEngine() : null,
       transport: { profile: emulationName(), platform: platformName() },
       browser: { inner_width: innerWidth, inner_height: innerHeight, challenge_page: null },
-      timeline,
-      challenge_page_timeline: challengeTimeline,
-      orchestrator: orch,
       ...fromFrame,
       resource_timing: resourceTiming(fromFrame.navigation),
       chrome: { top: await chromeTop, frame: fromFrame.chrome?.frame ?? null },
       partition: await partition,
       // Other sites' and products' checks, last as they run them: after load and settling.
       vendors: { ...(await vendorChecks()), ...(await frameVendors()) },
-      // The same checks before the checkbox was enabled, and what changed after (see beforeClick).
-      before_click: before,
-      after_click: { focus: focusState(), chrome_top: self.chromeChecks ? await self.chromeChecks() : null },
-      // How the results were allowed out: the widget's checkbox, or ?auto with no click.
-      click: auto ? { mode: 'auto' } : { mode: 'click', ...click },
+      // What sent the results: the page itself, or a click on the widget's checkbox.
+      click: wantsClick ? { mode: 'click', ...click } : { mode: 'auto' },
     };
+    if (wantsClick) {
+      // The same checks before the checkbox was enabled, and what changed after (see beforeClick).
+      body.before_click = before;
+      body.after_click = { focus: focusState(), chrome_top: self.chromeChecks ? await self.chromeChecks() : null };
+    }
     delete body.navigation;
     await fetch(`/api/session/${sid}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    await activationExpired();
+    if (wantsClick) await activationExpired();
     // A real top-level form POST: this is the "form" request kind, and it lands on the report.
     const form = document.createElement('form');
     form.method = 'POST';
@@ -291,27 +236,21 @@
   addEventListener('message', (e) => {
     if (e.origin !== frameOrigin || e.source !== iframe.contentWindow) return;
     const m = e.data;
-    if (m.type === 'init') timeline.init_start = since();
     if (m.type === 'params') {
-      timeline.params_start = since();
-      timeline.collect_start = since();
       const page = { url: location.origin, width: innerWidth, height: innerHeight, visible: document.visibilityState, referrer: document.referrer };
       iframe.contentWindow.postMessage({ type: 'params', page }, frameOrigin);
-      timeline.sent = since();
     }
     if (m.type === 'progress') status.textContent = `Running check ${m.done} of ${m.total}: ${m.name.replaceAll('_', ' ')}`;
-    if (m.type === 'done') beforeClick().then(() => { iframe.contentWindow.postMessage({ type: 'arm' }, frameOrigin); return whenAllowed(); }).then(() => finish(m.data));
-    if (m.type === 'armed') { before.frame_focus = m.focus; before.vendors = { ...before.vendors, ...m.vendors }; onArmed(); }
+    if (m.type === 'done') readyToSend().then(() => finish(m.data));
+    if (m.type === 'armed') { if (wantsClick) { before.frame_focus = m.focus; before.vendors = { ...before.vendors, ...m.vendors }; } onArmed(); }
     if (m.type === 'vendors') onFrameVendors(m.vendors);
     if (m.type === 'clicked' && !click) { click = m.click; clickedAt = performance.now(); onClicked(); }
   });
 
-  timeline.render_start = since();
   const iframe = document.createElement('iframe');
   iframe.src = `${frameOrigin}/c/${sid}/iframe.html`;
   iframe.width = 300;
   iframe.height = 65;
   iframe.title = 'Browser checks';
   document.getElementById('widget').append(iframe);
-  timeline.render_end = since();
 })();

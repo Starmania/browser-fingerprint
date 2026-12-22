@@ -1,6 +1,6 @@
 // One check per family named in a cfsolve profile's second.durations. These are this site's own
 // checks, written from each family's name and what cfsolve records about it; they are not
-// Cloudflare's code. Each one's elapsed time goes to durations and its output to values.
+// Cloudflare's code. Each one's output goes to the session's probes.<name>.
 (() => {
   const PER_PROBE_TIMEOUT = 2500;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -141,8 +141,6 @@
     const sid = document.body.dataset.sid;
     const facts = {};
     let image = { effective_type: navigator.connection?.effectiveType ?? '', online: navigator.onLine };
-    let pendingStarted = [];
-    const mutationsSeen = [];
 
     const probes = {
       empty: () => null,
@@ -183,7 +181,6 @@
         a.title = 'x';
         a.remove();
         const out = await withTimeout(seen, 500);
-        mutationsSeen.push(...out);
         host.remove();
         return out;
       },
@@ -354,47 +351,20 @@
       },
     };
 
-    const durations = {};
     const values = {};
-    let firstStart = null;
     const names = Object.keys(probes).sort();
     let done = 0;
     for (const name of names) {
       onStart(name, ++done, names.length);
-      const t = performance.now();
-      firstStart ??= t;
       try {
         values[name] = await withTimeout(Promise.resolve().then(probes[name]));
       } catch (e) {
         values[name] = { failed: `${e.name}: ${e.message}` };
       }
-      durations[name] = Math.round(performance.now() - t);
     }
 
-    // Proof and benchmark workers run after the timed families, each with fresh workers. Each has a
-    // generous time limit: a worker that never answers would otherwise keep the page from ever
-    // sending its results.
-    const count = Math.min(32, Math.max(1, Math.ceil((navigator.hardwareConcurrency * 0.75) || 6)));
-    const proofRuns = Array.from({ length: count }, async () => {
-      const created = performance.timeOrigin + performance.now();
-      const w = new Worker('/static/worker.js');
-      try { return await withTimeout(callWorker(w, 'proof', [100, created]), 20000); } finally { w.terminate(); }
-    });
-    const round1 = (v) => Math.round(v * 10) / 10;
-    const pending = (async () => {
-      const proofs = await Promise.allSettled(proofRuns);
-      const ok = proofs.filter((p) => p.status === 'fulfilled').map((p) => p.value);
-      facts.proof_worker = { digest_us: ok.map((p) => round1(p.digest_us)), startup_ms: ok.map((p) => round1(p.startup_ms)) };
-      facts.benchmark_worker = await withTimeout(call('benchmark'), 30000).catch((e) => ({ failed: String(e) }));
-      worker.terminate();
-    })();
-    pendingStarted = [pending];
-
-    return {
-      durations, values, facts, firstStart, shadowRoot: shadowRootReport(),
-      get image() { return image; },
-      pending: Promise.all(pendingStarted),
-    };
+    worker.terminate();
+    return { values, facts, image, shadowRoot: shadowRootReport() };
   }
 
   window.runProbes = runProbes;
