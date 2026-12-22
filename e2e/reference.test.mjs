@@ -117,6 +117,27 @@ group('the dataset views', () => {
     for (const { entries } of engines) for (const e of entries.slice(1)) expect(C.relate(entries[0].meta, e.meta).kind).toBe('difference');
   });
 
+  test('a moved header says from where to where, with the lines around it', () => {
+    const base = capture('firefox-162-linux-20261220-laptop'), mine = structuredClone(base);
+    for (const kind of ['challenge_post', 'orchestrator_post']) {
+      const o = mine.session.requests[kind].order, [referer] = o.splice(o.findIndex((h) => h.startsWith('referer')), 1);
+      o.splice(4, 0, referer);
+    }
+    const rows = R.mergeRows(C.compare(mine, base).rows).filter((x) => x.status === 'differs');
+    expect(rows.map(R.rowName)).toEqual(['challenge post and 1 more']);
+    expect(R.headerChanges(rows[0])).toEqual(['referer moved: 5th against 10th']);
+    const hunks = R.headerHunks(rows[0]);
+    expect(hunks.filter((x) => x.hot).map((x) => [x.mine ?? null, x.theirs ?? null])).toEqual([['referer', null], [null, 'referer']]);
+    expect(hunks.reduce((n, x) => n + (x.skipped ?? 1), 0)).toBe(R.headerHunks(rows[0], Infinity).length);
+  });
+
+  test('only the headers a difference is about are marked', () => {
+    const [chrome, edge] = ['chrome-159-linux-20261219-laptop', 'edge-159-linux-20261220-laptop'].map(capture);
+    const row = R.mergeRows(C.compare(chrome, edge).rows).find((x) => x.id === 'headers.form');
+    expect(R.headerChanges(row)).toEqual(['accept has another value']);
+    expect(R.headerHunks(row, Infinity).filter((x) => x.hot)).toHaveLength(1);
+  });
+
   test('the same difference in the page and the frame is one line', () => {
     const r = C.compare(capture('chrome-158-linux-20261220-laptop'), capture('chrome-159-linux-20261219-laptop'));
     const rows = R.mergeRows(r.rows).filter((x) => x.status === 'differs');

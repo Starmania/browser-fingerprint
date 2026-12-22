@@ -102,6 +102,16 @@ footer p { max-width: 44rem; margin: 0; }
 .side .m-extra td, .side .m-missing td, .side .m-moved td { color: var(--mark); }
 .side .m-value td { color: var(--f2); }
 .side .m-note td, .side .m-page td { color: var(--soft); }
+.aligned { width: 100%; margin: 0; table-layout: fixed; }
+.rows .aligned td { padding: .1rem .4rem; border: 0; }
+.rows .aligned td.mark { padding: .1rem 0; }
+.aligned col.mark { width: 1.5rem; }
+.aligned .m-same td { color: var(--soft); }
+.rows .aligned tr:is(.m-extra, .m-missing, .m-moved, .m-value) td { background: color-mix(in srgb, var(--mark) 12%, transparent); color: var(--ink); }
+.rows .aligned tr:is(.m-extra, .m-missing, .m-moved, .m-value) td.mark { color: var(--mark); }
+.aligned mark { background: none; color: var(--mark); font-weight: 700; }
+.aligned .gap button { padding: 0; border: 0; background: none; color: var(--soft); font: .8rem var(--sans); text-decoration: underline; cursor: pointer; }
+.rows tbody th small.change { color: var(--mark); }
 
 /* Report and dataset: the comparison */
 .report h1 { margin: 0; font-size: clamp(1.7rem, 4.5vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -173,6 +183,11 @@ ul.plain { margin: 0; padding: 0; list-style: none; }
   .rows tbody td { margin-top: .3rem; padding-left: .75rem; }
   .rows tbody td::before { content: attr(data-label); display: block; font: .75rem var(--sans); color: var(--soft); }
   .side td { font-size: .75rem; }
+  .rows .aligned { display: table; }
+  .rows .aligned tbody { display: table-row-group; }
+  .rows .aligned tbody tr:not(.layer) { display: table-row; }
+  .rows .aligned tbody tr:not(.layer) > td { display: table-cell; margin: 0; padding: .1rem .25rem; }
+  .rows .aligned tbody td::before, .rows tr.headers > td::before { content: none; }
   .controls select { max-width: 100%; }
   .controls label:has(select), .pick { flex: 1 1 9rem; }
   .pick, .dataset .controls label { flex-basis: 100%; }

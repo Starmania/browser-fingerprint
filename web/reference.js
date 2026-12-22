@@ -38,7 +38,42 @@
 
   // ---- The rows of a comparison ----
 
-  // A check run both in the page and in the frame, with the same two values, is one line.
+  const isHeaderList = (row) => /^headers\.[^.]+$/.test(row.id) && Array.isArray(row.a) && Array.isArray(row.b);
+
+  // Two header lists aligned, as { mark, mine, theirs, hot }. hot lines are the ones the row's reason is
+  // about; the others that differ (language, privacy settings) are judged on rows of their own.
+  function alignHeaders(row) {
+    const named = new Set(row.why.split(/[\s:,.]+/));
+    const name = (slot) => slot?.split(': ', 1)[0].toLowerCase();
+    return self.compareHeaders(row.a, row.b).rows.map((x) => ({ ...x, hot: x.mark !== 'same' && x.mark !== 'page' && named.has(name(x.mine ?? x.theirs)) }));
+  }
+
+  // The hot lines with a line around them, and { skipped: n } for each run left out.
+  function headerHunks(row, around = 1) {
+    const lines = alignHeaders(row), out = [];
+    lines.forEach((line, i) => {
+      if (lines.slice(Math.max(0, i - around), i + around + 1).some((x) => x.hot)) out.push(line);
+      else if (out.at(-1)?.skipped) out.at(-1).skipped++;
+      else out.push({ skipped: 1 });
+    });
+    return out;
+  }
+
+  // What changed, in words: "referer: 5th against 10th".
+  const nth = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+  function headerChanges(row) {
+    const at = (list, name) => list.findIndex((s) => s.split(': ', 1)[0].toLowerCase() === name) + 1;
+    const said = new Set();
+    return alignHeaders(row).filter((x) => x.hot).map(({ mark, mine, theirs }) => {
+      const name = (mine ?? theirs).split(': ', 1)[0].toLowerCase();
+      if (said.has(name)) return null;
+      said.add(name);
+      return { moved: `${name} moved: ${nth(at(row.a, name))} against ${nth(at(row.b, name))}`, extra: `${name} added`, missing: `${name} missing` }[mark] ?? `${name} has another value`;
+    }).filter(Boolean);
+  }
+
+  // A check run both in the page and in the frame, with the same two values, is one line. So is a change
+  // that several kinds of request share: the others are in the row's also.
   function mergeRows(rows) {
     const seen = new Map(), out = [];
     for (const row of rows) {
@@ -46,8 +81,10 @@
       const key = m && JSON.stringify([m[2], row.status, row.a, row.b]);
       const first = key && seen.get(key);
       if (first && first.where !== m[1]) { first.where = 'both'; continue; }
-      const kept = { ...row, where: m?.[1] ?? null };
-      if (key) seen.set(key, kept);
+      const shared = row.status === 'differs' && isHeaderList(row) && JSON.stringify(['headers', headerHunks(row, 0).filter((x) => x.hot)]);
+      if (shared && seen.has(shared)) { seen.get(shared).also.push(row); continue; }
+      const kept = { ...row, where: m?.[1] ?? null, also: [] };
+      if (key || shared) seen.set(key || shared, kept);
       out.push(kept);
     }
     return out;
@@ -61,6 +98,7 @@
     const path = row.id.replace(/^(tls|http2|tcp|headers|page)\.?/, '').replace(/^(probes|chrome\.(top|frame)|identity)\./, '');
     // Header names keep their dashes and request kinds lose their underscores.
     const name = path.replaceAll('.', ' · ').replaceAll('_', ' ') || LAYERS.find(([l]) => l === row.layer)?.[1] || row.id;
+    if (row.also?.length) return `${name} and ${row.also.length} more`;
     return row.where ? `${name} (${WHERE[row.where]})` : name;
   }
 
@@ -236,7 +274,7 @@
   const fileName = (meta) => `${[productOf(meta) ?? 'browser', major(meta.browser.version), meta.os.name].filter(Boolean).join('-').replace(/[^\w-]/g, '')}-session.json`;
 
   self.fpReference = {
-    major, productOf, productName, engineName, systemName, browserName, titleOf, detailOf, explain, mergeRows, byLayer, rowName, wording,
+    major, productOf, productName, engineName, systemName, browserName, titleOf, detailOf, explain, mergeRows, isHeaderList, headerHunks, headerChanges, byLayer, rowName, wording,
     read, saved, choices, versions, siblings, views, addCommand, isLoopback, fileName,
   };
 })();

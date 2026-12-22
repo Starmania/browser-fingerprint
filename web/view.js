@@ -27,23 +27,17 @@
 
   const LONG = 90, LONG_TEXT = 260, MANY = 12;
   const itemText = (v) => (v && typeof v === 'object' && 'brand' in v && 'version' in v ? `${v.brand} ${v.version}` : typeof v === 'string' && v ? v : JSON.stringify(v));
-  // The words of a comparison's reason, to tell which headers it is about.
-  const wordsOf = (why) => new Set(why.split(/[\s:,.]+/));
-
   // For two lists, only what one side lacks, unless that leaves nothing or the lists are short.
   function shorten(row) {
     if (!Array.isArray(row.a) || !Array.isArray(row.b) || row.status === 'same') return null;
     const a = row.a.map(itemText), b = row.b.map(itemText);
-    let onlyA = a.filter((v) => !b.includes(v)), onlyB = b.filter((v) => !a.includes(v));
-    if (/^headers\.[^.]+$/.test(row.id)) {
-      const named = wordsOf(row.why), about = (slot) => named.has(slot.split(': ', 1)[0]);
-      onlyA = onlyA.filter(about); onlyB = onlyB.filter(about);
-    } else if (a.length + b.length <= 8) return null;
+    const onlyA = a.filter((v) => !b.includes(v)), onlyB = b.filter((v) => !a.includes(v));
+    if (a.length + b.length <= 8) return null;
     return onlyA.length + onlyB.length ? [onlyA, onlyB] : null;
   }
 
   // Beside a list, only what its two cells don't already say.
-  const remainder = (row) => [/another place: [^.]*/.exec(row.why)?.[0], /(^|; )another order/.test(row.why) && 'another order',
+  const remainder = (row) => [/(^|; )another order/.test(row.why) && 'another order',
     self.fpFields.find(row.id.split('.'))?.why].filter(Boolean).join('. ');
 
   function cell(v, label, partial) {
@@ -62,6 +56,37 @@
     return td;
   }
 
+  // ---- Header lists ----
+
+  const MARK = { same: '', extra: '+', missing: '−', moved: '↕', value: '≠', note: '~', page: '·' };
+  const MARK_NAME = { extra: 'only on the left', missing: 'only on the right', moved: 'another place', value: 'another value', note: 'expected to vary', page: "placed by this site's page" };
+
+  // A header's text, with the parts the other side lacks marked when only the value differs.
+  function slotText(slot, other) {
+    const at = slot.indexOf(': ');
+    if (!other || slot === other || at < 0) return [slot];
+    const parts = (s) => s.slice(s.indexOf(': ') + 2).split(/(, ?)/);
+    const theirs = new Set(parts(other));
+    return [slot.slice(0, at + 2), ...parts(slot).map((p) => (theirs.has(p) || /^, ?$/.test(p) ? p : el('mark', { textContent: p })))];
+  }
+
+  // Aligned lines, one header each. A run of equal ones is a button that shows the whole list.
+  function headerLines(lines, whole, a, b) {
+    const body = el('tbody');
+    const line = (x) => {
+      const other = (v) => (x.hot && x.mark === 'value' ? v : null);
+      return el('tr', { className: x.hot ? `m-${x.mark}` : 'm-same' },
+        el('td', {}, x.mine == null ? '' : slotText(x.mine, other(x.theirs))),
+        el('td', { className: 'mark', textContent: x.hot ? MARK[x.mark] : '', title: x.hot ? MARK_NAME[x.mark] ?? '' : '' }),
+        el('td', {}, x.theirs == null ? '' : slotText(x.theirs, other(x.mine))));
+    };
+    const fill = (list) => body.replaceChildren(...list.map((x) => (x.skipped
+      ? el('tr', { className: 'gap' }, el('td', { colSpan: 3 }, el('button', { type: 'button', textContent: plural(x.skipped, 'other header'), onclick: () => fill(whole()) })))
+      : line(x))));
+    fill(lines);
+    return el('table', { className: 'side aligned' }, el('colgroup', {}, el('col'), el('col', { className: 'mark' }), el('col')), el('thead', { className: 'offscreen' }, el('tr', {}, [a, 'Change', b].map((t) => el('th', { scope: 'col', textContent: t })))), body);
+  }
+
   // ---- Rows, by layer ----
 
   function rowsTable(rows, a, b, caption) {
@@ -69,6 +94,15 @@
     for (const { name, rows: list } of ref.byLayer(rows)) {
       body.append(el('tr', { className: 'layer' }, el('th', { colSpan: 3, scope: 'colgroup', textContent: name })));
       for (const row of list) {
+        if (row.status === 'differs' && ref.isHeaderList(row)) {
+          const also = row.also ?? [];
+          body.append(el('tr', { className: 'headers' },
+            el('th', { scope: 'row', title: [row, ...also].map((r) => r.id).join('\n') }, el('span', { textContent: ref.rowName(row) }),
+              ref.headerChanges(row).map((t) => el('small', { className: 'change', textContent: t })),
+              also.length ? el('small', { textContent: `Same change in ${also.map(ref.rowName).join(', ')}.` }) : null),
+            el('td', { colSpan: 2 }, headerLines(ref.headerHunks(row), () => ref.headerHunks(row, Infinity), a, b))));
+          continue;
+        }
         const parts = shorten(row);
         const isList = Array.isArray(row.a) && Array.isArray(row.b) && row.status !== 'same';
         const why = parts || isList && !/brands$|sec-ch-ua$/.test(row.id) ? remainder(row) : ref.wording(row.why, a, b);
@@ -192,9 +226,6 @@
       region,
     ].filter(Boolean);
   }
-
-  const MARK = { same: '', extra: '+', missing: '−', moved: '↕', value: '≠', note: '~', page: '·' };
-  const MARK_NAME = { extra: 'only on the left', missing: 'only on the right', moved: 'another place', value: 'another value', note: 'expected to vary', page: "placed by this site's page" };
 
   // Header lists side by side, one fold per kind of request. rows are compare()'s, whose header lists
   // have the site's hosts and report ids taken out.
