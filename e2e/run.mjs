@@ -9,7 +9,7 @@ const comparePeet = process.argv.includes('--compare-peet');
 const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : null;
 const KINDS = ['navigation', 'iframe', 'script', 'cors_script', 'script_redirect', 'orchestrator', 'page_image', 'orchestrator_post', 'challenge_post', 'image', 'worker_fetch', 'worker_fetch_without_credentials', 'form', 'websocket'];
-const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../reference/chrome-159-linux.json', import.meta.url))).second.durations);
+const FAMILIES = Object.keys(JSON.parse(fs.readFileSync(new URL('../dataset/captures/chrome-159-linux-20261219-laptop.json', import.meta.url))).session.client.probes);
 let failures = 0;
 const skipped = [];
 const check = (ok, what) => { if (!ok) { failures++; console.log(`  FAIL ${what}`); } else console.log(`  ok   ${what}`); };
@@ -27,7 +27,7 @@ for (const [name, type] of Object.entries(browsers)) {
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(`${BASE}/`);
   await p.waitForURL('**/report/*', { timeout: 60000 });
-  await p.waitForSelector('#facts-body table');
+  await p.waitForSelector('#add-body > *');
   const sid = p.url().split('/').pop();
   const s = await (await ctx.request.get(`${BASE}/api/session/${sid}`)).json();
   const prof = await (await ctx.request.get(`${BASE}/api/profile/${sid}`)).json();
@@ -83,6 +83,8 @@ for (const [name, type] of Object.entries(browsers)) {
   check(c.click?.mode === 'auto', `passive run records no click: ${JSON.stringify(c.click)}`);
   check(!('before_click' in c) && !('after_click' in c), 'passive run has no before and after click checks');
   check(!(await p.locator('#click-diff').isVisible()), 'report hides the before and after section');
+  const state = await p.locator('#compare').getAttribute('data-state');
+  check(['match', 'differs', 'none'].includes(state), `report: ${await p.locator('#title').innerText()}: ${await p.locator('#result').innerText()}. ${await p.locator('#reason').innerText()}`);
   {
     // Scripts still open ?auto: the same visit as with no query, even beside ?click.
     const q = await ctx.newPage();
@@ -120,7 +122,7 @@ for (const [name, type] of Object.entries(browsers)) {
     check(typeof a?.focus?.has_focus === 'boolean' && a?.chrome_top != null, `after-click checks stored: ${Object.keys(a || {})}`);
     const formUser = cs.requests.form?.headers.some((h) => /^sec-fetch-user:/i.test(h));
     check(!formUser, 'the form waits for the click activation to expire');
-    await q.waitForSelector('#facts-body table');
+    await q.waitForSelector('#add-body > *');
     check(await q.locator('#click-diff').isVisible(), 'report shows the before and after section');
     await q.close();
   }

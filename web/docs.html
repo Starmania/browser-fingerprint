@@ -86,20 +86,20 @@
     </div>
   </section>
 
-  <section class="tag" id="tag-reference">
-    <h2><button type="button" class="tag-toggle" aria-expanded="true">reference <small>Known browsers to compare against</small></button></h2>
+  <section class="tag" id="tag-dataset">
+    <h2><button type="button" class="tag-toggle" aria-expanded="true">dataset <small>Genuine captures to compare with</small></button></h2>
     <div class="tag-body">
-      <div class="op get" data-method="GET" data-path="/api/references">
-        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/references</span><span class="desc">List published baselines</span></button>
+      <div class="op get" data-method="GET" data-path="/api/dataset">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/dataset</span><span class="desc">List the captures</span></button>
         <div class="op-body" hidden>
           <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr></table></div>
         </div>
       </div>
-      <div class="op get" data-method="GET" data-path="/api/reference/{name}">
-        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/reference/{name}</span><span class="desc">One baseline profile</span></button>
+      <div class="op get" data-method="GET" data-path="/api/dataset/{id}">
+        <button type="button" class="op-summary" aria-expanded="false"><span class="method">GET</span><span class="path">/api/dataset/{id}</span><span class="desc">One capture</span></button>
         <div class="op-body" hidden>
-          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">name <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Baseline name<input name="name" value="chrome-159-linux" disabled></td></tr></table></div>
-          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>No such baseline</td></tr></table></div>
+          <div class="params"><h4>Parameters</h4><table><tr><th>Name</th><th>Description</th></tr><tr><td><span class="pname">id <span class="req">* required</span></span><span class="ptype">string</span><span class="pin">(path)</span></td><td>Capture id<input name="id" value="chrome-159-linux-20261219-laptop" disabled></td></tr></table></div>
+          <div class="responses-def"><h4>Responses</h4><table><tr><th>Code</th><th>Description</th></tr><tr><td>200</td><td>Successful response</td></tr><tr><td>404</td><td>No such capture</td></tr></table></div>
         </div>
       </div>
     </div>

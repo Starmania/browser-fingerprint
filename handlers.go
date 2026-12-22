@@ -22,39 +22,27 @@ import (
 //go:embed web
 var webFS embed.FS
 
-// baselineFS holds every published baseline profile and reference/index.json, which lists them.
+// datasetIndex lists the genuine captures in captureFS, as dataset/FORMAT.md defines both.
 //
-//go:embed reference/*.json
-var baselineFS embed.FS
+//go:embed dataset/index.json
+var datasetIndex []byte
 
-// Baseline describes one published profile in reference/index.json.
-type Baseline struct {
-	Name     string `json:"name"`
-	Label    string `json:"label"`
-	Browser  string `json:"browser"`
-	Engine   string `json:"engine"`
-	Mobile   bool   `json:"mobile"`
-	Source   string `json:"source"`
-	Captured string `json:"captured"`
-	UA       string `json:"user_agent"`
-	Device   string `json:"device,omitempty"`
-	Version  string `json:"version,omitempty"`
-	JA4      string `json:"ja4,omitempty"`
-	Akamai   string `json:"akamai,omitempty"`
-	P0f      string `json:"p0f,omitempty"`
-}
+//go:embed dataset/captures/*.json
+var captureFS embed.FS
 
-// baselines reads the index once. A baseline whose file is missing is a build error, caught by tests.
-var baselines = func() []Baseline {
-	raw, err := baselineFS.ReadFile("reference/index.json")
-	if err != nil {
+// captureIDs holds the ids the index lists: the only ones served.
+var captureIDs = func() map[string]bool {
+	var index []struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(datasetIndex, &index); err != nil {
 		panic(err)
 	}
-	var out []Baseline
-	if err := json.Unmarshal(raw, &out); err != nil {
-		panic(err)
+	ids := map[string]bool{}
+	for _, e := range index {
+		ids[e.ID] = true
 	}
-	return out
+	return ids
 }()
 
 // clientSections are the only top-level keys a page may store.
@@ -80,7 +68,7 @@ type App struct {
 // NewApp wires routes. primary and cross are host[:port] values of two different sites.
 func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	a := &App{store: store, primary: primary, cross: cross, stun: stun}
-	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html"))
+	a.pages = template.Must(template.ParseFS(webFS, "web/run.html", "web/report.html", "web/iframe.html", "web/docs.html", "web/runs.html", "web/dataset.html"))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /report/{sid}", a.report)
@@ -94,8 +82,12 @@ func NewApp(store *Store, primary, cross, stun string) (*App, http.Handler) {
 	mux.HandleFunc("GET /api/tls", a.apiPart("tls"))
 	mux.HandleFunc("GET /api/http2", a.apiPart("http2"))
 	mux.HandleFunc("GET /api/tcpip", a.apiPart("tcpip"))
-	mux.HandleFunc("GET /api/references", a.apiBaselines)
-	mux.HandleFunc("GET /api/reference/{name}", a.apiBaseline)
+	mux.HandleFunc("GET /dataset", a.dataset)
+	mux.HandleFunc("GET /dataset/compare", a.dataset)
+	mux.HandleFunc("GET /dataset/evolution", a.dataset)
+	mux.HandleFunc("GET /dataset/browsers", a.dataset)
+	mux.HandleFunc("GET /api/dataset", a.apiDataset)
+	mux.HandleFunc("GET /api/dataset/{id}", a.apiCapture)
 	mux.HandleFunc("GET /api/session/{sid}", a.apiSession)
 	mux.HandleFunc("GET /api/profile/{sid}", a.apiProfile)
 	mux.HandleFunc("GET /api/run/{run}", a.apiRun)
@@ -207,26 +199,36 @@ func (a *App) apiClean(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, out)
 }
 
-func (a *App) apiBaselines(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, baselines)
+func writeRawJSON(w http.ResponseWriter, raw []byte) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	_, _ = w.Write(raw)
 }
 
-func (a *App) apiBaseline(w http.ResponseWriter, r *http.Request) {
-	name := r.PathValue("name")
-	for _, b := range baselines {
-		if b.Name == name {
-			raw, err := baselineFS.ReadFile("reference/" + name + ".json")
-			if err != nil {
-				break
-			}
-			w.Header().Set("Content-Type", "application/json")
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			_, _ = w.Write(raw)
+func (a *App) apiDataset(w http.ResponseWriter, _ *http.Request) {
+	writeRawJSON(w, datasetIndex)
+}
+
+func (a *App) apiCapture(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if captureIDs[id] {
+		if raw, err := captureFS.ReadFile("dataset/captures/" + id + ".json"); err == nil {
+			writeRawJSON(w, raw)
 			return
 		}
 	}
 	w.WriteHeader(http.StatusNotFound)
-	writeJSON(w, map[string]any{"error": "no baseline named " + name})
+	writeJSON(w, map[string]any{"error": "no capture with this id"})
+}
+
+// pageCSP is for pages showing values from visitors, captures and files: only this site's own files
+// may run, and the scripts write those values as text.
+const pageCSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+// dataset serves the dataset's pages: one document, whose script (web/dataset.js) reads the path.
+func (a *App) dataset(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Security-Policy", pageCSP)
+	a.render(w, "dataset.html", nil)
 }
 
 func captureOf(kind string, r *http.Request, wire *WireRequest, info *ConnInfo) *Capture {
@@ -279,9 +281,7 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<!doctype html><meta charset=utf-8><title>Report expired</title><p>This report no longer exists. Reports stay in memory for 30 minutes. <a href="/">Run the test again</a>.`)
 		return
 	}
-	// Reports hold visitor-supplied values and may be shared by link, so nothing but this site's own
-	// files may run. The page only ever writes those values with textContent.
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", pageCSP)
 	// A saved capture opened from /runs links back to its run, and shows what the run found.
 	from, client := r.URL.Query().Get("from"), r.URL.Query().Get("client")
 	if !captureName.MatchString(from) {
