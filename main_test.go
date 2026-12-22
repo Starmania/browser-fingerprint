@@ -13,7 +13,7 @@ func TestFlagsFromEnv(t *testing.T) {
 	acme := fs.String("acme-dir", "", "")
 	proxy := fs.Bool("proxy-protocol", false, "")
 	primary := fs.String("primary", "localhost:8443", "")
-	cross := fs.String("cross", "127.0.0.1:8443", "")
+	cross := fs.String("cross", "fp-check.localhost:8443", "")
 	if err := flagsFromEnv(fs, lookup); err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestFlagsFromEnv(t *testing.T) {
 	if *primary != "cli.example" {
 		t.Errorf("command line should win over the environment, got primary=%q", *primary)
 	}
-	if *cross != "127.0.0.1:8443" {
+	if *cross != "fp-check.localhost:8443" {
 		t.Errorf("unset variable changed the default: cross=%q", *cross)
 	}
 

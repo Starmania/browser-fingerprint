@@ -25,7 +25,7 @@ for (const [name, type] of Object.entries(browsers)) {
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(`${BASE}/?auto`);
+  await p.goto(`${BASE}/`);
   await p.waitForURL('**/report/*', { timeout: 60000 });
   await p.waitForSelector('#facts-body table');
   const sid = p.url().split('/').pop();
@@ -39,6 +39,10 @@ for (const [name, type] of Object.entries(browsers)) {
   {
     check(hdr('navigation', 'sec-fetch-site') === 'none', 'navigation has sec-fetch-site: none');
     check(hdr('iframe', 'sec-fetch-dest') === 'iframe' && hdr('iframe', 'sec-fetch-site') === 'cross-site', 'iframe is cross-site');
+    // A second site with a name sends SNI, as in production. An IP address sends none.
+    const byName = !/^[\d.]+(:|$)|^\[/.test(r.iframe?.host ?? '');
+    check(r.iframe?.ja4?.startsWith(byName ? 't13d' : 't13i'), `iframe JA4 to ${r.iframe?.host}: ${r.iframe?.ja4}`);
+    check(r.iframe?.conn !== r.navigation?.conn, 'the second site has a connection of its own');
     check(hdr('script', 'sec-fetch-site') === 'cross-site' && hdr('script', 'sec-fetch-mode') === 'no-cors', 'script is cross-site no-cors');
     check(hdr('cors_script', 'sec-fetch-mode') === 'cors' && !!hdr('cors_script', 'origin'), 'cors_script is cors with origin');
     check(hdr('orchestrator', 'sec-fetch-site') === 'same-origin', 'orchestrator is same-origin');
@@ -49,47 +53,51 @@ for (const [name, type] of Object.entries(browsers)) {
     check(hdr('worker_fetch_without_credentials', 'pragma') === 'no-cache', 'worker_fetch_without_credentials: no-store sends pragma');
   }
   const c = s.client;
-  for (const section of ['engine', 'browser', 'timeline', 'challenge_page_timeline', 'intervals', 'orchestrator', 'interaction', 'resource_timing', 'second']) check(c[section] != null, `client section ${section}`);
+  for (const section of ['engine', 'browser', 'interaction', 'resource_timing', 'second', 'probes', 'vendors', 'click']) check(c[section] != null, `client section ${section}`);
+  check(Number.isInteger(c.collector), `collector version ${c.collector}`);
+  const removed = ['timeline', 'challenge_page_timeline', 'intervals', 'orchestrator'].filter((k) => k in c)
+    .concat(['durations', 'startup_ms', 'pending_ms'].filter((k) => k in c.second), ['proof_worker', 'benchmark_worker'].filter((k) => k in c.second.facts));
+  check(removed.length === 0, `no widget timings ${removed}`);
   // The engine gate (web/engine.js): every engine runs the shared checks, only Chromium the Chrome ones.
   const engine = { chromium: 'chromium', firefox: 'gecko', webkit: 'webkit' }[name];
   check(c.engine === engine && c.gate?.engine === engine && c.gate?.agrees === true, `engine ${c.engine}, gate ${JSON.stringify(c.gate)}`);
   check(typeof c.partition === 'object' && c.partition != null, 'all engines: partition');
   for (const v of ['epsilon', 'botrefund']) check(typeof c.vendors?.[v] === 'object' && c.vendors[v] != null, `all engines: vendors.${v}`);
-  // Brotector watches the widget frame from when the box is ready: read then, and at the end.
-  for (const [when, br] of [['before', c.before_click?.vendors?.brotector], ['after', c.vendors?.brotector]]) {
-    check(Array.isArray(br?.detections) && typeof br.avg_score === 'number', `brotector ${when}: ${JSON.stringify(br?.names ?? br)}`);
-  }
+  const brotector = (when, br) => check(Array.isArray(br?.detections) && typeof br.avg_score === 'number', `brotector ${when}: ${JSON.stringify(br?.names ?? br)}`);
+  brotector('on a passive visit', c.vendors?.brotector);
   for (const ctx of ['top', 'frame']) {
     const ch = c.chrome?.[ctx];
     check(engine === 'chromium' ? ch?.permissions != null && !ch.skipped : ch?.skipped === 'not chromium', `chrome checks (${ctx}) ${engine === 'chromium' ? 'ran' : 'skipped'}: ${JSON.stringify(ch)?.slice(0, 80)}`);
+    if (engine === 'chromium' || ctx === 'top') check(ch?.voices === 'unavailable' || ch?.voices?.timed_out === !ch.voices.count, `voices (${ctx}) ${JSON.stringify(ch?.voices)?.slice(0, 80)}`);
   }
-  const missing = FAMILIES.filter((f) => !(f in (c.second?.durations || {})));
-  check(missing.length === 0, `all ${FAMILIES.length} duration families present ${missing}`);
+  const missing = FAMILIES.filter((f) => !(f in (c.probes || {})));
+  check(missing.length === 0, `all ${FAMILIES.length} check families present ${missing}`);
   const failed = Object.entries(c.probes || {}).filter(([, v]) => v?.failed);
   check(failed.length === 0, `no failed checks ${JSON.stringify(failed)}`);
-  check(c.second?.facts?.proof_worker?.digest_us?.length > 0 && c.second.facts.proof_worker.digest_us.every((v) => v > 0), `proof digest_us ${c.second?.facts?.proof_worker?.digest_us}`);
-  check(c.second?.facts?.benchmark_worker?.kernel_ms_per_million?.length === 4 && c.second.facts.benchmark_worker.kernel_ms_per_million.every((k) => k.length === 18), `benchmark ${c.second?.facts?.benchmark_worker?.kernel_ms_per_million?.map((k) => k[9])}`);
+  check(c.second?.facts?.navigator?.hardwareConcurrency > 0 && c.second.facts.worker_fetch_rejected === false && c.second.image != null, 'worker facts and image kept');
   check(c.interaction?.width === 300 && c.interaction?.height === 65, `widget viewport is 300x65: ${c.interaction?.width}x${c.interaction?.height}`);
   check(c.second?.facts?.media?.preparation?.type_support?.length === 18, 'media type_support has 18 entries');
-  check(prof.transport?.requests?.headers?.navigation?.length > 0 && prof.second?.durations != null, 'profile JSON assembled');
-  const timelineOk = ['implicit_render', 'render_start', 'render_end', 'init_start', 'params_start', 'collect_start', 'sent'].every((k) => typeof c.timeline?.[k] === 'number');
-  check(timelineOk, `timeline ${JSON.stringify(c.timeline)}`);
-  const challengeOk = ['implicit_render', 'render_start', 'render_end', 'init_start', 'params_start', 'collect_start', 'sent'].every((k) => typeof c.challenge_page_timeline?.[k] === 'number');
-  check(challengeOk, `challenge_page_timeline ${JSON.stringify(c.challenge_page_timeline)}`);
+  check(prof.transport?.requests?.headers?.navigation?.length > 0 && prof.second?.facts != null, 'profile JSON assembled');
   const rt = c.resource_timing;
   check(typeof rt?.navigation?.load_ms === 'number' && typeof rt?.request_lead_ms === 'number', `resource_timing load_ms ${rt?.navigation?.load_ms}, request_lead_ms ${rt?.request_lead_ms}`);
-  check(c.click?.mode === 'auto', `?auto run records no click: ${JSON.stringify(c.click)}`);
-  // The checks a click can change run before it and again after (web/run.js).
-  check(typeof c.before_click?.vendors?.epsilon === 'object' && typeof c.before_click?.vendors?.botrefund === 'object' && typeof c.before_click?.focus?.has_focus === 'boolean'
-    && typeof c.before_click?.frame_focus?.has_focus === 'boolean', `before-click checks stored: ${Object.keys(c.before_click || {})}`);
-  check(typeof c.after_click?.focus?.has_focus === 'boolean' && c.after_click?.chrome_top != null, `after-click checks stored: ${Object.keys(c.after_click || {})}`);
-  check(await p.locator('#click-diff').isVisible(), 'report shows the before and after section');
+  check(c.click?.mode === 'auto', `passive run records no click: ${JSON.stringify(c.click)}`);
+  check(!('before_click' in c) && !('after_click' in c), 'passive run has no before and after click checks');
+  check(!(await p.locator('#click-diff').isVisible()), 'report hides the before and after section');
+  {
+    // Scripts still open ?auto: the same visit as with no query, even beside ?click.
+    const q = await ctx.newPage();
+    await q.goto(`${BASE}/?auto&click`);
+    await q.waitForURL('**/report/*', { timeout: 60000 });
+    const as = await (await ctx.request.get(`${BASE}/api/session/${q.url().split('/').pop()}`)).json();
+    check(as.client.click?.mode === 'auto' && Object.keys(as.client).sort().join() === Object.keys(c).sort().join(), '?auto is the default visit');
+    await q.close();
+  }
 
-  // Without ?auto, only a trusted click on the widget's checkbox sends the results. The checkbox is
+  // With ?click, only a trusted click on the widget's checkbox sends the results. The checkbox is
   // in a closed shadow root, which Playwright's locators can't enter, so it clicks by position.
   {
     const q = await ctx.newPage();
-    await q.goto(`${BASE}/`);
+    await q.goto(`${BASE}/?click`);
     const widget = q.frameLocator('iframe[title="Browser checks"]');
     await q.waitForFunction(() => /Tick/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
     const reachable = await widget.locator('#check').count();
@@ -103,6 +111,17 @@ for (const [name, type] of Object.entries(browsers)) {
     const k = cs.client.click;
     check(k?.mode === 'click' && k.via === 'pointer' && k.pointer_type === 'mouse' && k.untrusted_before === 0, `clicked run records the click: ${JSON.stringify(k)}`);
     check(k?.at?.[0] > 0 && k.at[0] < 24 && k.at[1] > 0 && k.at[1] < 24 && k.moves_before > 0, `click inside the box, after a move: at ${k?.at}, ${k?.moves_before} moves`);
+    // The checks a click can change run before it and again after (web/run.js).
+    const { before_click: b, after_click: a, vendors } = cs.client;
+    check(typeof b?.vendors?.epsilon === 'object' && typeof b?.vendors?.botrefund === 'object' && typeof b?.focus?.has_focus === 'boolean'
+      && typeof b?.frame_focus?.has_focus === 'boolean', `before-click checks stored: ${Object.keys(b || {})}`);
+    brotector('before the click', b?.vendors?.brotector);
+    brotector('after the click', vendors?.brotector);
+    check(typeof a?.focus?.has_focus === 'boolean' && a?.chrome_top != null, `after-click checks stored: ${Object.keys(a || {})}`);
+    const formUser = cs.requests.form?.headers.some((h) => /^sec-fetch-user:/i.test(h));
+    check(!formUser, 'the form waits for the click activation to expire');
+    await q.waitForSelector('#facts-body table');
+    check(await q.locator('#click-diff').isVisible(), 'report shows the before and after section');
     await q.close();
   }
   if (out) {

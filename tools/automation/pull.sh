@@ -187,12 +187,14 @@ step_ca() {
   # temporary profile instead of running with --ignore-certificate-errors. Each host gets its own
   # certificate: one covering both lets browsers coalesce the cross-site requests onto the main
   # site's connection, since both hosts reach the same address.
-  #   fp -cert $SCRATCH/ca/localhost.chain.pem,$SCRATCH/ca/ip.chain.pem \
-  #      -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/ip.key
+  #   fp -cert $SCRATCH/ca/localhost.chain.pem,$SCRATCH/ca/fp-check.chain.pem \
+  #      -key $SCRATCH/ca/localhost.key,$SCRATCH/ca/fp-check.key
+  # The ip certificate is for -cross 127.0.0.1:<port>.
   local dir=$SCRATCH/ca
   mkdir -p "$dir" && cd "$dir" || return
   # Name constraints limit the CA to the test hosts, so trusting it system-wide (trust_ca.sh) can't
-  # let its key impersonate any other site.
+  # let its key impersonate any other site. DNS:localhost covers fp-check.localhost too, so a CA made
+  # before that name was used stays valid.
   if [ ! -f ca.pem ]; then
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 -subj "/CN=browser-fingerprint test CA (localhost only)" \
       -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
@@ -200,7 +202,7 @@ step_ca() {
       -keyout ca.key -out ca.pem 2>/dev/null || { fail ca openssl; return; }
   fi
   local name san
-  for pair in localhost:DNS:localhost ip:IP:127.0.0.1; do
+  for pair in localhost:DNS:localhost fp-check:DNS:fp-check.localhost ip:IP:127.0.0.1; do
     name=${pair%%:*} san=${pair#*:}
     [ -f "$name.chain.pem" ] && continue
     # The IP certificate has no common name: with no DNS name in its SAN, verifiers check a CN

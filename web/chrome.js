@@ -115,14 +115,28 @@
     return out;
   }
 
+  // Voices load after the first getVoices(), and Android Chrome also fires voiceschanged while the list
+  // is still empty, so this waits for a list with something in it. It starts with the page, so the wait
+  // overlaps the other checks. Resolves to true if none came in time.
+  const VOICES_TIMEOUT = 4000;
+  let voicesWait = null;
+  const waitForVoices = () => (voicesWait ??= new Promise((resolve) => {
+    const end = (timedOut) => {
+      clearTimeout(timer);
+      speechSynthesis.removeEventListener('voiceschanged', check);
+      resolve(timedOut);
+    };
+    const check = () => { if (speechSynthesis.getVoices().length) end(false); };
+    const timer = setTimeout(() => end(!speechSynthesis.getVoices().length), VOICES_TIMEOUT);
+    speechSynthesis.addEventListener('voiceschanged', check);
+    check();
+  }));
+
   async function voices() {
     if (!self.speechSynthesis) return 'unavailable';
-    let list = speechSynthesis.getVoices();
-    if (!list.length) {
-      await timeout(new Promise((r) => speechSynthesis.addEventListener('voiceschanged', r, { once: true })), 1500);
-      list = speechSynthesis.getVoices();
-    }
-    return { count: list.length, google: list.filter((v) => /^Google /.test(v.name)).map((v) => v.name).sort(), local: list.filter((v) => v.localService).length, default: list.find((v) => v.default)?.name ?? null };
+    const timed_out = await waitForVoices();
+    const list = speechSynthesis.getVoices();
+    return { count: list.length, google: list.filter((v) => /^Google /.test(v.name)).map((v) => v.name).sort(), local: list.filter((v) => v.localService).length, default: list.find((v) => v.default)?.name ?? null, timed_out };
   }
 
   // Interfaces Chrome ships that other engines lack, and that Chromium forks sometimes remove.
@@ -166,10 +180,15 @@
     };
   }
 
+  // These compare with Google Chrome, so they only mean something on Chromium.
+  const gate = self.fpEngine?.();
+  const applies = !gate || gate.engine === 'chromium';
+  // The vendor checks on the top-level page read the voices in every engine, so it always waits there.
+  const readsVoices = applies || self === top;
+  if (readsVoices && self.speechSynthesis) waitForVoices();
+
   self.chromeChecks = async () => {
-    // These compare with Google Chrome, so they only mean something on Chromium.
-    const gate = self.fpEngine?.();
-    if (gate && gate.engine !== 'chromium') return { skipped: 'not chromium', engine: gate.engine };
+    if (!applies) return { skipped: 'not chromium', engine: gate.engine, ...(readsVoices ? { voices: await voices() } : {}) };
     const started = performance.now();
     const out = {};
     const parts = { permissions, plugins, chrome_object: chromeObject, devtools, widevine, voices, apis };
